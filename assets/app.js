@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "2938ec1750";
+  const BUILD_VER = "135e4b0ba7";
 
   const state = {
     manifest: null,
@@ -99,6 +99,28 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function noBreakHyphenHtml(s) {
+    return esc(s).replace(/([A-Za-z]+-[A-Za-z]+)/g, '<span class="nowrap">$1</span>');
+  }
+
+  const GROUP_ORDER = ["模型", "评测", "训练"];
+  const CN_NUMS = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+
+  function groupChapters(chapters) {
+    const map = new Map();
+    GROUP_ORDER.forEach((g) => map.set(g, []));
+    chapters.forEach((ch) => {
+      const g = ch.group || "其他";
+      if (!map.has(g)) map.set(g, []);
+      map.get(g).push(ch);
+    });
+    const groups = [];
+    for (const [name, items] of map.entries()) {
+      if (items.length) groups.push({ name, items });
+    }
+    return groups;
   }
 
   function withVer(url) {
@@ -561,10 +583,6 @@
         </a>
       `;
 
-    function noBreakHyphenHtml(s) {
-      return esc(s).replace(/([A-Za-z]+-[A-Za-z]+)/g, '<span class="nowrap">$1</span>');
-    }
-
     // Bind interactive waveform scrubbing, click-to-advance, pause/play toggle & smart hover pause
     const sigBox = els.signalBox;
     if (sigBox && !sigBox.dataset.bound) {
@@ -632,7 +650,6 @@
       row.addEventListener("mouseenter", selectRow);
       row.addEventListener("focus", selectRow);
     });
-    state.noBreakHyphenHtml = noBreakHyphenHtml;
 
     activateStage(0, false);
     updateCycleToggleUi();
@@ -689,52 +706,72 @@
 
   function renderCatalog(query) {
     const q = query.trim().toLowerCase();
-    const html = state.manifest.chapters
-      .map((ch) => {
-        const chMatches =
-          !q ||
-          ch.title.toLowerCase().includes(q) ||
-          ch.subtitle.toLowerCase().includes(q) ||
-          ch.author.toLowerCase().includes(q) ||
-          ch.affiliation.toLowerCase().includes(q) ||
-          ch.tags.some((t) => t.toLowerCase().includes(q));
-        const matchedHeadings = q
-          ? ch.headings.filter((h) => h.title.toLowerCase().includes(q))
-          : ch.headings;
-        if (!chMatches && matchedHeadings.length === 0) return "";
-        const showHeadings = chMatches ? ch.headings : matchedHeadings;
-        return `
-          <section class="catalog-chapter">
-            <div class="catalog-ch-head">
-              <div class="catalog-ch-left">
-                <span class="catalog-num">${esc(ch.num)}</span>
-                <a href="#${esc(ch.id)}" class="catalog-thumb">
-                  <img src="${esc(withVer(ch.cover))}" alt="${esc(ch.shortTitle)}" />
-                </a>
-                <div>
-                  <h2><a href="#${esc(ch.id)}" style="color:inherit">${esc(ch.title)}</a></h2>
-                  <div class="mono-author" style="margin-bottom:0">
-                    ${renderAuthorInlineHtml(ch)}
-                    <span class="mono-kicker">· 约 ${ch.readMinutes} 分钟</span>
+    const groups = groupChapters(state.manifest.chapters);
+    const html = groups
+      .map((grp, gIdx) => {
+        const rowsHtml = grp.items
+          .map((ch) => {
+            const chMatches =
+              !q ||
+              (ch.group || "").toLowerCase().includes(q) ||
+              ch.part.toLowerCase().includes(q) ||
+              ch.title.toLowerCase().includes(q) ||
+              ch.subtitle.toLowerCase().includes(q) ||
+              ch.author.toLowerCase().includes(q) ||
+              ch.affiliation.toLowerCase().includes(q) ||
+              ch.tags.some((t) => t.toLowerCase().includes(q));
+            const matchedHeadings = q
+              ? ch.headings.filter((h) => h.title.toLowerCase().includes(q))
+              : ch.headings;
+            if (!chMatches && matchedHeadings.length === 0) return "";
+            const showHeadings = chMatches ? ch.headings : matchedHeadings;
+            return `
+              <article class="catalog-chapter">
+                <div class="catalog-ch-head">
+                  <div class="catalog-ch-left">
+                    <span class="catalog-num">${esc(ch.num)}</span>
+                    <a href="#${esc(ch.id)}" class="catalog-thumb">
+                      <img src="${esc(withVer(ch.cover))}" alt="${esc(ch.shortTitle)}" />
+                    </a>
+                    <div>
+                      <h3><a href="#${esc(ch.id)}" style="color:inherit">${noBreakHyphenHtml(ch.title)}</a></h3>
+                      <div class="mono-author" style="margin-bottom:0">
+                        ${renderAuthorInlineHtml(ch)}
+                        <span class="mono-kicker">· 约 ${ch.readMinutes} 分钟</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="catalog-actions">
+                    <a href="#${esc(ch.id)}" class="btn-ink btn-ink-sm">阅读本章</a>
+                    <a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-hairline">魔搭灵感流 ↗</a>
                   </div>
                 </div>
-              </div>
-              <div class="catalog-actions">
-                <a href="#${esc(ch.id)}" class="btn-ink btn-ink-sm">阅读本章</a>
-                <a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-hairline">魔搭灵感流 ↗</a>
-              </div>
-            </div>
-            <ul class="catalog-sections">
-              ${showHeadings
-                .map(
-                  (h) => `
-                <li class="lvl-${h.level}">
-                  <a href="#${esc(ch.id)}/${esc(h.id)}">${esc(h.title)}</a>
-                </li>
-              `
-                )
-                .join("")}
-            </ul>
+                <ul class="catalog-sections">
+                  ${showHeadings
+                    .map(
+                      (h) => `
+                    <li class="lvl-${h.level}">
+                      <a href="#${esc(ch.id)}/${esc(h.id)}">${esc(h.title)}</a>
+                    </li>
+                  `
+                    )
+                    .join("")}
+                </ul>
+              </article>
+            `;
+          })
+          .filter(Boolean)
+          .join("");
+        if (!rowsHtml) return "";
+        const cn = CN_NUMS[gIdx] || String(gIdx + 1);
+        return `
+          <section class="catalog-group">
+            <header class="catalog-group-head">
+              <span class="catalog-group-idx">第${cn}篇</span>
+              <h2 class="catalog-group-title">${esc(grp.name)}</h2>
+              <span class="catalog-group-count">${grp.items.length} 章</span>
+            </header>
+            ${rowsHtml}
           </section>
         `;
       })
@@ -805,18 +842,33 @@
   }
 
   function renderSidebar() {
-    els.chapterTree.innerHTML = state.manifest.chapters
-      .map(
-        (ch) => `
-      <div class="tree-ch" data-tree-ch="${esc(ch.id)}">
-        <a href="#${esc(ch.id)}" class="tree-ch-link">
-          <span class="tree-ch-num">${esc(ch.num)}</span>
-          <span class="tree-ch-title">${esc(ch.shortTitle)}</span>
-          <span class="tree-ch-author">${esc(formatAuthorLine(ch))}</span>
-        </a>
-      </div>
-    `
-      )
+    const groups = groupChapters(state.manifest.chapters);
+    els.chapterTree.innerHTML = groups
+      .map((grp, gIdx) => {
+        const cn = CN_NUMS[gIdx] || String(gIdx + 1);
+        const itemsHtml = grp.items
+          .map(
+            (ch) => `
+          <div class="tree-ch" data-tree-ch="${esc(ch.id)}">
+            <a href="#${esc(ch.id)}" class="tree-ch-link">
+              <span class="tree-ch-num">${esc(ch.num)}</span>
+              <span class="tree-ch-title">${noBreakHyphenHtml(ch.shortTitle)}</span>
+              <span class="tree-ch-author">${esc(formatAuthorLine(ch))}</span>
+            </a>
+          </div>
+        `
+          )
+          .join("");
+        return `
+          <details class="tree-group" data-tree-group="${esc(grp.name)}" open>
+            <summary class="tree-group-head">
+              <span class="tree-group-label"><span class="tree-group-idx">${cn}、</span>${esc(grp.name)}</span>
+              <span class="tree-group-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="tree-group-items">${itemsHtml}</div>
+          </details>
+        `;
+      })
       .join("");
   }
 
@@ -913,10 +965,15 @@
       state.activeChapterId = ch.id;
 
       $$("[data-tree-ch]").forEach((el) => {
-        el.classList.toggle("active", el.dataset.treeCh === ch.id);
+        const isCur = el.dataset.treeCh === ch.id;
+        el.classList.toggle("active", isCur);
+        if (isCur) {
+          const parentGrp = el.closest("details.tree-group");
+          if (parentGrp) parentGrp.open = true;
+        }
       });
 
-      els.toolbarCrumb.textContent = `第 ${ch.num} 章 · ${ch.shortTitle}`;
+      els.toolbarCrumb.textContent = `${ch.group ? `${ch.group} / ` : ""}第 ${ch.num} 章 · ${ch.shortTitle}`;
       document.title = `第 ${ch.num} 章 ${ch.shortTitle} · 他山科学智能实战手册`;
 
       els.chapterHero.innerHTML = `
@@ -924,26 +981,16 @@
           <span class="ch-hero-num">${esc(ch.num)}</span>
           <span class="ch-part-text">${esc(ch.part)}</span>
         </div>
-        <h1>${(state.noBreakHyphenHtml || esc)(ch.title)}</h1>
+        <h1>${noBreakHyphenHtml(ch.title)}</h1>
         <p class="ch-subtitle">${esc(ch.subtitle)}</p>
         <div class="ch-meta-bar">
           <span class="mono-author" style="margin:0">${renderAuthorInlineHtml(ch)}</span>
           <span>约 ${ch.readMinutes} 分钟</span>
           <span class="ch-gh-inline">
+            ${ch.galleryUrl ? `<a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="ch-gallery-link">魔搭灵感流 ↗</a>` : ""}
             <a href="${esc(ch.githubSourceUrl)}" target="_blank" rel="noopener noreferrer">GitHub 原文 ↗</a>
             <a href="${esc(ch.githubEditUrl)}" target="_blank" rel="noopener noreferrer">提 PR 改进 ↗</a>
           </span>
-        </div>
-        <div class="ch-links">
-          ${ch.links
-            .map(
-              (l) => `
-            <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="${l.primary ? "btn-ink btn-ink-sm" : "btn-hairline"}">
-              ${esc(l.label)} ↗
-            </a>
-          `
-            )
-            .join("")}
         </div>
       `;
 

@@ -2,6 +2,7 @@
   "id": "chapter-2",
   "num": "02",
   "order": 2,
+  "group": "评测",
   "part": "科学评测 · 过程审计",
   "title": "创建自己的科学评测任务：从第一性原理验证到实验闭环",
   "shortTitle": "创建自己的科学评测任务（Harbor）",

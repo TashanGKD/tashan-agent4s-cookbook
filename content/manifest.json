@@ -16,6 +16,7 @@
       "id": "chapter-1",
       "slug": "01-sci-nanogpt",
       "num": "01",
+      "group": "模型",
       "part": "科学基座 · AI Scientist",
       "title": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操",
       "shortTitle": "科学数据也是一种语言（Sci-nanoGPT）",
@@ -86,6 +87,7 @@
       "id": "chapter-2",
       "slug": "02-harbor-eval",
       "num": "02",
+      "group": "评测",
       "part": "科学评测 · 过程审计",
       "title": "创建自己的科学评测任务：从第一性原理验证到实验闭环",
       "shortTitle": "创建自己的科学评测任务（Harbor）",
@@ -226,6 +228,7 @@
       "id": "chapter-3",
       "slug": "03-molopt-rl",
       "num": "03",
+      "group": "训练",
       "part": "科学训练 · Agentic RL",
       "title": "MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent",
       "shortTitle": "MolOpt-RL：药物分子优化 Agentic RL",
@@ -243,7 +246,7 @@
       "githubSourceUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/03-molopt-rl/content.md",
       "githubEditUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook/edit/main/chapters/03-molopt-rl/content.md",
       "file": "content/rendered/chapter-3.html",
-      "words": 7623,
+      "words": 7553,
       "readMinutes": 18,
       "tags": [
         "Agentic RL",
@@ -257,26 +260,6 @@
           "label": "魔搭灵感流",
           "url": "https://modelscope.cn/gallery/Tashanworld/MolOpt-RL",
           "primary": true
-        },
-        {
-          "label": "飞书原文",
-          "url": "https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff",
-          "primary": false
-        },
-        {
-          "label": "GitHub 源码",
-          "url": "https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO",
-          "primary": false
-        },
-        {
-          "label": "SwanLab 曲线",
-          "url": "https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8",
-          "primary": false
-        },
-        {
-          "label": "3D 交互构象",
-          "url": "media/ch3/best_3d_comparison.html",
-          "primary": false
         }
       ],
       "headings": [

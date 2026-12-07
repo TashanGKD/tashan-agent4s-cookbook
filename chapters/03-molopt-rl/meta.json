@@ -2,6 +2,7 @@
   "id": "chapter-3",
   "num": "03",
   "order": 3,
+  "group": "训练",
   "part": "科学训练 · Agentic RL",
   "title": "MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent",
   "shortTitle": "MolOpt-RL：药物分子优化 Agentic RL",
@@ -12,7 +13,6 @@
   "author": "林泽毅",
   "affiliation": "SwanLab",
   "externalContributor": true,
-  "attributionBannerHtml": "<div class=\"author-attribution\"><div class=\"attr-badge\">原作者说明</div><p>本章由 <strong>林泽毅（SwanLab）</strong> 原创撰写并发布于<a href=\"https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff\" target=\"_blank\" rel=\"noopener noreferrer\">飞书文档</a>和 <a href=\"https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub 仓库</a>，经他山科学智能社区整理收入本手册并同步至魔搭灵感流。内容与实验成果归原作者及 SwanLab 团队所有。</p></div>",
   "cover": "media/covers/ch03.webp",
   "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/MolOpt-RL",
   "sourceType": "markdown",
@@ -30,26 +30,6 @@
       "label": "魔搭灵感流",
       "url": "https://modelscope.cn/gallery/Tashanworld/MolOpt-RL",
       "primary": true
-    },
-    {
-      "label": "飞书原文",
-      "url": "https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff",
-      "primary": false
-    },
-    {
-      "label": "GitHub 源码",
-      "url": "https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO",
-      "primary": false
-    },
-    {
-      "label": "SwanLab 曲线",
-      "url": "https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8",
-      "primary": false
-    },
-    {
-      "label": "3D 交互构象",
-      "url": "media/ch3/best_3d_comparison.html",
-      "primary": false
     }
   ],
   "signalLabel": "20 步 PPO Reward 变化曲线",

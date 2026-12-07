@@ -2,6 +2,7 @@
   "id": "chapter-1",
   "num": "01",
   "order": 1,
+  "group": "模型",
   "part": "科学基座 · AI Scientist",
   "title": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操",
   "shortTitle": "科学数据也是一种语言（Sci-nanoGPT）",

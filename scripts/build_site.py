@@ -721,6 +721,7 @@ def main() -> None:
             "id": meta["id"],
             "slug": ch_dir.name,
             "num": meta["num"],
+            "group": meta.get("group", "其他"),
             "part": meta["part"],
             "title": meta["title"],
             "shortTitle": meta["shortTitle"],

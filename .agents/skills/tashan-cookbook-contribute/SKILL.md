@@ -48,6 +48,7 @@ media/
 参考 `chapters/_template/meta.json` 填写完整字段：
 - `id`: `"chapter-04"` 或 `"chapter-4"`（保持全仓唯一，如 `chapter-4`）
 - `num`: `"04"`，`order`: `4`
+- `group`: 所属大章分组（目前为 `"模型"`、`"评测"`、`"训练"`，也可按需新增大章名）
 - `part`: 领域短标（如 `"蛋白质设计 · 结构预测"`）
 - `title` / `shortTitle` / `cardTitle` / `cardSummary` / `subtitle`
 - `authorId`: 必须与 `contributors/authors.json` 中的 `id` 一致

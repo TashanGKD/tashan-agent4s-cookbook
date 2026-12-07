@@ -1,0 +1,33 @@
+{
+  "id": "chapter-2",
+  "num": "02",
+  "order": 2,
+  "part": "科学评测 · 过程审计",
+  "title": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 纯本地闭环",
+  "shortTitle": "创建自己的科学评测任务（Harbor）",
+  "cardTitle": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 闭环",
+  "cardSummary": "基于第一性原理物理光学光线追踪搭建 Harbor 五件套评测任务，用五重不变量与 ATIF 轨迹审计精准拦截取巧作弊。",
+  "subtitle": "从第一性原理物理光学光线追踪到五重防作弊独立验证器、BaseAgent 接入与 ATIF 轨迹过程审计",
+  "authorId": "oushigang",
+  "author": "欧仕刚",
+  "affiliation": "他山科学智能社区",
+  "cover": "media/covers/ch02.webp",
+  "galleryUrl": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
+  "sourceType": "notebook-transcript",
+  "sourceFile": "source.txt",
+  "githubViewFile": "content.md",
+  "tags": [
+    "科学评测",
+    "Harbor",
+    "物理验证器",
+    "过程审计",
+    "ATIF"
+  ],
+  "links": [
+    {
+      "label": "魔搭灵感流",
+      "url": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
+      "primary": true
+    }
+  ]
+}

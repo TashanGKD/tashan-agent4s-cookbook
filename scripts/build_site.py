@@ -1,38 +1,64 @@
-"""Build the 3-chapter Tashan AI4S Cookbook static Studio site.
+"""Build Tashan Agent4S Cookbook from self-contained chapters/*/ folders.
 
-Generates:
-  - media/ch1/*.png, media/ch3/*.png + best_3d_comparison.html (media/ch2/*.svg already generated)
-  - chapters/chapter-01.html  (Sci-nanoGPT, AstroYuYang)
-  - chapters/chapter-02.html  (Harbor Eval / Rainbow Optics, Oscope)
-  - chapters/chapter-03.html  (MolOpt-RL, 林泽毅 / SwanLab)
+Zero hard-coded external paths — runs identically on Windows, macOS, Linux, and GitHub Actions.
+
+Reads:
+  - chapters/<slug>/meta.json + (content.md | notebook.ipynb | source.txt)
+    (directories starting with '_' such as chapters/_template/ are skipped)
+  - contributors/authors.json & contributors/github.json
+
+Writes:
+  - content/rendered/<chapter-id>.html
+  - chapters/02-harbor-eval/content.md (GitHub-readable Markdown mirror)
   - content/manifest.json
   - content/search-index.json
+  - Updates content-hash ?v=<hash> in index.html & BUILD_VER in assets/app.js
 """
 from __future__ import annotations
 
 import ast
+import base64
+import hashlib
 import html
 import json
 import re
-import shutil
+from datetime import date
 from pathlib import Path
 
-PROJ = Path(r"D:\教程\tashan-ai4s-cookbook")
-CH1_SRC = Path(r"D:\科研\nanoSciGPT-classroom-final\docs\wechat\article.md")
-CH1_MEDIA_SRC = Path(r"D:\科研\nanoSciGPT-classroom-final\docs\wechat")
-CH2_RAW = Path(r"C:\Users\16571\.gemini\antigravity\brain\3e96f719-5c34-4593-a087-31080d5d7470\scratch\chapter2_raw.txt")
-CH3_SRC = Path(r"C:\Users\16571\.gemini\antigravity\brain\3e96f719-5c34-4593-a087-31080d5d7470\scratch\molopt-ref\docs\tutorial.md")
-CH3_MEDIA_SRC = Path(r"C:\Users\16571\.gemini\antigravity\brain\3e96f719-5c34-4593-a087-31080d5d7470\scratch\molopt-ref\docs\images")
+ROOT = Path(__file__).resolve().parent.parent
+CHAPTERS_DIR = ROOT / "chapters"
+CONTRIB_DIR = ROOT / "contributors"
+CONTENT_DIR = ROOT / "content"
+RENDERED_DIR = CONTENT_DIR / "rendered"
+
+GITHUB_REPO = "TashanGKD/tashan-agent4s-cookbook"
+GITHUB_BRANCH = "main"
+GITHUB_URL = f"https://github.com/{GITHUB_REPO}"
+MODELSCOPE_ORG_URL = "https://modelscope.cn/organization/Tashanworld"
+STUDIO_URL = "https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook"
 
 
-# ---------------------------------------------------------------------------
-# Math-safe Markdown -> HTML converter (zero external deps, preserves KaTeX)
-# ---------------------------------------------------------------------------
 def escape_attr(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-def render_inline(text: str) -> str:
+def resolve_site_rel(raw_path: str, chapter_dir: Path) -> str:
+    """Resolve a chapter-relative or repo-relative asset path to a repo-root URL path."""
+    s = raw_path.strip()
+    if not s or s.startswith(("http://", "https://", "#", "mailto:")):
+        return s
+    # Already repo-root relative?
+    if (ROOT / s.lstrip("./")).exists():
+        return s.lstrip("./").replace("\\", "/")
+    # Resolve relative to chapter_dir
+    resolved = (chapter_dir / s).resolve()
+    try:
+        return resolved.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return s.replace("\\", "/")
+
+
+def render_inline(text: str, chapter_dir: Path | None = None) -> str:
     """Convert inline Markdown to HTML while keeping inline $...$ math and `code` intact."""
     tokens: list[str] = []
 
@@ -41,46 +67,45 @@ def render_inline(text: str) -> str:
         tokens.append(rendered)
         return f"\x00TOK{idx}\x00"
 
-    # 1. Inline code spans (`...`)
     def repl_code(m: re.Match) -> str:
         return stash(f"<code>{html.escape(m.group(1))}</code>")
 
     text = re.sub(r"`([^`\n]+)`", repl_code, text)
 
-    # 2. Inline math ($...$) — avoid escaped \$ and currency like ¥13.52
     def repl_math(m: re.Match) -> str:
         return stash(f'<span class="math-inline">${html.escape(m.group(1))}$</span>')
 
     text = re.sub(r"(?<!\\)\$(?!\$)([^$\n]+?)(?<!\\)\$", repl_math, text)
 
-    # 3. Inline images ![alt](src)
     def repl_img(m: re.Match) -> str:
         alt, src = m.group(1), m.group(2)
+        if chapter_dir is not None:
+            src = resolve_site_rel(src, chapter_dir)
         return stash(f'<img src="{escape_attr(src)}" alt="{escape_attr(alt)}" loading="lazy" />')
 
     text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", repl_img, text)
 
-    # 4. Links [label](url)
     def repl_link(m: re.Match) -> str:
         label_raw, url = m.group(1), m.group(2)
-        # Apply safe inline emphasis without disturbing outer stashed tokens
+        if chapter_dir is not None and not url.startswith(("http://", "https://", "#", "mailto:")):
+            url = resolve_site_rel(url, chapter_dir)
         label_html = html.escape(label_raw)
         label_html = re.sub(r"\*\*([^*]+?)\*\*", r"<strong>\1</strong>", label_html)
         label_html = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", label_html)
-        ext = ' target="_blank" rel="noopener noreferrer"' if url.startswith(("http://", "https://", "media/")) else ""
+        ext = (
+            ' target="_blank" rel="noopener noreferrer"'
+            if url.startswith(("http://", "https://", "media/", "chapters/"))
+            else ""
+        )
         return stash(f'<a href="{escape_attr(url)}"{ext}>{label_html}</a>')
 
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl_link, text)
 
-    # 5. Escape raw HTML in remaining text
     text = html.escape(text)
-
-    # 6. Bold (**...**), Italic (*...*), Strikethrough (~~...~~)
     text = re.sub(r"\*\*([^*]+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<!\*)\*([^*\n]+?)\*(?!\*)", r"<em>\1</em>", text)
     text = re.sub(r"~~([^~]+?)~~", r"<del>\1</del>", text)
 
-    # Restore tokens (handles nested tokens if any)
     for _ in range(3):
         if "\x00TOK" not in text:
             break
@@ -99,9 +124,9 @@ def render_code_block(code_text: str, lang: str = "", label: str = "", foldable:
         f'<div class="code-actions">'
         f'<span class="code-lines">{n_lines} 行</span>'
         f'<button type="button" class="copy-btn" data-copy>复制代码</button>'
-        f'</div></div>'
+        f"</div></div>"
         f'<pre><code class="language-{escape_attr(lang_clean)}">{html.escape(code_text)}</code></pre>'
-        f'</div>'
+        f"</div>"
     )
     if foldable:
         summary = html.escape(f"展开查看完整代码：{label or lang_clean}（{n_lines} 行）")
@@ -109,7 +134,7 @@ def render_code_block(code_text: str, lang: str = "", label: str = "", foldable:
     return inner
 
 
-def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict]]:
+def markdown_to_html(md_text: str, chapter_dir: Path) -> tuple[str, list[dict]]:
     """Convert Markdown text into clean editorial HTML and extract H2/H3 outline."""
     lines = md_text.replace("\r\n", "\n").split("\n")
     out: list[str] = []
@@ -118,32 +143,19 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
     i = 0
     n = len(lines)
 
-    def rewrite_img(src: str) -> str:
-        src = src.strip()
-        if src.startswith(("http://", "https://", "media/")):
-            return src
-        if src.startswith("./images/"):
-            return img_prefix + src[len("./images/"):]
-        if src.startswith("images/"):
-            return img_prefix + src[len("images/"):]
-        return img_prefix + Path(src).name
-
     while i < n:
         line = lines[i]
         stripped = line.strip()
 
-        # Blank line
         if not stripped:
             i += 1
             continue
 
-        # Horizontal rule
         if re.match(r"^-{3,}$|^\*{3,}$", stripped):
             out.append("<hr />")
             i += 1
             continue
 
-        # Fenced code block
         fence_m = re.match(r"^```([a-zA-Z0-9_+-]*)\s*$", stripped)
         if fence_m:
             lang = fence_m.group(1) or "text"
@@ -152,11 +164,10 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
             while i < n and not lines[i].strip().startswith("```"):
                 code_lines.append(lines[i])
                 i += 1
-            i += 1  # consume closing ```
+            i += 1
             out.append(render_code_block("\n".join(code_lines), lang=lang))
             continue
 
-        # Display math block $$...$$
         if stripped.startswith("$$"):
             math_lines: list[str] = []
             if stripped != "$$" and stripped.endswith("$$") and len(stripped) > 4:
@@ -178,7 +189,6 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
             out.append(f'<div class="math-block">$${html.escape(math_body)}$$</div>')
             continue
 
-        # Headings (# .. ####)
         hm = re.match(r"^(#{1,4})\s+(.+)$", stripped)
         if hm:
             lvl = len(hm.group(1))
@@ -188,23 +198,21 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
             if lvl in (2, 3):
                 headings.append({"id": hid, "level": lvl, "title": re.sub(r"[`*]", "", raw_title)})
             tag = f"h{min(max(lvl, 2), 4)}"
-            out.append(f'<{tag} id="{hid}">{render_inline(raw_title)}</{tag}>')
+            out.append(f'<{tag} id="{hid}">{render_inline(raw_title, chapter_dir)}</{tag}>')
             i += 1
             continue
 
-        # Standalone image (possibly followed by italic caption *图 X ...* or *...*)
         im = re.match(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$", stripped)
         if im:
             alt, raw_src = im.group(1), im.group(2)
-            src = rewrite_img(raw_src)
+            src = resolve_site_rel(raw_src, chapter_dir)
             caption_html = ""
-            # Peek next non-empty line for italic caption
             j = i + 1
             while j < n and not lines[j].strip():
                 j += 1
             if j < n and re.match(r"^\*(?!\*).+\*$", lines[j].strip()):
                 cap_txt = lines[j].strip()[1:-1].strip()
-                caption_html = f"<figcaption>{render_inline(cap_txt)}</figcaption>"
+                caption_html = f"<figcaption>{render_inline(cap_txt, chapter_dir)}</figcaption>"
                 i = j + 1
             else:
                 if alt:
@@ -217,18 +225,16 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
             )
             continue
 
-        # Blockquote (> ...)
         if stripped.startswith(">"):
             bq_lines: list[str] = []
             while i < n and lines[i].strip().startswith(">"):
                 bq_lines.append(re.sub(r"^>\s?", "", lines[i].strip()))
                 i += 1
-            bq_html, _ = markdown_to_html("\n".join(bq_lines), img_prefix=img_prefix)
+            bq_html, _ = markdown_to_html("\n".join(bq_lines), chapter_dir)
             cls = "callout callout-try" if "动手试试" in "\n".join(bq_lines) else "callout"
             out.append(f'<blockquote class="{cls}">{bq_html}</blockquote>')
             continue
 
-        # GFM Table
         if "|" in stripped and i + 1 < n and re.match(r"^\s*\|?[\s:|-]+\|[\s:|-]*$", lines[i + 1].strip()):
             def split_row(r: str) -> list[str]:
                 r = r.strip()
@@ -254,13 +260,13 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
                 rows.append(split_row(lines[i]))
                 i += 1
             th_html = "".join(
-                f'<th style="text-align:{aligns[c] if c < len(aligns) else "left"}">{render_inline(cell)}</th>'
+                f'<th style="text-align:{aligns[c] if c < len(aligns) else "left"}">{render_inline(cell, chapter_dir)}</th>'
                 for c, cell in enumerate(hdr)
             )
             tr_html = []
             for row in rows:
                 tds = "".join(
-                    f'<td style="text-align:{aligns[c] if c < len(aligns) else "left"}">{render_inline(cell)}</td>'
+                    f'<td style="text-align:{aligns[c] if c < len(aligns) else "left"}">{render_inline(cell, chapter_dir)}</td>'
                     for c, cell in enumerate(row)
                 )
                 tr_html.append(f"<tr>{tds}</tr>")
@@ -270,7 +276,6 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
             )
             continue
 
-        # Unordered / Ordered list (supports 1-level nested sub-bullets & custom start number)
         if re.match(r"^([-*]|\d+\.)\s+", line):
             m_ord = re.match(r"^(\d+)\.\s+", line)
             ordered = bool(m_ord)
@@ -281,16 +286,16 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
                 l_cur = lines[i]
                 m_top = re.match(r"^(?:[-*]|\d+\.)\s+(.+)$", l_cur)
                 if m_top:
-                    item_parts = [render_inline(m_top.group(1).strip())]
+                    item_parts = [render_inline(m_top.group(1).strip(), chapter_dir)]
                     i += 1
                     sub_items: list[str] = []
                     while i < n and lines[i].strip():
                         m_sub = re.match(r"^(\s{2,})(?:[-*]|[a-zA-Z0-9]+\.)\s+(.+)$", lines[i])
                         if m_sub:
-                            sub_items.append(f"<li>{render_inline(m_sub.group(2).strip())}</li>")
+                            sub_items.append(f"<li>{render_inline(m_sub.group(2).strip(), chapter_dir)}</li>")
                             i += 1
                         elif re.match(r"^\s{2,}\S", lines[i]) and not lines[i].strip().startswith(">"):
-                            item_parts.append(render_inline(lines[i].strip()))
+                            item_parts.append(render_inline(lines[i].strip(), chapter_dir))
                             i += 1
                         else:
                             break
@@ -302,19 +307,16 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
             out.append(f"<{tag}{start_attr}>{''.join(items)}</{tag}>")
             continue
 
-        # Table caption line *表 X ...* right before a table
         if re.match(r"^\*表\s*\d+.+\*$", stripped):
-            out.append(f'<p class="table-caption">{render_inline(stripped[1:-1])}</p>')
+            out.append(f'<p class="table-caption">{render_inline(stripped[1:-1], chapter_dir)}</p>')
             i += 1
             continue
 
-        # Italic note paragraph
         if re.match(r"^\*(?!\*).+\*$", stripped):
-            out.append(f'<p class="note-italic">{render_inline(stripped[1:-1])}</p>')
+            out.append(f'<p class="note-italic">{render_inline(stripped[1:-1], chapter_dir)}</p>')
             i += 1
             continue
 
-        # Plain paragraph (collect consecutive prose lines)
         p_lines = [stripped]
         i += 1
         while i < n:
@@ -329,53 +331,109 @@ def markdown_to_html(md_text: str, img_prefix: str = "") -> tuple[str, list[dict
             p_lines.append(nxt)
             i += 1
         para = " ".join(p_lines)
-        # Convert bare bold **动手试试** paragraphs into styled callout boxes
         if para.startswith("**动手试试**"):
-            out.append(f'<blockquote class="callout callout-try"><p>{render_inline(para)}</p></blockquote>')
+            out.append(f'<blockquote class="callout callout-try"><p>{render_inline(para, chapter_dir)}</p></blockquote>')
         else:
-            out.append(f"<p>{render_inline(para)}</p>")
+            out.append(f"<p>{render_inline(para, chapter_dir)}</p>")
 
     return "\n".join(out), headings
 
 
-# ---------------------------------------------------------------------------
-# Chapter 1 Builder: Sci-nanoGPT (AstroYuYang)
-# ---------------------------------------------------------------------------
-def build_chapter_1() -> tuple[str, list[dict], str]:
-    ch1_imgs = [
-        "cover.png", "pretrain_downstream.png", "transit_demo.png", "fields.png",
-        "curves.png", "tess_physics.png", "autoresearch_rsi_loop.png",
-        "transit_mechanism.png", "transit_shapes.png", "tess_rsi.png",
-    ]
-    dst_media = PROJ / "media" / "ch1"
-    dst_media.mkdir(parents=True, exist_ok=True)
-    for fn in ch1_imgs:
-        shutil.copy2(CH1_MEDIA_SRC / fn, dst_media / fn)
+def build_markdown_chapter(ch_dir: Path, meta: dict) -> tuple[str, list[dict], str]:
+    raw = (ch_dir / meta["sourceFile"]).read_text(encoding="utf-8")
+    body_md = raw
+    if meta.get("stripBeforeHeading"):
+        idx = body_md.find(meta["stripBeforeHeading"])
+        if idx != -1:
+            body_md = body_md[idx:]
+    elif meta.get("stripFirstH1"):
+        body_md = re.sub(r"^#\s+.*\n+", "", body_md, count=1)
 
-    raw = CH1_SRC.read_text(encoding="utf-8")
-    # Strip top H1 + subtitle metadata blockquote (rendered cleanly by the SPA Chapter Hero)
-    idx = raw.find("## 01 ")
-    body_md = raw[idx:] if idx != -1 else raw
-    # Prepend clean cover banner figure
-    banner = (
-        '<figure class="article-figure article-cover">'
-        '<img src="media/covers/ch01.webp" alt="科学数据也是一种语言" decoding="async" data-zoom />'
-        "</figure>\n"
-    )
-    body_html, headings = markdown_to_html(body_md, img_prefix="media/ch1/")
-    plain = re.sub(r"<[^>]+>", " ", body_html)
-    return banner + body_html, headings, plain
+    prefix_parts: list[str] = []
+    if meta.get("attributionBannerHtml"):
+        prefix_parts.append(meta["attributionBannerHtml"])
+    if meta.get("articleCover"):
+        cov = resolve_site_rel(meta["articleCover"], ch_dir)
+        prefix_parts.append(
+            f'<figure class="article-figure article-cover">'
+            f'<img src="{escape_attr(cov)}" alt="{escape_attr(meta["shortTitle"])}" decoding="async" data-zoom />'
+            f"</figure>"
+        )
+
+    body_html, headings = markdown_to_html(body_md, ch_dir)
+    full_html = "\n".join(prefix_parts + [body_html])
+    plain = re.sub(r"<[^>]+>", " ", full_html)
+    return full_html, headings, plain
 
 
-# ---------------------------------------------------------------------------
-# Chapter 2 Builder: Harbor Eval / Rainbow Optics (Oscope)
-# ---------------------------------------------------------------------------
-def build_chapter_2() -> tuple[str, list[dict], str]:
-    raw_lines = CH2_RAW.read_text(encoding="utf-8").splitlines()
+def build_notebook_chapter(ch_dir: Path, meta: dict) -> tuple[str, list[dict], str]:
+    """Native Jupyter .ipynb builder for contributors who submit notebooks directly."""
+    nb = json.loads((ch_dir / meta["sourceFile"]).read_text(encoding="utf-8"))
+    out_media = ch_dir / "media" / "_nb_outputs"
+    html_parts: list[str] = []
+    headings: list[dict] = []
+    h_offset = 0
+    cell_idx = 0
+
+    if meta.get("attributionBannerHtml"):
+        html_parts.append(meta["attributionBannerHtml"])
+
+    for cell in nb.get("cells", []):
+        ctype = cell.get("cell_type")
+        src = "".join(cell.get("source", []))
+        if not src.strip():
+            continue
+        if ctype == "markdown":
+            part_html, part_h = markdown_to_html(src, ch_dir)
+            # Re-number heading ids uniquely across cells
+            for h in part_h:
+                h_offset += 1
+                old_id = h["id"]
+                new_id = f"sec-{h_offset}"
+                part_html = part_html.replace(f'id="{old_id}"', f'id="{new_id}"', 1)
+                h["id"] = new_id
+                headings.append(h)
+            html_parts.append(part_html)
+        elif ctype == "code":
+            cell_idx += 1
+            foldable = len(src.splitlines()) > 45
+            html_parts.append(render_code_block(src.rstrip(), lang="python", label=f"In [{cell_idx}]", foldable=foldable))
+            text_outs: list[str] = []
+            for out_idx, out in enumerate(cell.get("outputs", []), 1):
+                otype = out.get("output_type")
+                if otype == "stream":
+                    text_outs.append("".join(out.get("text", [])))
+                elif otype in ("execute_result", "display_data"):
+                    data = out.get("data", {})
+                    if "image/png" in data:
+                        out_media.mkdir(parents=True, exist_ok=True)
+                        b64 = "".join(data["image/png"]) if isinstance(data["image/png"], list) else data["image/png"]
+                        img_file = out_media / f"cell{cell_idx}_out{out_idx}.png"
+                        img_file.write_bytes(base64.b64decode(b64))
+                        rel = img_file.resolve().relative_to(ROOT.resolve()).as_posix()
+                        html_parts.append(
+                            f'<figure class="article-figure"><img src="{escape_attr(rel)}" alt="Cell {cell_idx} output" loading="lazy" data-zoom /></figure>'
+                        )
+                    elif "text/plain" in data:
+                        text_outs.append("".join(data["text/plain"]))
+            merged_txt = "\n".join(t.strip() for t in text_outs if t.strip()).strip()
+            if merged_txt:
+                html_parts.append(
+                    f'<div class="output-card"><div class="output-head">运行输出（Out [{cell_idx}]）</div>'
+                    f"<pre><code>{html.escape(merged_txt)}</code></pre></div>"
+                )
+
+    full_html = "\n".join(html_parts)
+    plain = re.sub(r"<[^>]+>", " ", full_html)
+    return full_html, headings, plain
+
+
+def build_harbor_transcript_chapter(ch_dir: Path, meta: dict) -> tuple[str, list[dict], str]:
+    """Build Chapter 2 (Harbor Eval / Rainbow Optics) + emit clean GitHub-readable content.md."""
+    raw_lines = (ch_dir / meta["sourceFile"]).read_text(encoding="utf-8").splitlines()
     in_lines = [i for i, l in enumerate(raw_lines) if re.match(r"^In \[\d+\]:$", l)]
     prose_starts_1b = [68, 560, 633, 760, 932, 1170, 1287, 1354, 1455]
 
-    # Exact restored math strings for the 8 lines where browser innerText omitted MathJax
     math_fixes = {
         "直观演示  误差坍缩": "直观演示 $(1 - p)^n$ 误差坍缩",
         "一、从  到 Harbor 标准任务骨架": "一、从 $(1 - p)^n$ 到 Harbor 标准任务骨架",
@@ -405,7 +463,6 @@ def build_chapter_2() -> tuple[str, list[dict], str]:
             s = s.replace(old, new)
         return s
 
-    # Extract cells
     cells: dict[int, tuple[str, str]] = {}
     for k, (in_i, next_p) in enumerate(zip(in_lines, prose_starts_1b), 1):
         block = raw_lines[in_i + 1 : next_p - 1]
@@ -422,8 +479,11 @@ def build_chapter_2() -> tuple[str, list[dict], str]:
                 continue
         cells[k] = ("\n".join(block[:best]).rstrip(), "\n".join(block[best:]).strip())
 
-    # Assemble structured HTML sections alternating prose + code + stdout + native SVGs
     html_parts: list[str] = []
+    md_parts: list[str] = [
+        f"# {meta['title']}\n",
+        f"> **作者**：{meta['author']}（{meta['affiliation']}） · [魔搭灵感流在线运行]({meta['galleryUrl']})\n",
+    ]
     headings: list[dict] = []
     h_idx = 0
 
@@ -432,11 +492,10 @@ def build_chapter_2() -> tuple[str, list[dict], str]:
         h_idx += 1
         hid = f"sec-{h_idx}"
         headings.append({"id": hid, "level": lvl, "title": re.sub(r"\$[^$]+\$", "(1-p)^n", title)})
-        tag = f"h{lvl}"
-        html_parts.append(f'<{tag} id="{hid}">{render_inline(title)}</{tag}>')
+        html_parts.append(f'<h{lvl} id="{hid}">{render_inline(title, ch_dir)}</h{lvl}>')
+        md_parts.append(f"{'#' * lvl} {title}\n")
 
-    def add_prose_lines(start_1b: int, end_1b: int, is_intro: bool = False):
-        """Render a slice of prose lines (1-based inclusive..exclusive) into clean paragraphs/lists/tree."""
+    def add_prose_lines(start_1b: int, end_1b: int):
         slice_lines = [fix_prose(raw_lines[idx]) for idx in range(start_1b - 1, end_1b - 1)]
         idx = 0
         while idx < len(slice_lines):
@@ -444,18 +503,16 @@ def build_chapter_2() -> tuple[str, list[dict], str]:
             if not s:
                 idx += 1
                 continue
-            # Directory tree block
             if s.startswith("rainbow-optics-sim/"):
                 tree = [s]
                 idx += 1
-                while idx < len(slice_lines) and (
-                    slice_lines[idx].strip().startswith(("├", "└", "│"))
-                ):
+                while idx < len(slice_lines) and slice_lines[idx].strip().startswith(("├", "└", "│")):
                     tree.append(slice_lines[idx].rstrip())
                     idx += 1
-                html_parts.append(render_code_block("\n".join(tree), lang="text", label="Harbor 标准任务目录"))
+                tree_txt = "\n".join(tree)
+                html_parts.append(render_code_block(tree_txt, lang="text", label="Harbor 标准任务目录"))
+                md_parts.append(f"```text\n{tree_txt}\n```\n")
                 continue
-            # Heading patterns
             if re.match(r"^[一二三四五六]、|^附：", s):
                 add_heading(2, s)
                 idx += 1
@@ -464,14 +521,14 @@ def build_chapter_2() -> tuple[str, list[dict], str]:
                 add_heading(3, s)
                 idx += 1
                 continue
-            # Bullet-like colon-lead items in intro or section bullets
-            if (
-                s.startswith(("验证直觉", "跨学科独立验证器", "四项出题自检", "自研 Harness", "轨迹（ATIF）", "评测反哺",
-                              "公开输入：", "核心挑战：", "五重物理硬核校验", "钠 D 线", "矢量 Snell", "单色光", "主虹（",
-                              "化学结构读图：", "生物单细胞", "能做出来", "做不出时", "空输出", "Mutant A", "Mutant B",
-                              "不止一种做法", "物理可视化核验：", "HonestPhysicsHarness：", "ShortcutHackerHarness："))
-            ):
+            if s.startswith((
+                "验证直觉", "跨学科独立验证器", "四项出题自检", "自研 Harness", "轨迹（ATIF）", "评测反哺",
+                "公开输入：", "核心挑战：", "五重物理硬核校验", "钠 D 线", "矢量 Snell", "单色光", "主虹（",
+                "化学结构读图：", "生物单细胞", "能做出来", "做不出时", "空输出", "Mutant A", "Mutant B",
+                "不止一种做法", "物理可视化核验：", "HonestPhysicsHarness：", "ShortcutHackerHarness：",
+            )):
                 lis = []
+                md_lis = []
                 while idx < len(slice_lines):
                     cur = slice_lines[idx].strip()
                     if not cur:
@@ -479,16 +536,17 @@ def build_chapter_2() -> tuple[str, list[dict], str]:
                         continue
                     if re.match(r"^[一二三四五六]、|^附：|^\d+\.\d+\s+|^下面|^先检查|^在本地|^rainbow-optics-sim/", cur):
                         break
-                    # Bold lead phrase before fullwidth colon
                     if "：" in cur:
                         head, tail = cur.split("：", 1)
-                        lis.append(f"<li><strong>{render_inline(head)}</strong>：{render_inline(tail)}</li>")
+                        lis.append(f"<li><strong>{render_inline(head, ch_dir)}</strong>：{render_inline(tail, ch_dir)}</li>")
+                        md_lis.append(f"- **{head}**：{tail}")
                     else:
-                        lis.append(f"<li>{render_inline(cur)}</li>")
+                        lis.append(f"<li>{render_inline(cur, ch_dir)}</li>")
+                        md_lis.append(f"- {cur}")
                     idx += 1
                 html_parts.append(f"<ul>{''.join(lis)}</ul>")
+                md_parts.append("\n".join(md_lis) + "\n")
                 continue
-            # Numbered prompt block at the end
             if s.startswith("请一步一步和我交互"):
                 prompt_lines = [s]
                 idx += 1
@@ -496,33 +554,38 @@ def build_chapter_2() -> tuple[str, list[dict], str]:
                     if slice_lines[idx].strip():
                         prompt_lines.append(slice_lines[idx].strip())
                     idx += 1
-                html_parts.append(render_code_block("\n".join(prompt_lines), lang="text", label="Coding Agent 交互式出题 Prompt"))
+                p_txt = "\n".join(prompt_lines)
+                html_parts.append(render_code_block(p_txt, lang="text", label="Coding Agent 交互式出题 Prompt"))
+                md_parts.append(f"```text\n{p_txt}\n```\n")
                 continue
-            html_parts.append(f"<p>{render_inline(s)}</p>")
+            html_parts.append(f"<p>{render_inline(s, ch_dir)}</p>")
+            md_parts.append(f"{s}\n")
             idx += 1
 
     def add_cell(k: int, cell_title: str, fold_threshold: int = 42, svgs_after: list[tuple[str, str]] | None = None):
         code_txt, out_txt = cells[k]
         foldable = len(code_txt.splitlines()) > fold_threshold
         html_parts.append(render_code_block(code_txt, lang="python", label=f"In [{k}] · {cell_title}", foldable=foldable))
+        md_parts.append(f"**In [{k}] · {cell_title}**\n\n```python\n{code_txt}\n```\n")
         if out_txt:
             html_parts.append(
                 f'<div class="output-card">'
                 f'<div class="output-head">实测运行输出（Out [{k}]）</div>'
-                f'<pre><code>{html.escape(out_txt)}</code></pre>'
-                f'</div>'
+                f"<pre><code>{html.escape(out_txt)}</code></pre>"
+                f"</div>"
             )
+            md_parts.append(f"<details><summary>实测运行输出（Out [{k}]）</summary>\n\n```text\n{out_txt}\n```\n\n</details>\n")
         if svgs_after:
             for svg_path, cap in svgs_after:
                 html_parts.append(
                     f'<figure class="article-figure svg-figure">'
                     f'<img src="{escape_attr(svg_path)}" alt="{escape_attr(cap)}" data-zoom />'
-                    f'<figcaption>{html.escape(cap)}</figcaption>'
-                    f'</figure>'
+                    f"<figcaption>{html.escape(cap)}</figcaption>"
+                    f"</figure>"
                 )
+                md_parts.append(f"![{cap}](../../{svg_path})\n\n*{cap}*\n")
 
-    # Walk the exact 9 segments (skip line 1 which is the Chapter H1 title rendered in hero)
-    add_prose_lines(2, 32, is_intro=True)
+    add_prose_lines(2, 32)
     add_cell(1, "环境自检与 (1-p)^n 坍缩演示")
     add_prose_lines(68, 89)
     add_cell(2, "生成 rainbow-optics-sim 五件套任务")
@@ -563,186 +626,134 @@ def build_chapter_2() -> tuple[str, list[dict], str]:
     add_cell(9, "失败轨迹自动生成语料需求单 + 一键 Harbor 任务脚手架")
     add_prose_lines(1455, len(raw_lines) + 1)
 
+    # Emit clean GitHub-readable Markdown mirror
+    (ch_dir / "content.md").write_text("\n".join(md_parts), encoding="utf-8")
+
     body_html = "\n".join(html_parts)
     plain = re.sub(r"<[^>]+>", " ", body_html)
     return body_html, headings, plain
 
 
-# ---------------------------------------------------------------------------
-# Chapter 3 Builder: MolOpt-RL (林泽毅 / SwanLab)
-# ---------------------------------------------------------------------------
-def build_chapter_3() -> tuple[str, list[dict], str]:
-    dst_media = PROJ / "media" / "ch3"
-    dst_media.mkdir(parents=True, exist_ok=True)
-    for item in CH3_MEDIA_SRC.iterdir():
-        if item.is_file():
-            shutil.copy2(item, dst_media / item.name)
+def count_cjk_words(text: str) -> int:
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
+    latin = len(re.findall(r"[A-Za-z0-9_]+", text))
+    return cjk + latin
 
-    raw = CH3_SRC.read_text(encoding="utf-8")
-    # Strip top H1 title (rendered in Chapter Hero)
-    lines = raw.replace("\r\n", "\n").splitlines()
-    if lines and lines[0].startswith("# "):
-        lines = lines[1:]
-    md_text = "\n".join(lines).lstrip("\n")
 
-    # Sync minor links & interactive 3D viewer link
-    md_text = md_text.replace(
-        "`docs/images/best_3d_comparison.html`",
-        "[打开 3Dmol.js 交互式三维构象对比页（支持鼠标拖拽旋转）](media/ch3/best_3d_comparison.html)",
+def compute_asset_hash() -> str:
+    h = hashlib.sha256()
+    targets = [
+        ROOT / "assets" / "style.css",
+        ROOT / "assets" / "app.js",
+        CONTENT_DIR / "manifest.json",
+        CONTENT_DIR / "search-index.json",
+        CONTRIB_DIR / "authors.json",
+        CONTRIB_DIR / "github.json",
+    ]
+    for p in targets:
+        if p.exists():
+            data = p.read_bytes()
+            # Ignore BUILD_VER line itself when hashing app.js so hash stays deterministic
+            if p.name == "app.js":
+                txt = re.sub(r'const BUILD_VER = "[^"]+";', 'const BUILD_VER = "";', data.decode("utf-8"))
+                data = txt.encode("utf-8")
+            h.update(data)
+    return h.hexdigest()[:10]
+
+
+def stamp_cache_version(ver: str) -> None:
+    app_js = ROOT / "assets" / "app.js"
+    if app_js.exists():
+        txt = app_js.read_text(encoding="utf-8")
+        new_txt = re.sub(r'const BUILD_VER = "[^"]+";', f'const BUILD_VER = "{ver}";', txt, count=1)
+        if new_txt != txt:
+            app_js.write_text(new_txt, encoding="utf-8")
+
+    idx = ROOT / "index.html"
+    if idx.exists():
+        txt = idx.read_text(encoding="utf-8")
+        new_txt = re.sub(r'(\.(?:css|js|png|svg|webp))\?v=[A-Za-z0-9_-]+', rf"\1?v={ver}", txt)
+        if new_txt != txt:
+            idx.write_text(new_txt, encoding="utf-8")
+
+
+def main() -> None:
+    RENDERED_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Discover all non-template chapter directories
+    chapter_dirs = sorted(
+        [d for d in CHAPTERS_DIR.iterdir() if d.is_dir() and not d.name.startswith("_") and (d / "meta.json").exists()]
     )
-    # Wrap long Reward display formula into clean 3-line aligned equation (fits <= 560px with zero overflow)
-    md_text = md_text.replace(
-        r"$$R = g_{\text{sim}} \cdot \min\Big(1.0,\; 0.85 \cdot \big(0.45\,r_{\text{QED}} + 0.20\,r_{\text{LogP}} + 0.20\,r_{\text{SA}} + 0.15\,r_{\text{Alert}}\big) + 0.15 \cdot \mathbb{I}_{\text{allpass}}\Big)$$",
-        "$$\n\\begin{aligned}\n"
-        r"R = g_{\text{sim}} \cdot \min\Big(1.0,\;& 0.85 \cdot \big(0.45\,r_{\text{QED}} + 0.20\,r_{\text{LogP}} \\" + "\n"
-        r"& \quad + 0.20\,r_{\text{SA}} + 0.15\,r_{\text{Alert}}\big) \\" + "\n"
-        r"& + 0.15 \cdot \mathbb{I}_{\text{allpass}}\Big)" + "\n"
-        "\\end{aligned}\n$$",
-    )
-    # Add Feishu Wiki link into the top resource quote
-    md_text = md_text.replace(
-        "> - **完整代码**：",
-        "> - **作者与出处**：**林泽毅（SwanLab）** · [查看飞书原文](https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff)\n> - **完整代码**：",
-    )
+    loaded = []
+    for ch_dir in chapter_dirs:
+        meta = json.loads((ch_dir / "meta.json").read_text(encoding="utf-8"))
+        loaded.append((meta.get("order", 999), ch_dir, meta))
+    loaded.sort(key=lambda x: (x[0], x[1].name))
 
-    body_html, headings = markdown_to_html(md_text, img_prefix="media/ch3/")
-    # Prominent attribution notice required by user
-    attr_banner = (
-        '<div class="author-attribution">'
-        '<div class="attr-badge">原作者署名说明</div>'
-        '<p>本章内容由 <strong>林泽毅（SwanLab）</strong> 原创撰写并开源发布于'
-        '<a href="https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff" target="_blank" rel="noopener noreferrer">飞书文档</a>'
-        '与 <a href="https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>。'
-        '本创空间由「他山科学智能社区（Tashanworld）」管理员账号统一合辑上线以便读者一站式连读，全部学术贡献、实验结果与版权归原作者及 SwanLab 团队所有。</p>'
-        '</div>\n'
-    )
-    plain = re.sub(r"<[^>]+>", " ", body_html)
-    return attr_banner + body_html, headings, plain
-
-
-def count_cjk_words(plain: str) -> int:
-    cjk = len(re.findall(r"[\u4e00-\u9fff]", plain))
-    eng = len(re.findall(r"[A-Za-z0-9_]+", plain))
-    return cjk + eng
-
-
-def main():
-    ch1_html, ch1_h, ch1_txt = build_chapter_1()
-    ch2_html, ch2_h, ch2_txt = build_chapter_2()
-    ch3_html, ch3_h, ch3_txt = build_chapter_3()
-
-    chapters_dir = PROJ / "chapters"
-    chapters_dir.mkdir(parents=True, exist_ok=True)
-    (chapters_dir / "chapter-01.html").write_text(ch1_html, encoding="utf-8")
-    (chapters_dir / "chapter-02.html").write_text(ch2_html, encoding="utf-8")
-    (chapters_dir / "chapter-03.html").write_text(ch3_html, encoding="utf-8")
-
-    manifest = {
-        "book": {
-            "title": "他山科学智能实战手册",
-            "englishTitle": "TASHAN AI4S COOKBOOK",
-            "subtitle": "从科学基座模型、第一性原理科学评测，到 Agentic RL 自主药物分子优化",
-            "orgName": "他山科学智能社区",
-            "orgUrl": "https://modelscope.cn/organization/Tashanworld",
-            "homeUrl": "https://tashan.ac.cn/homepage/",
-            "updated": "2026-12-07",
-        },
-        "chapters": [
-            {
-                "id": "chapter-1",
-                "num": "01",
-                "part": "科学基座 · AI Scientist",
-                "title": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操",
-                "shortTitle": "科学数据也是一种语言（Sci-nanoGPT）",
-                "cardTitle": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist",
-                "cardSummary": "用同一个 2 层 nanoGPT 主干跑通 10 个科学方向、真实 NASA TESS 寻星、AutoResearch 调参与物理反演 RSI 闭环。",
-                "subtitle": "用同一个 2 层 nanoGPT 主干跑通 10 个科学方向与真实 NASA TESS 寻星、AutoResearch 调参及物理反演 RSI 闭环",
-                "author": "他山科学智能社区",
-                "affiliation": "",
-                "cover": "media/covers/ch01.webp",
-                "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT",
-                "file": "chapters/chapter-01.html",
-                "words": count_cjk_words(ch1_txt),
-                "readMinutes": max(8, round(count_cjk_words(ch1_txt) / 420)),
-                "tags": ["科学基座模型", "NASA TESS", "nanoGPT", "AI Scientist", "RSI"],
-                "links": [
-                    {"label": "魔搭灵感流", "url": "https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT", "primary": True},
-                    {"label": "魔搭开源仓库", "url": "https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT", "primary": False},
-                ],
-                "headings": ch1_h,
-            },
-            {
-                "id": "chapter-2",
-                "num": "02",
-                "part": "科学评测 · 过程审计",
-                "title": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 纯本地闭环",
-                "shortTitle": "创建自己的科学评测任务（Harbor）",
-                "cardTitle": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 闭环",
-                "cardSummary": "基于第一性原理物理光学光线追踪搭建 Harbor 五件套评测任务，用五重不变量与 ATIF 轨迹审计精准拦截取巧作弊。",
-                "subtitle": "从第一性原理物理光学光线追踪到五重防作弊独立验证器、BaseAgent 接入与 ATIF 轨迹过程审计",
-                "author": "他山科学智能社区",
-                "affiliation": "",
-                "cover": "media/covers/ch02.webp",
-                "galleryUrl": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
-                "file": "chapters/chapter-02.html",
-                "words": count_cjk_words(ch2_txt),
-                "readMinutes": max(10, round(count_cjk_words(ch2_txt) / 420)),
-                "tags": ["科学评测", "Harbor", "物理验证器", "过程审计", "ATIF"],
-                "links": [
-                    {"label": "魔搭灵感流", "url": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course", "primary": True},
-                ],
-                "headings": ch2_h,
-            },
-            {
-                "id": "chapter-3",
-                "num": "03",
-                "part": "Agentic RL · 药物发现",
-                "title": "MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent",
-                "shortTitle": "MolOpt-RL：药物分子优化 Agentic RL",
-                "cardTitle": "MolOpt-RL：用 Agentic RL 训练药物分子优化 Agent",
-                "cardSummary": "零本地 GPU、20 步 PPO、总开销 ¥13.52：结合 PyTRIO 与本地 RDKit 训出多轮先导化合物优化智能体。",
-                "subtitle": "零显卡、20 步 PPO、总开销 ¥13.52：结合 PyTRIO 与本地 RDKit 训出多轮药物先导化合物优化智能体",
-                "author": "林泽毅",
-                "affiliation": "SwanLab",
-                "attributionNote": "作者：林泽毅（SwanLab），由他山社区管理员代为整理合辑",
-                "cover": "media/covers/ch03.webp",
-                "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/MolOpt-RL",
-                "file": "chapters/chapter-03.html",
-                "words": count_cjk_words(ch3_txt),
-                "readMinutes": max(10, round(count_cjk_words(ch3_txt) / 420)),
-                "tags": ["Agentic RL", "药物分子优化", "RDKit", "PyTRIO", "SwanLab"],
-                "links": [
-                    {"label": "魔搭灵感流", "url": "https://modelscope.cn/gallery/Tashanworld/MolOpt-RL", "primary": True},
-                    {"label": "飞书原文", "url": "https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff", "primary": False},
-                    {"label": "GitHub 源码", "url": "https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO", "primary": False},
-                    {"label": "SwanLab 曲线", "url": "https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8", "primary": False},
-                    {"label": "3D 交互构象", "url": "media/ch3/best_3d_comparison.html", "primary": False},
-                ],
-                "headings": ch3_h,
-            },
-        ],
-    }
-
-    content_dir = PROJ / "content"
-    content_dir.mkdir(parents=True, exist_ok=True)
-    (content_dir / "manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-
-    # Build lightweight full-text search index (chapter titles + section headings + paragraph snippets)
+    manifest_chapters: list[dict] = []
     search_items: list[dict] = []
-    for ch, html_body in zip(manifest["chapters"], (ch1_html, ch2_html, ch3_html)):
-        author_label = f"{ch['author']}（{ch['affiliation']}）" if ch["affiliation"] else ch["author"]
+
+    for _order, ch_dir, meta in loaded:
+        stype = meta.get("sourceType", "markdown")
+        if stype == "markdown":
+            html_body, headings, plain = build_markdown_chapter(ch_dir, meta)
+        elif stype == "notebook":
+            html_body, headings, plain = build_notebook_chapter(ch_dir, meta)
+        elif stype == "notebook-transcript":
+            html_body, headings, plain = build_harbor_transcript_chapter(ch_dir, meta)
+        else:
+            raise ValueError(f"Unsupported sourceType {stype!r} in {ch_dir}")
+
+        out_file = RENDERED_DIR / f"{meta['id']}.html"
+        out_file.write_text(html_body, encoding="utf-8")
+        rel_html = out_file.relative_to(ROOT).as_posix()
+
+        gh_file = meta.get("githubViewFile") or meta["sourceFile"]
+        rel_src = f"chapters/{ch_dir.name}/{gh_file}"
+        gh_view_url = f"{GITHUB_URL}/blob/{GITHUB_BRANCH}/{rel_src}"
+        gh_edit_url = f"{GITHUB_URL}/edit/{GITHUB_BRANCH}/{rel_src}"
+
+        words = count_cjk_words(plain)
+        read_minutes = max(8, round(words / 420))
+        cover_rel = resolve_site_rel(meta["cover"], ch_dir)
+
+        entry = {
+            "id": meta["id"],
+            "slug": ch_dir.name,
+            "num": meta["num"],
+            "part": meta["part"],
+            "title": meta["title"],
+            "shortTitle": meta["shortTitle"],
+            "cardTitle": meta.get("cardTitle", meta["title"]),
+            "cardSummary": meta.get("cardSummary", meta["subtitle"]),
+            "subtitle": meta["subtitle"],
+            "authorId": meta.get("authorId", ""),
+            "author": meta["author"],
+            "affiliation": meta.get("affiliation", ""),
+            "externalContributor": bool(meta.get("externalContributor", False)),
+            "cover": cover_rel,
+            "galleryUrl": meta["galleryUrl"],
+            "githubSourceUrl": gh_view_url,
+            "githubEditUrl": gh_edit_url,
+            "file": rel_html,
+            "words": words,
+            "readMinutes": read_minutes,
+            "tags": meta.get("tags", []),
+            "links": meta.get("links", []),
+            "headings": headings,
+        }
+        manifest_chapters.append(entry)
+
+        author_label = f"{entry['author']}（{entry['affiliation']}）" if entry["affiliation"] else entry["author"]
         search_items.append({
-            "chapterId": ch["id"],
-            "chapterNum": ch["num"],
-            "chapterTitle": ch["shortTitle"],
+            "chapterId": entry["id"],
+            "chapterNum": entry["num"],
+            "chapterTitle": entry["shortTitle"],
             "author": author_label,
             "anchor": "",
-            "heading": ch["title"],
-            "snippet": ch["subtitle"],
+            "heading": entry["title"],
+            "snippet": entry["subtitle"],
         })
-        # Split by h2/h3 sections for granular search
         parts = re.split(r'(<h[23]\s+id="[^"]+">.*?</h[23]>)', html_body, flags=re.S)
         for k in range(1, len(parts), 2):
             hm = re.match(r'<h[23]\s+id="([^"]+)">(.*?)</h[23]>', parts[k], flags=re.S)
@@ -751,31 +762,51 @@ def main():
             aid = hm.group(1)
             htxt = html.unescape(re.sub(r"<[^>]+>", "", hm.group(2))).strip()
             sec_body = parts[k + 1] if k + 1 < len(parts) else ""
-            # Drop code blocks from search snippet to keep index tight and readable
             sec_prose = re.sub(r"<pre>.*?</pre>", " ", sec_body, flags=re.S)
             sec_clean = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", sec_prose))).strip()
             search_items.append({
-                "chapterId": ch["id"],
-                "chapterNum": ch["num"],
-                "chapterTitle": ch["shortTitle"],
+                "chapterId": entry["id"],
+                "chapterNum": entry["num"],
+                "chapterTitle": entry["shortTitle"],
                 "author": author_label,
                 "anchor": aid,
                 "heading": htxt,
                 "snippet": sec_clean[:260],
             })
 
-    (content_dir / "search-index.json").write_text(
+        print(
+            f"Built {entry['id']} ({entry['author']} · {entry['affiliation']}): "
+            f"{out_file.stat().st_size/1024:.1f} KB, {words} words, {len(headings)} headings"
+        )
+
+    manifest = {
+        "book": {
+            "title": "他山科学智能实战手册",
+            "englishTitle": "TASHAN AGENT4S COOKBOOK",
+            "subtitle": "面向科研与工程的开源科学智能实操合集，配套魔搭灵感流一键复现，持续更新。",
+            "orgName": "他山科学智能社区",
+            "orgUrl": MODELSCOPE_ORG_URL,
+            "studioUrl": STUDIO_URL,
+            "repo": GITHUB_REPO,
+            "repoUrl": GITHUB_URL,
+            "homeUrl": "https://tashan.ac.cn/homepage/",
+            "updated": date.today().isoformat(),
+        },
+        "chapters": manifest_chapters,
+    }
+
+    CONTENT_DIR.mkdir(parents=True, exist_ok=True)
+    (CONTENT_DIR / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    (CONTENT_DIR / "search-index.json").write_text(
         json.dumps(search_items, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
 
-    for ch in manifest["chapters"]:
-        p = PROJ / ch["file"]
-        print(
-            f"Built {ch['id']} ({ch['author']} / {ch['affiliation']}): "
-            f"{p.stat().st_size/1024:.1f} KB, {ch['words']} words, {len(ch['headings'])} headings"
-        )
-    print(f"Search index entries: {len(search_items)}")
+    ver = compute_asset_hash()
+    stamp_cache_version(ver)
+    print(f"Search index entries: {len(search_items)} | Asset version hash: {ver}")
 
 
 if __name__ == "__main__":

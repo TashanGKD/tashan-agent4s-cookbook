@@ -1,10 +1,13 @@
-/* Tashan AI4S Cookbook SPA — Zero-dependency Router, Reader, Syntax Highlight, Search & KaTeX */
+/* Tashan Agent4S Cookbook SPA — Zero-dependency Router, Reader, Contributors, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "20261207-v4";
+  const BUILD_VER = "33b80cb491";
 
   const state = {
     manifest: null,
     searchIndex: [],
+    authors: [],
+    authorMap: new Map(),
+    githubData: null,
     chapterCache: new Map(),
     activeChapterId: null,
     observer: null,
@@ -16,11 +19,16 @@
   const els = {
     homeView: $("#homeView"),
     contentsView: $("#contentsView"),
+    contributeView: $("#contributeView"),
     readerView: $("#readerView"),
     heroStack: $("#heroStack"),
     homeChapterGrid: $("#homeChapterGrid"),
+    homeAuthorsRow: $("#homeAuthorsRow"),
     catalogList: $("#catalogList"),
     catalogFilterInput: $("#catalogFilterInput"),
+    authorsWall: $("#authorsWall"),
+    authorCountLabel: $("#authorCountLabel"),
+    githubWall: $("#githubWall"),
     chapterTree: $("#chapterTree"),
     chapterHero: $("#chapterHero"),
     articleBody: $("#articleBody"),
@@ -67,15 +75,21 @@
   async function init() {
     restorePrefs();
     bindGlobalEvents();
-    const [manifestRes, searchRes] = await Promise.all([
+    const [manifestRes, searchRes, authorsRes, ghRes] = await Promise.all([
       fetchFresh("content/manifest.json"),
       fetchFresh("content/search-index.json"),
+      fetchFresh("contributors/authors.json"),
+      fetchFresh("contributors/github.json"),
     ]);
     state.manifest = await manifestRes.json();
     state.searchIndex = await searchRes.json();
+    state.authors = await authorsRes.json();
+    state.githubData = await ghRes.json();
+    state.authors.forEach((a) => state.authorMap.set(a.id, a));
 
     renderHome();
     renderCatalog("");
+    renderContribute();
     renderSidebar();
 
     window.addEventListener("hashchange", handleRoute);
@@ -168,19 +182,25 @@
     els.readPct.textContent = `${pct}%`;
   }
 
-  function formatAuthorPill(ch) {
-    return ch.affiliation ? `作者：${ch.author}（${ch.affiliation}）` : ch.author;
-  }
-
   function formatAuthorShort(ch) {
     return ch.affiliation ? `${ch.author} · ${ch.affiliation}` : ch.author;
+  }
+
+  function renderAuthorBadgeHtml(ch) {
+    const profile = state.authorMap.get(ch.authorId);
+    const avatarHtml = profile?.avatar
+      ? `<img src="${esc(withVer(profile.avatar))}" alt="${esc(ch.author)}" class="author-mini-avatar" />`
+      : "";
+    const cls = `author-pill${ch.externalContributor ? " external-author" : ""}${avatarHtml ? "" : " no-avatar"}`;
+    const label = ch.affiliation ? `${ch.author} · ${ch.affiliation}` : ch.author;
+    return `<span class="${cls}">${avatarHtml}<span>${esc(label)}</span></span>`;
   }
 
   function renderHome() {
     const chs = state.manifest.chapters;
     const accents = ["stack-c1", "stack-c2", "stack-c3"];
 
-    // Right-hand frosted directory stack in ascending order: 01 -> 02 -> 03 -> More
+    // Right-hand frosted directory stack: 01 -> 02 -> 03 -> More
     els.heroStack.innerHTML =
       chs
         .map(
@@ -197,20 +217,19 @@
         )
         .join("") +
       `
-        <a href="https://modelscope.cn/organization/Tashanworld" target="_blank" rel="noopener noreferrer" class="stack-card stack-more">
+        <a href="#contribute" class="stack-card stack-more">
           <span class="stack-badge">More</span>
           <span class="stack-info">
-            <span class="stack-name">更多科学智能专题持续更新</span>
-            <span class="stack-meta">他山科学智能社区 · 欢迎共建</span>
+            <span class="stack-name">更多科学智能专题持续更新 · 欢迎提 PR</span>
+            <span class="stack-meta">查看章节模板与贡献者墙</span>
           </span>
-          <span class="stack-arrow" aria-hidden="true">↗</span>
+          <span class="stack-arrow" aria-hidden="true">→</span>
         </a>
       `;
 
-    // Chapter Showcase Grid — Gallery 16:9 covers & aligned dual actions
+    // Chapter Showcase Grid
     els.homeChapterGrid.innerHTML = chs
       .map((ch, idx) => {
-        const isExtAuthor = Boolean(ch.attributionNote);
         const accentNum = (idx % 3) + 1;
         return `
           <article class="chapter-card" data-accent="${accentNum}">
@@ -224,9 +243,7 @@
                 <span class="card-part">${esc(ch.part)}</span>
               </div>
               <h3 class="card-title"><a href="#${esc(ch.id)}">${esc(ch.cardTitle || ch.title)}</a></h3>
-              <div class="card-author-row">
-                <span class="author-pill ${isExtAuthor ? "external-author" : ""}">${esc(formatAuthorPill(ch))}</span>
-              </div>
+              <div class="card-author-row">${renderAuthorBadgeHtml(ch)}</div>
               <p class="card-summary">${esc(ch.cardSummary || ch.subtitle)}</p>
               <div class="card-footer">
                 <a href="#${esc(ch.id)}" class="btn btn-primary btn-sm">阅读本章</a>
@@ -237,6 +254,31 @@
         `;
       })
       .join("");
+
+    // Home Contributors Preview Strip
+    els.homeAuthorsRow.innerHTML =
+      state.authors
+        .map(
+          (a) => `
+        <a href="#contribute" class="home-author-chip">
+          <img src="${esc(withVer(a.avatar))}" alt="${esc(a.name)}" />
+          <span class="home-author-info">
+            <span class="home-author-name">${esc(a.name)}</span>
+            <span class="home-author-role">${esc(a.role)}</span>
+          </span>
+        </a>
+      `
+        )
+        .join("") +
+      `
+        <a href="#contribute" class="home-author-chip home-author-join">
+          <span class="join-plus-circle" aria-hidden="true">+</span>
+          <span class="home-author-info">
+            <span class="home-author-name">加入共创作者墙</span>
+            <span class="home-author-role">复制模板 · 提交 GitHub PR</span>
+          </span>
+        </a>
+      `;
   }
 
   function renderCatalog(query) {
@@ -267,7 +309,7 @@
                   <span class="section-kicker">${esc(ch.part)}</span>
                   <h2><a href="#${esc(ch.id)}" style="color:inherit">第 ${esc(ch.num)} 章 · ${esc(ch.title)}</a></h2>
                   <div class="card-author-row" style="margin-bottom:0">
-                    <span class="author-pill ${ch.attributionNote ? "external-author" : ""}">${esc(formatAuthorPill(ch))}</span>
+                    ${renderAuthorBadgeHtml(ch)}
                     <span class="meta-dot">约 ${ch.readMinutes} 分钟</span>
                   </div>
                 </div>
@@ -296,6 +338,68 @@
 
     els.catalogList.innerHTML =
       html || `<div class="search-empty">未找到与「${esc(query)}」匹配的章节或小节</div>`;
+  }
+
+  function renderContribute() {
+    const chMap = new Map(state.manifest.chapters.map((c) => [c.id, c]));
+    els.authorCountLabel.textContent = `当前收录 ${state.authors.length} 位核心作者 · 持续招募`;
+
+    els.authorsWall.innerHTML = state.authors
+      .map((a) => {
+        const isExt = a.affiliation && a.affiliation !== "他山科学智能社区";
+        const chLinks = (a.chapters || [])
+          .map((cid) => chMap.get(cid))
+          .filter(Boolean)
+          .map((c) => `<a href="#${esc(c.id)}" class="author-ch-link">第 ${esc(c.num)} 章 · ${esc(c.shortTitle)} →</a>`)
+          .join("");
+        const extLinks = (a.links || [])
+          .map(
+            (l) =>
+              `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="profile-ext-chip">${esc(l.label)} ↗</a>`
+          )
+          .join("");
+        return `
+          <article class="author-profile-card">
+            <div class="author-profile-top">
+              <img src="${esc(withVer(a.avatar))}" alt="${esc(a.name)}" class="author-profile-avatar" />
+              <div>
+                <h3 class="author-profile-name">${esc(a.name)}</h3>
+                <span class="author-profile-aff ${isExt ? "ext" : ""}">${esc(a.affiliation)}</span>
+              </div>
+            </div>
+            <div class="author-profile-role">${esc(a.role)}</div>
+            <p class="author-profile-bio">${esc(a.bio)}</p>
+            ${chLinks ? `<div class="author-profile-chapters">${chLinks}</div>` : ""}
+            ${extLinks ? `<div class="author-profile-links">${extLinks}</div>` : ""}
+          </article>
+        `;
+      })
+      .join("");
+
+    const ghList = state.githubData?.contributors || [];
+    els.githubWall.innerHTML =
+      ghList
+        .map(
+          (g) => `
+        <a href="${esc(g.html_url)}" target="_blank" rel="noopener noreferrer" class="gh-contrib-card">
+          <img src="${esc(withVer(g.avatar))}" alt="${esc(g.login)}" />
+          <div>
+            <strong>${esc(g.name || g.login)}</strong>
+            <small>@${esc(g.login)} · ${esc(g.role || "Contributor")}</small>
+          </div>
+        </a>
+      `
+        )
+        .join("") +
+      `
+        <a href="${esc(state.manifest.book.repoUrl)}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="gh-contrib-card home-author-join">
+          <span class="join-plus-circle" aria-hidden="true">+</span>
+          <div>
+            <strong>成为下一位贡献者</strong>
+            <small>提交章节 / 勘误 PR ↗</small>
+          </div>
+        </a>
+      `;
   }
 
   function renderSidebar() {
@@ -366,17 +470,21 @@
       return;
     }
 
-    const view = page === "contents" ? "contents" : "home";
+    const view = page === "contents" ? "contents" : page === "contribute" ? "contribute" : "home";
     document.body.dataset.page = view;
     els.homeView.hidden = view !== "home";
     els.contentsView.hidden = view !== "contents";
+    els.contributeView.hidden = view !== "contribute";
     els.readerView.hidden = true;
     els.mobileMenuBtn.hidden = true;
     updateNavActive(view);
-    document.title =
-      view === "contents"
-        ? "全书目录 · 他山科学智能实战手册"
-        : "他山科学智能实战手册 · Tashan AI4S Cookbook";
+
+    const titles = {
+      home: "他山科学智能实战手册 · Tashan Agent4S Cookbook",
+      contents: "全书目录 · 他山科学智能实战手册",
+      contribute: "社区共建与贡献者 · 他山科学智能实战手册",
+    };
+    document.title = titles[view];
     window.scrollTo({ top: 0, behavior: "instant" });
     updateReadingProgress();
   }
@@ -391,6 +499,7 @@
     document.body.dataset.page = "reader";
     els.homeView.hidden = true;
     els.contentsView.hidden = true;
+    els.contributeView.hidden = true;
     els.readerView.hidden = false;
     els.mobileMenuBtn.hidden = false;
     updateNavActive("");
@@ -409,14 +518,17 @@
       els.toolbarCrumb.textContent = `第 ${ch.num} 章 · ${ch.shortTitle}`;
       document.title = `第 ${ch.num} 章 ${ch.shortTitle} · 他山科学智能实战手册`;
 
-      const isExt = Boolean(ch.attributionNote);
       els.chapterHero.innerHTML = `
         <span class="ch-part-tag">${esc(ch.part)}</span>
         <h1>${esc(ch.title)}</h1>
         <p class="ch-subtitle">${esc(ch.subtitle)}</p>
         <div class="ch-meta-bar">
-          <span class="author-pill ${isExt ? "external-author" : ""}">${esc(formatAuthorPill(ch))}</span>
+          ${renderAuthorBadgeHtml(ch)}
           <span class="meta-dot">预计阅读 ${ch.readMinutes} 分钟</span>
+          <span class="ch-gh-inline">
+            <a href="${esc(ch.githubSourceUrl)}" target="_blank" rel="noopener noreferrer">GitHub 原文 ↗</a>
+            <a href="${esc(ch.githubEditUrl)}" target="_blank" rel="noopener noreferrer">提 PR 改进 ↗</a>
+          </span>
         </div>
         <div class="ch-tags-row">
           ${ch.tags.map((t) => `<span class="ch-tag-chip">${esc(t)}</span>`).join("")}
@@ -604,7 +716,7 @@
         ${
           next
             ? `<a href="#${esc(next.id)}" class="pager-card next"><span class="pager-dir">下一章 →</span><span class="pager-title">第 ${esc(next.num)} 章 · ${esc(next.shortTitle)}</span></a>`
-            : `<a href="#contents" class="pager-card next"><span class="pager-dir">持续更新中 →</span><span class="pager-title">查看全书目录与更多入口</span></a>`
+            : `<a href="#contribute" class="pager-card next"><span class="pager-dir">欢迎提交下一章 →</span><span class="pager-title">查看贡献指南与 PR 模板</span></a>`
         }
       </div>
     `;

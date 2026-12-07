@@ -1,0 +1,44 @@
+name: Build, Verify & Deploy to ModelScope Studio
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tashan-agent4s-cookbook-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Rebuild static site & stamp asset version hash
+        run: python scripts/build_site.py
+
+      - name: Run site & PR quality gate
+        run: python scripts/check_site.py
+
+      - name: Deploy to ModelScope Studio (main branch only)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          MODELSCOPE_API_KEY: ${{ secrets.MODELSCOPE_API_KEY }}
+          MODELSCOPE_STUDIO: Tashanworld/tashan-ai4s-cookbook
+        run: python scripts/deploy_modelscope.py

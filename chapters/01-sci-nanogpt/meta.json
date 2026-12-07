@@ -1,0 +1,39 @@
+{
+  "id": "chapter-1",
+  "num": "01",
+  "order": 1,
+  "part": "科学基座 · AI Scientist",
+  "title": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操",
+  "shortTitle": "科学数据也是一种语言（Sci-nanoGPT）",
+  "cardTitle": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist",
+  "cardSummary": "用同一个 2 层 nanoGPT 主干跑通 10 个科学方向、真实 NASA TESS 寻星、AutoResearch 调参与物理反演 RSI 闭环。",
+  "subtitle": "用同一个 2 层 nanoGPT 主干跑通 10 个科学方向与真实 NASA TESS 寻星、AutoResearch 调参及物理反演 RSI 闭环",
+  "authorId": "liyuyang",
+  "author": "李瑀旸",
+  "affiliation": "他山科学智能社区",
+  "cover": "media/covers/ch01.webp",
+  "articleCover": "media/covers/ch01.webp",
+  "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT",
+  "sourceType": "markdown",
+  "sourceFile": "content.md",
+  "stripBeforeHeading": "## 01 ",
+  "tags": [
+    "科学基座模型",
+    "NASA TESS",
+    "nanoGPT",
+    "AI Scientist",
+    "RSI"
+  ],
+  "links": [
+    {
+      "label": "魔搭灵感流",
+      "url": "https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT",
+      "primary": true
+    },
+    {
+      "label": "魔搭开源仓库",
+      "url": "https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT",
+      "primary": false
+    }
+  ]
+}

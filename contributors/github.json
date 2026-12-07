@@ -1,0 +1,20 @@
+{
+  "repository": "TashanGKD/tashan-agent4s-cookbook",
+  "updated": "2026-12-07",
+  "contributors": [
+    {
+      "login": "Yu-Yang-Li",
+      "name": "李瑀旸",
+      "html_url": "https://github.com/Yu-Yang-Li",
+      "avatar": "contributors/avatars/liyuyang.jpg",
+      "role": "发起与维护"
+    },
+    {
+      "login": "Zeyi-Lin",
+      "name": "林泽毅",
+      "html_url": "https://github.com/Zeyi-Lin",
+      "avatar": "contributors/avatars/linzeyi.jpg",
+      "role": "第 03 章开源作者"
+    }
+  ]
+}

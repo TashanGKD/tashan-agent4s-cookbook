@@ -1,0 +1,29 @@
+name: 新章节选题 / 内容勘误
+description: 提议《他山科学智能实战手册》新章节，或反馈现有章节的公式/代码/排版问题
+title: "[章节/勘误] "
+labels: ["cookbook"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 反馈类型
+      options:
+        - 我想贡献一篇新的 AI4S 实战章节
+        - 希望社区补充某个科学智能专题（许愿）
+        - 现有章节勘误（代码 / 公式 / 链接 / 排版）
+    validations:
+      required: true
+  - type: input
+    id: chapter
+    attributes:
+      label: 涉及章节或拟定标题
+      placeholder: 例如：第 04 章 · 蛋白质结构设计 Agent / 或 第 01 章勘误
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 详细说明（含背景、复现环境、参考仓库或魔搭灵感流链接）
+      placeholder: 请说明要解决的科学问题、拟用工具/模型/数据集、或具体勘误位置。
+    validations:
+      required: true

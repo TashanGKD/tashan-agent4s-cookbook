@@ -1,0 +1,55 @@
+{
+  "id": "chapter-3",
+  "num": "03",
+  "order": 3,
+  "part": "Agentic RL · 药物发现",
+  "title": "MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent",
+  "shortTitle": "MolOpt-RL：药物分子优化 Agentic RL",
+  "cardTitle": "MolOpt-RL：用 Agentic RL 训练药物分子优化 Agent",
+  "cardSummary": "零本地 GPU、20 步 PPO、总开销 ¥13.52：结合 PyTRIO 与本地 RDKit 训出多轮先导化合物优化智能体。",
+  "subtitle": "零显卡、20 步 PPO、总开销 ¥13.52：结合 PyTRIO 与本地 RDKit 训出多轮药物先导化合物优化智能体",
+  "authorId": "linzeyi",
+  "author": "林泽毅",
+  "affiliation": "SwanLab",
+  "externalContributor": true,
+  "attributionBannerHtml": "<div class=\"author-attribution\"><div class=\"attr-badge\">特邀作者署名说明</div><p>本章内容由 <strong>林泽毅（SwanLab）</strong> 原创撰写并开源发布于<a href=\"https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff\" target=\"_blank\" rel=\"noopener noreferrer\">飞书文档</a>与 <a href=\"https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub 仓库</a>。本手册由「他山科学智能社区（Tashanworld）」整理合辑并同步发布至魔搭创空间与灵感流，全部学术贡献、实验结果与版权归原作者及 SwanLab 团队所有。</p></div>",
+  "cover": "media/covers/ch03.webp",
+  "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/MolOpt-RL",
+  "sourceType": "markdown",
+  "sourceFile": "content.md",
+  "stripFirstH1": true,
+  "tags": [
+    "Agentic RL",
+    "药物分子优化",
+    "RDKit",
+    "PyTRIO",
+    "SwanLab"
+  ],
+  "links": [
+    {
+      "label": "魔搭灵感流",
+      "url": "https://modelscope.cn/gallery/Tashanworld/MolOpt-RL",
+      "primary": true
+    },
+    {
+      "label": "飞书原文",
+      "url": "https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff",
+      "primary": false
+    },
+    {
+      "label": "GitHub 源码",
+      "url": "https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO",
+      "primary": false
+    },
+    {
+      "label": "SwanLab 曲线",
+      "url": "https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8",
+      "primary": false
+    },
+    {
+      "label": "3D 交互构象",
+      "url": "media/ch3/best_3d_comparison.html",
+      "primary": false
+    }
+  ]
+}

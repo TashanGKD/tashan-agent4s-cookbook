@@ -1,0 +1,36 @@
+{
+  "id": "chapter-4",
+  "num": "04",
+  "order": 4,
+  "part": "学科领域 · 方法关键词",
+  "title": "你的章节完整标题（中英文均可）",
+  "shortTitle": "简短标题（目录与侧边栏用，22字内）",
+  "cardTitle": "首页卡片标题（建议 2 行内）",
+  "cardSummary": "用 1-2 句话概括读者运行本章后能跑通什么科学任务与核心结果。",
+  "subtitle": "本章副标题，交代核心问题、工具栈与复现条件",
+  "authorId": "your-github-id",
+  "author": "你的署名（中文名或常用 ID）",
+  "affiliation": "他山科学智能社区（或你的机构/团队）",
+  "cover": "media/cover.webp",
+  "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/your-notebook",
+  "sourceType": "markdown",
+  "sourceFile": "content.md",
+  "stripFirstH1": true,
+  "tags": [
+    "AI4S",
+    "关键词2",
+    "关键词3"
+  ],
+  "links": [
+    {
+      "label": "魔搭灵感流",
+      "url": "https://modelscope.cn/gallery/Tashanworld/your-notebook",
+      "primary": true
+    },
+    {
+      "label": "GitHub / 数据集",
+      "url": "https://github.com/TashanGKD/tashan-agent4s-cookbook",
+      "primary": false
+    }
+  ]
+}

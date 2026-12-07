@@ -2,11 +2,11 @@
 name: tashan-cookbook-contribute
 description: >-
   将本地 Markdown 笔记、Jupyter Notebook（.ipynb）、论文复现仓库或飞书文档整理为
-  《他山科学智能实战手册》（TashanGKD/tashan-agent4s-cookbook）的新章节并提交 PR。
-  在用户说“投稿他山手册”“把这篇笔记加到 cookbook”“新增一章并提 PR”或维护章节勘误时使用。
+  《他山绿皮书》（科学智能实战手册，TashanGKD/tashan-agent4s-cookbook）的新章节并提交 PR。
+  在用户说“投稿他山绿皮书”“投稿他山手册”“把这篇笔记加到 cookbook”“新增一章并提 PR”或维护章节勘误时使用。
 ---
 
-# 他山科学智能实战手册 · 投稿 Skill
+# 他山绿皮书（科学智能实战手册）· 投稿 Skill
 
 把一篇跑通了代码和实验的科学智能笔记，整理为 `TashanGKD/tashan-agent4s-cookbook` 的标准章节目录，完成本地构建、门禁校验、视觉核查与 PR 提交。
 

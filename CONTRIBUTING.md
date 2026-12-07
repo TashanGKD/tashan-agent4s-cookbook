@@ -15,7 +15,7 @@
   ```
 - **任意 AI 助手直接读取**：直接把下面这句话发给你的助手即可：
   ```text
-  请先阅读 https://raw.githubusercontent.com/TashanGKD/tashan-agent4s-cookbook/main/.agents/skills/tashan-cookbook-contribute/SKILL.md ，按步骤把我本地的 Markdown / Notebook 整理成他山手册的新章节，跑完构建校验后帮我提 PR。
+  请先阅读 https://raw.githubusercontent.com/TashanGKD/tashan-agent4s-cookbook/main/.agents/skills/tashan-cookbook-contribute/SKILL.md ，按步骤把我本地的 Markdown / Notebook 整理成他山绿皮书的新章节，跑完构建校验后帮我提 PR。
   ```
 
 ---

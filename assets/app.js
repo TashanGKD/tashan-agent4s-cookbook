@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "cfeca48e7a";
+  const BUILD_VER = "538e000589";
 
   const state = {
     manifest: null,
@@ -934,9 +934,9 @@
     updateNavActive(view);
 
     const titles = {
-      home: "他山科学智能实战手册 · Tashan Agent4S Cookbook",
-      contents: "目录 · 他山科学智能实战手册",
-      contribute: "作者与投稿 · 他山科学智能实战手册",
+      home: "他山绿皮书 · 科学智能实战手册",
+      contents: "目录 · 他山绿皮书",
+      contribute: "作者与投稿 · 他山绿皮书",
     };
     document.title = titles[view];
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -974,7 +974,7 @@
       });
 
       els.toolbarCrumb.textContent = `${ch.group ? `${ch.group} / ` : ""}第 ${ch.num} 章 · ${ch.shortTitle}`;
-      document.title = `第 ${ch.num} 章 ${ch.shortTitle} · 他山科学智能实战手册`;
+      document.title = `第 ${ch.num} 章 ${ch.shortTitle} · 他山绿皮书`;
 
       els.chapterHero.innerHTML = `
         <div class="ch-kicker-row">
@@ -1169,7 +1169,7 @@
         ${
           prev
             ? `<a href="#${esc(prev.id)}" class="pager-card prev"><span class="pager-dir">← 上一章</span><span class="pager-title">${esc(prev.num)} · ${esc(prev.shortTitle)}</span></a>`
-            : `<a href="#home" class="pager-card prev"><span class="pager-dir">← 返回首页</span><span class="pager-title">他山科学智能实战手册</span></a>`
+            : `<a href="#home" class="pager-card prev"><span class="pager-dir">← 返回首页</span><span class="pager-title">他山绿皮书</span></a>`
         }
       </div>
       <div>

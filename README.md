@@ -1,8 +1,9 @@
 <p align="right"><a href="README_EN.md">English</a> · 简体中文</p>
 
 <div align="center">
-  <img src="assets/brand/cookbook-banner-16x9.png" alt="他山科学智能实战手册 · Tashan Agent4S Cookbook" width="100%" />
-  <h1>他山科学智能实战手册 · Tashan Agent4S Cookbook</h1>
+  <img src="assets/brand/cookbook-banner-16x9.png" alt="他山绿皮书 · 科学智能实战手册（Tashan Agent4S Cookbook）" width="100%" />
+  <h1>Tashan Agent4S Cookbook · 他山绿皮书</h1>
+  <h3>科学智能实战手册</h3>
   <p>由他山科学智能社区编写，整合不同科研领域的实操源码、实验记录和魔搭 Notebook。</p>
   <p>
     <a href="https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full"><img src="https://img.shields.io/badge/在线阅读-ModelScope-0D696D?style=flat-square" alt="在线阅读"></a>
@@ -29,7 +30,7 @@
 
 ### 在线阅读
 
-**[开始阅读《他山科学智能实战手册》 →](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)** · [魔搭创空间主页](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook) · [他山魔搭组织](https://modelscope.cn/organization/Tashanworld)
+**[开始阅读《他山绿皮书》 →](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)** · [魔搭创空间主页](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook) · [他山魔搭组织](https://modelscope.cn/organization/Tashanworld)
 
 打开网页即可阅读，支持全文检索、大章目录切换、LaTeX 公式渲染和代码复制。每一章都配套可运行的魔搭灵感流 Notebook，可在云端直接跑通代码。
 

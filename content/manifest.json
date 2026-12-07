@@ -1,6 +1,7 @@
 {
   "book": {
-    "title": "他山科学智能实战手册",
+    "title": "他山绿皮书",
+    "tagline": "科学智能实战手册",
     "englishTitle": "TASHAN AGENT4S COOKBOOK",
     "subtitle": "由他山科学智能社区编写，整合不同科研领域的实操源码、实验记录和魔搭 Notebook。",
     "orgName": "他山科学智能社区",

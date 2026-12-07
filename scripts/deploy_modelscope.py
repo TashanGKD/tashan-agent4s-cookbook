@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 STUDIO_FRONTMATTER = """---
-title: 他山科学智能实战手册
+title: 他山绿皮书 · 科学智能实战手册
 emoji: 🏔️
 colorFrom: teal
 colorTo: indigo

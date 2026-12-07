@@ -1,8 +1,9 @@
 <p align="right">English · <a href="README.md">简体中文</a></p>
 
 <div align="center">
-  <img src="assets/brand/cookbook-banner-16x9.png" alt="Tashan Agent4S Cookbook" width="100%" />
-  <h1>Tashan Agent4S Cookbook · 他山科学智能实战手册</h1>
+  <img src="assets/brand/cookbook-banner-16x9.png" alt="Tashan Agent4S Cookbook — 他山绿皮书 · 科学智能实战手册" width="100%" />
+  <h1>Tashan Agent4S Cookbook</h1>
+  <p><strong>他山绿皮书 · 科学智能实战手册</strong></p>
   <p>Written by the Tashan AI for Science community — hands-on code, experiment logs, and runnable ModelScope Notebooks across scientific domains.</p>
   <p>
     <a href="https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full"><img src="https://img.shields.io/badge/Read_Online-ModelScope-0D696D?style=flat-square" alt="Read online on ModelScope"></a>

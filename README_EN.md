@@ -57,7 +57,7 @@ Chapters are organized into three parts: **Models**, **Evaluation**, and **Train
 | **Part 1 · Models (模型)** | | | |
 | [01 · 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操](chapters/01-sci-nanogpt/content.md) | A 2-layer nanoGPT across 10 scientific domains, NASA TESS light curves, AutoResearch, and physics inversion | Li Yuyang (Tashan AI4S) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [Model Repo](https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT) |
 | **Part 2 · Evaluation (评测)** | | | |
-| [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | Three scientific tasks (rainbow ray tracing, chemistry figure reading, single-cell denoising), 20k+ trajectory audits, and local Harbor runs | Ou Shigang (Tashan AI4S) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
+| [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | Three scientific tasks (rainbow ray tracing, chemistry figure reading, single-cell denoising), 20k+ trajectory audits, and local Harbor runs | osgood (Tashan AI4S) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
 | **Part 3 · Training (训练)** | | | |
 | [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | Zero local GPU, 20 PPO steps (¥13.52 total cost), combining PyTRIO and local RDKit to train a multi-turn lead-optimization agent | Lin Zeyi (情感机器) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [Source Repo](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
 
@@ -83,9 +83,9 @@ Copy [`chapters/_template/`](chapters/_template/) to the next numbered directory
 
 ## Authors & Contributors
 
-- **Li Yuyang (李瑀旸)**, Tashan AI for Science — Chapter 01 (*Sci-nanoGPT*) · [GitHub](https://github.com/Yu-Yang-Li) · [ModelScope](https://modelscope.cn/profile/AstroYuYang)
-- **Ou Shigang (欧仕刚)**, Tashan AI for Science — Chapter 02 (*Harbor Scientific Evaluation*) · [GitHub](https://github.com/osgood001) · [ModelScope](https://modelscope.cn/profile/Oscope)
-- **Lin Zeyi (林泽毅)**, 情感机器 — Chapter 03 (*MolOpt-RL*) · [GitHub](https://github.com/Zeyi-Lin) · [ModelScope](https://modelscope.cn/profile/testUser)
+- **Li Yuyang (李瑀旸)**, Tashan AI for Science — PhD Candidate in Astrophysics, UCAS \| Co-founder, Tashan AI for Science \| CAS President's Scholarship · [GitHub](https://github.com/Yu-Yang-Li) · [ModelScope](https://modelscope.cn/profile/AstroYuYang)
+- **osgood**, Tashan AI for Science — PhD Candidate in Theoretical Physics, IOP CAS \| IOP Director's Award \| DP Technology "Zhuiguang" Fellow \| Co-founder, Anneal Tech · [GitHub](https://github.com/osgood001) · [ModelScope](https://modelscope.cn/profile/Oscope)
+- **Lin Zeyi (林泽毅)**, 情感机器 — PhD Candidate in AI, Xidian University \| Product Lead, PyTRIO & SwanLab \| Co-founder, Emotion Machine · [GitHub](https://github.com/Zeyi-Lin) · [ModelScope](https://modelscope.cn/profile/testUser)
 
 [View all contributors →](https://github.com/TashanGKD/tashan-agent4s-cookbook/graphs/contributors)
 

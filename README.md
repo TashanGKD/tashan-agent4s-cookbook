@@ -58,7 +58,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | **第一篇　模型** | | | |
 | [01 · 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操](chapters/01-sci-nanogpt/content.md) | 2 层 nanoGPT 跑通 10 个科学领域，接入 NASA TESS 实测光变、AutoResearch 自动调参与物理反演 | 李瑀旸（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [开源模型库](https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT) |
 | **第二篇　评测** | | | |
-| [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | 拆解物理彩虹模拟、化学读图与生物单细胞去噪三道真题，结合 2 万余次轨迹审计与本地 Harbor 实操 | 欧仕刚（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
+| [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | 拆解物理彩虹模拟、化学读图与生物单细胞去噪三道真题，结合 2 万余次轨迹审计与本地 Harbor 实操 | osgood（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
 | **第三篇　训练** | | | |
 | [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | 不用本地显卡，20 步 PPO、总花费 ¥13.52，结合 PyTRIO 与本地 RDKit 训出多轮药物分子优化智能体 | 林泽毅（情感机器） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [原仓库](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
 
@@ -91,9 +91,9 @@ npx skills add TashanGKD/tashan-agent4s-cookbook
 
 ## 作者与贡献者
 
-- **李瑀旸**（他山科学智能社区）— 第 01 章《Sci-nanoGPT》 · [GitHub](https://github.com/Yu-Yang-Li) · [魔搭](https://modelscope.cn/profile/AstroYuYang)
-- **欧仕刚**（他山科学智能社区）— 第 02 章《Harbor 科学评测》 · [GitHub](https://github.com/osgood001) · [魔搭](https://modelscope.cn/profile/Oscope)
-- **林泽毅**（情感机器）— 第 03 章《MolOpt-RL》 · [GitHub](https://github.com/Zeyi-Lin) · [魔搭](https://modelscope.cn/profile/testUser)
+- **李瑀旸**（他山科学智能社区）— 中国科学院大学天体物理学博士生 \| 他山科学智能社区联合创始人 \| 中科院院长奖获得者 · [GitHub](https://github.com/Yu-Yang-Li) · [魔搭](https://modelscope.cn/profile/AstroYuYang)
+- **osgood**（他山科学智能社区）— 中科院物理研究所理论物理博士生 \| 物理所所长奖获得者 \| 深势科技“追光计划”成员 \| 退火科技联合创始人 · [GitHub](https://github.com/osgood001) · [魔搭](https://modelscope.cn/profile/Oscope)
+- **林泽毅**（情感机器）— 西安电子科技大学人工智能博士生 \| PyTRIO、SwanLab产品负责人 \| 情感机器联合创始人 · [GitHub](https://github.com/Zeyi-Lin) · [魔搭](https://modelscope.cn/profile/testUser)
 
 [查看全部贡献记录 →](https://github.com/TashanGKD/tashan-agent4s-cookbook/graphs/contributors)
 

@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "a58c4b8d1a";
+  const BUILD_VER = "1ced8f7eda";
 
   const state = {
     manifest: null,
@@ -1002,6 +1002,8 @@
       els.toolbarCrumb.textContent = `${ch.group ? `${ch.group} / ` : ""}第 ${ch.num} 章 · ${ch.shortTitle}`;
       document.title = `第 ${ch.num} 章 ${ch.shortTitle} · 他山绿皮书`;
 
+      const authorRec = state.authorMap.get(ch.authorId);
+      const authorBio = authorRec && authorRec.bio ? authorRec.bio : "";
       els.chapterHero.innerHTML = `
         <div class="ch-kicker-row">
           <span class="ch-hero-num">${esc(ch.num)}</span>
@@ -1010,13 +1012,16 @@
         <h1>${noBreakHyphenHtml(ch.title)}</h1>
         <p class="ch-subtitle">${esc(ch.subtitle)}</p>
         <div class="ch-meta-bar">
-          <span class="mono-author" style="margin:0">${renderAuthorInlineHtml(ch)}</span>
-          <span>约 ${ch.readMinutes} 分钟</span>
-          <span class="ch-gh-inline">
-            ${ch.galleryUrl ? `<a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="ch-gallery-link">魔搭灵感流 ↗</a>` : ""}
-            <a href="${esc(ch.githubSourceUrl)}" target="_blank" rel="noopener noreferrer">GitHub 原文 ↗</a>
-            <a href="${esc(ch.githubEditUrl)}" target="_blank" rel="noopener noreferrer">提 PR 改进 ↗</a>
-          </span>
+          <div class="ch-meta-top">
+            <span class="mono-author" style="margin:0">${renderAuthorInlineHtml(ch)}</span>
+            <span>约 ${ch.readMinutes} 分钟</span>
+            <span class="ch-gh-inline">
+              ${ch.galleryUrl ? `<a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="ch-gallery-link">魔搭灵感流 ↗</a>` : ""}
+              <a href="${esc(ch.githubSourceUrl)}" target="_blank" rel="noopener noreferrer">GitHub 原文 ↗</a>
+              <a href="${esc(ch.githubEditUrl)}" target="_blank" rel="noopener noreferrer">提 PR 改进 ↗</a>
+            </span>
+          </div>
+          ${authorBio ? `<p class="ch-author-bio">${esc(authorBio)}</p>` : ""}
         </div>
       `;
 

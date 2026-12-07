@@ -10,7 +10,7 @@
     "repo": "TashanGKD/tashan-agent4s-cookbook",
     "repoUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook",
     "homeUrl": "https://tashan.ac.cn/homepage/",
-    "updated": "2026-12-07"
+    "updated": "2026-12-08"
   },
   "chapters": [
     {
@@ -96,7 +96,7 @@
       "cardSummary": "拆解物理彩虹模拟、化学读图与生物单细胞去噪三道真题，结合 2 万余次轨迹审计与本地 Harbor 实操。",
       "subtitle": "以物理彩虹模拟、化学结构读图与生物单细胞去噪为例，拆解独立验证器、过程审计与纯本地 Harbor 实操",
       "authorId": "oushigang",
-      "author": "欧仕刚",
+      "author": "osgood",
       "affiliation": "他山科学智能社区",
       "externalContributor": false,
       "cover": "media/covers/ch02.webp",

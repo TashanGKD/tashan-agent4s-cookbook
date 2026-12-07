@@ -13,7 +13,7 @@
   "author": "欧仕刚",
   "affiliation": "他山科学智能社区",
   "cover": "media/covers/ch02.webp",
-  "galleryUrl": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
+  "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/Harbor-Eval",
   "sourceType": "markdown",
   "sourceFile": "content.md",
   "stripFirstH1": true,
@@ -27,7 +27,7 @@
   "links": [
     {
       "label": "魔搭灵感流",
-      "url": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
+      "url": "https://modelscope.cn/gallery/Tashanworld/Harbor-Eval",
       "primary": true
     }
   ],

@@ -99,7 +99,7 @@
       "affiliation": "他山科学智能社区",
       "externalContributor": false,
       "cover": "media/covers/ch02.webp",
-      "galleryUrl": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
+      "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/Harbor-Eval",
       "signalLabel": "水滴光线追踪角分布 · 42° 主虹 / 51° 副虹",
       "signalMetric": "5 重物理校验 · 本地运行",
       "githubSourceUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/02-harbor-eval/content.md",
@@ -117,7 +117,7 @@
       "links": [
         {
           "label": "魔搭灵感流",
-          "url": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
+          "url": "https://modelscope.cn/gallery/Tashanworld/Harbor-Eval",
           "primary": true
         }
       ],

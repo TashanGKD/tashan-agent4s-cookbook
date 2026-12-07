@@ -4,7 +4,7 @@
 >
 > 全篇六大模块：① 验证为什么能让 AI 变强；② 科学验证之难与三道跨学科真题（物理彩虹模拟 + 化学结构读图 + 生物单细胞去噪）；③ 大规模评测实证观察（高分协作策略与智能体作弊审计）；④ 快验证与慢验证（反馈预算如何塑造科研行为）；⑤ 纯本地 Harbor 实操（以彩虹模拟任务为例）；⑥ 自研 Harness 接入、轨迹诊断与语料反哺。
 >
-> **学习目标**：读完即可把你手头的一个物理模拟、一张论文图表或一份实验数据，改造成防泄漏、抗取巧、能客观区分模型强弱的标准化科学评测任务。完整可运行代码见配套 [魔搭灵感流 Notebook](https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course)。
+> **学习目标**：读完即可把你手头的一个物理模拟、一张论文图表或一份实验数据，改造成防泄漏、抗取巧、能客观区分模型强弱的标准化科学评测任务。完整可运行代码见配套 [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval)。
 
 ---
 
@@ -243,7 +243,7 @@ harbor run -p ./rainbow-optics-sim -a codex -m openai/gpt-5 --n-concurrent 2
 | **3. 不止一种做法能对（不冤枉）** | 同时测试细网格高精度光线追踪与中等网格/解析焦散基线 | 合理方法拿到符合阶梯预期的分数（如 `0.15 → 0.40 → 0.70 → 1.00`） |
 | **4. 能区分强弱（有刻度）** | 用不同模型或不同 Harness 在本地容器里各跑数次 | 分数拉开清晰梯度；“全 0”往往是题坏了，“全满”则无区分度 |
 
-**迭代铁律：一道好题不是一次写成的，而是被智能体试跑轨迹“测”出来的。** 请务必坚持：`写题与参考解（Oracle 满分）→ 构造 Mutant 反测 → 2–3 个 Agent 本地试跑并读轨迹 → 修歧义与漏洞 → 重跑 Oracle 回归`。配套的 Jupyter Notebook（`ai4r_pku_mini_eval_harbor.ipynb`）已完整实现上述彩虹评测任务、五重物理验证器、Mutant 反测与轨迹审计，可在 [魔搭灵感流](https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course) 直接一键跑通。
+**迭代铁律：一道好题不是一次写成的，而是被智能体试跑轨迹“测”出来的。** 请务必坚持：`写题与参考解（Oracle 满分）→ 构造 Mutant 反测 → 2–3 个 Agent 本地试跑并读轨迹 → 修歧义与漏洞 → 重跑 Oracle 回归`。配套的 Jupyter Notebook（`ai4r_pku_mini_eval_harbor.ipynb`）已完整实现上述彩虹评测任务、五重物理验证器、Mutant 反测与轨迹审计，可在 [魔搭灵感流](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) 直接一键跑通。
 
 ---
 

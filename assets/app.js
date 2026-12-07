@@ -1,5 +1,7 @@
-/* Tashan AI4S Cookbook SPA — Zero-dependency Router, Reader, Search & KaTeX */
+/* Tashan AI4S Cookbook SPA — Zero-dependency Router, Reader, Syntax Highlight, Search & KaTeX */
 (() => {
+  const BUILD_VER = "20261207-v4";
+
   const state = {
     manifest: null,
     searchIndex: [],
@@ -52,12 +54,22 @@
       .replace(/"/g, "&quot;");
   }
 
+  function withVer(url) {
+    if (!url || /^https?:\/\//i.test(url)) return url;
+    const sep = url.includes("?") ? "&" : "?";
+    return `${url}${sep}v=${BUILD_VER}`;
+  }
+
+  async function fetchFresh(url) {
+    return fetch(withVer(url), { cache: "no-store" });
+  }
+
   async function init() {
     restorePrefs();
     bindGlobalEvents();
     const [manifestRes, searchRes] = await Promise.all([
-      fetch("content/manifest.json"),
-      fetch("content/search-index.json"),
+      fetchFresh("content/manifest.json"),
+      fetchFresh("content/search-index.json"),
     ]);
     state.manifest = await manifestRes.json();
     state.searchIndex = await searchRes.json();
@@ -168,7 +180,7 @@
     const chs = state.manifest.chapters;
     const accents = ["stack-c1", "stack-c2", "stack-c3"];
 
-    // Right-hand interactive stack in ascending order: 01 -> 02 -> 03 -> More
+    // Right-hand frosted directory stack in ascending order: 01 -> 02 -> 03 -> More
     els.heroStack.innerHTML =
       chs
         .map(
@@ -195,21 +207,21 @@
         </a>
       `;
 
-    // Chapter Showcase Grid — uniform, balanced cards & single-row aligned dual buttons
+    // Chapter Showcase Grid — Gallery 16:9 covers & aligned dual actions
     els.homeChapterGrid.innerHTML = chs
-      .map((ch) => {
-        const isSvg = ch.cover.endsWith(".svg");
+      .map((ch, idx) => {
         const isExtAuthor = Boolean(ch.attributionNote);
+        const accentNum = (idx % 3) + 1;
         return `
-          <article class="chapter-card">
-            <a href="#${esc(ch.id)}" class="card-cover ${isSvg ? "cover-svg" : ""}">
-              <img src="${esc(ch.cover)}" alt="${esc(ch.shortTitle)}" />
-              <span class="card-num-badge">${esc(ch.num)}</span>
+          <article class="chapter-card" data-accent="${accentNum}">
+            <a href="#${esc(ch.id)}" class="card-cover">
+              <img src="${esc(withVer(ch.cover))}" alt="${esc(ch.shortTitle)}" decoding="async" />
+              <span class="card-num-badge">CH ${esc(ch.num)}</span>
+              <span class="card-time-badge">约 ${ch.readMinutes} 分钟</span>
             </a>
             <div class="card-body">
               <div class="card-top-meta">
                 <span class="card-part">${esc(ch.part)}</span>
-                <span class="meta-dot">约 ${ch.readMinutes} 分钟</span>
               </div>
               <h3 class="card-title"><a href="#${esc(ch.id)}">${esc(ch.cardTitle || ch.title)}</a></h3>
               <div class="card-author-row">
@@ -230,7 +242,7 @@
   function renderCatalog(query) {
     const q = query.trim().toLowerCase();
     const html = state.manifest.chapters
-      .map((ch) => {
+      .map((ch, idx) => {
         const chMatches =
           !q ||
           ch.title.toLowerCase().includes(q) ||
@@ -243,15 +255,21 @@
           : ch.headings;
         if (!chMatches && matchedHeadings.length === 0) return "";
         const showHeadings = chMatches ? ch.headings : matchedHeadings;
+        const accentNum = (idx % 3) + 1;
         return `
-          <section class="catalog-chapter">
+          <section class="catalog-chapter" data-accent="${accentNum}">
             <div class="catalog-ch-head">
-              <div>
-                <span class="section-kicker">${esc(ch.part)}</span>
-                <h2><a href="#${esc(ch.id)}" style="color:inherit">第 ${esc(ch.num)} 章 · ${esc(ch.title)}</a></h2>
-                <div class="card-author-row" style="margin-bottom:0">
-                  <span class="author-pill ${ch.attributionNote ? "external-author" : ""}">${esc(formatAuthorPill(ch))}</span>
-                  <span class="meta-dot">约 ${ch.readMinutes} 分钟</span>
+              <div class="catalog-ch-left">
+                <a href="#${esc(ch.id)}" class="catalog-thumb">
+                  <img src="${esc(withVer(ch.cover))}" alt="${esc(ch.shortTitle)}" />
+                </a>
+                <div>
+                  <span class="section-kicker">${esc(ch.part)}</span>
+                  <h2><a href="#${esc(ch.id)}" style="color:inherit">第 ${esc(ch.num)} 章 · ${esc(ch.title)}</a></h2>
+                  <div class="card-author-row" style="margin-bottom:0">
+                    <span class="author-pill ${ch.attributionNote ? "external-author" : ""}">${esc(formatAuthorPill(ch))}</span>
+                    <span class="meta-dot">约 ${ch.readMinutes} 分钟</span>
+                  </div>
                 </div>
               </div>
               <div class="catalog-actions">
@@ -380,7 +398,7 @@
     if (state.activeChapterId !== ch.id) {
       state.activeChapterId = ch.id;
       if (!state.chapterCache.has(ch.id)) {
-        const res = await fetch(ch.file);
+        const res = await fetchFresh(ch.file);
         state.chapterCache.set(ch.id, await res.text());
       }
 
@@ -398,8 +416,10 @@
         <p class="ch-subtitle">${esc(ch.subtitle)}</p>
         <div class="ch-meta-bar">
           <span class="author-pill ${isExt ? "external-author" : ""}">${esc(formatAuthorPill(ch))}</span>
-          <span>预计阅读 ${ch.readMinutes} 分钟</span>
-          <span>标签：${ch.tags.map(esc).join(" / ")}</span>
+          <span class="meta-dot">预计阅读 ${ch.readMinutes} 分钟</span>
+        </div>
+        <div class="ch-tags-row">
+          ${ch.tags.map((t) => `<span class="ch-tag-chip">${esc(t)}</span>`).join("")}
         </div>
         <div class="ch-links">
           ${ch.links
@@ -415,6 +435,7 @@
       `;
 
       els.articleBody.innerHTML = state.chapterCache.get(ch.id);
+      highlightCodeBlocks(els.articleBody);
       renderMath(els.articleBody);
       bindArticleInteractions();
       renderLocalToc(ch);
@@ -430,6 +451,69 @@
       window.scrollTo({ top: 0, behavior: "instant" });
     }
     updateReadingProgress();
+  }
+
+  /* Lightweight, zero-dependency syntax highlighter for Python & Bash code blocks */
+  const PY_TOKEN_RE =
+    /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@[A-Za-z_][A-Za-z0-9_\.]*)|\b(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b|\b([A-Za-z_][A-Za-z0-9_]*)(?=\s*\()|\b(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/g;
+
+  const SH_TOKEN_RE =
+    /(#[^\n]*)|("(?:\\.|[^"\\\n])*"|'[^'\n]*')|\b(cd|pip|python|python3|git|modelscope|export|bash|sh|pytest|mkdir|ls|cat|echo|curl|uv|docker)\b|(--?[A-Za-z0-9_-]+)/g;
+
+  function highlightPython(src) {
+    let out = "";
+    let last = 0;
+    PY_TOKEN_RE.lastIndex = 0;
+    let m;
+    while ((m = PY_TOKEN_RE.exec(src)) !== null) {
+      if (m.index > last) out += esc(src.slice(last, m.index));
+      const full = m[0];
+      let cls = "";
+      if (m[1]) cls = "tok-com";
+      else if (m[2]) cls = "tok-str";
+      else if (m[3]) cls = "tok-dec";
+      else if (m[4]) cls = "tok-kw";
+      else if (m[5]) cls = "tok-fn";
+      else if (m[6]) cls = "tok-num";
+      out += cls ? `<span class="${cls}">${esc(full)}</span>` : esc(full);
+      last = m.index + full.length;
+    }
+    if (last < src.length) out += esc(src.slice(last));
+    return out;
+  }
+
+  function highlightBash(src) {
+    let out = "";
+    let last = 0;
+    SH_TOKEN_RE.lastIndex = 0;
+    let m;
+    while ((m = SH_TOKEN_RE.exec(src)) !== null) {
+      if (m.index > last) out += esc(src.slice(last, m.index));
+      const full = m[0];
+      let cls = "";
+      if (m[1]) cls = "tok-com";
+      else if (m[2]) cls = "tok-str";
+      else if (m[3]) cls = "tok-kw";
+      else if (m[4]) cls = "tok-fn";
+      out += cls ? `<span class="${cls}">${esc(full)}</span>` : esc(full);
+      last = m.index + full.length;
+    }
+    if (last < src.length) out += esc(src.slice(last));
+    return out;
+  }
+
+  function highlightCodeBlocks(container) {
+    $$(".code-card", container).forEach((card) => {
+      const langLabel = ($(".code-lang", card)?.textContent || "").trim();
+      const codeEl = $("pre code", card);
+      if (!codeEl) return;
+      const raw = codeEl.textContent || "";
+      if (/^PYTHON$/i.test(langLabel) || /^In \[\d+\]/.test(langLabel)) {
+        codeEl.innerHTML = highlightPython(raw);
+      } else if (/^(BASH|SH|SHELL)$/i.test(langLabel)) {
+        codeEl.innerHTML = highlightBash(raw);
+      }
+    });
   }
 
   function renderMath(container) {

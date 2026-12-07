@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>他山科学智能实战手册 · Tashan AI4S Cookbook</title>
   <meta name="description" content="他山科学智能社区开源实战手册，汇聚科学基座模型、科学评测与 Agentic RL 等可复现专题，持续更新。" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261207-v4" />
   <link rel="stylesheet" href="assets/katex/katex.min.css" />
-  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="assets/style.css?v=20261207-v4" />
 </head>
 <body data-page="home" data-font="md">
   <!-- Reading Progress Bar (shown in reader mode) -->
@@ -18,10 +19,10 @@
     <div class="header-inner">
       <div class="header-left">
         <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="打开章节目录" hidden>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <a href="#home" class="brand">
-          <img src="assets/favicon.svg" alt="" class="brand-logo" width="28" height="28" />
+          <img src="assets/favicon.svg?v=20261207-v4" alt="" class="brand-logo" width="30" height="30" />
           <span class="brand-text">
             <span class="brand-title">他山科学智能实战手册</span>
             <span class="brand-sub">Tashan AI4S Cookbook</span>
@@ -37,7 +38,7 @@
 
       <div class="header-right">
         <button type="button" class="search-trigger" id="searchTrigger" aria-label="搜索全书">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           <span class="search-trigger-label">搜索全书</span>
           <kbd>Ctrl K</kbd>
         </button>
@@ -49,36 +50,61 @@
   <!-- VIEW 1: Home Landing Page -->
   <main id="homeView" class="view-container">
     <section class="landing-hero">
-      <svg class="hero-contour" viewBox="0 0 800 420" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-        <path d="M-40 340 C120 240, 260 390, 440 270 C600 165, 710 260, 860 170" stroke="#0f6b6e" stroke-opacity="0.09" stroke-width="1.5"/>
-        <path d="M-40 375 C140 280, 280 415, 470 305 C630 215, 730 295, 860 220" stroke="#0f6b6e" stroke-opacity="0.07" stroke-width="1.2"/>
-        <path d="M-40 295 C100 195, 250 345, 415 225 C580 110, 700 205, 860 115" stroke="#1e4e79" stroke-opacity="0.06" stroke-width="1.2"/>
-        <circle cx="670" cy="68" r="96" fill="url(#heroGlow)" />
+      <!-- Subtle Topographic Mountain Ridge + Scientific Orbit Artwork -->
+      <svg class="hero-contour" viewBox="0 0 1120 460" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <radialGradient id="heroGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#0f6b6e" stop-opacity="0.14"/>
-            <stop offset="100%" stop-color="#0f6b6e" stop-opacity="0"/>
+          <radialGradient id="heroGlowA" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
           </radialGradient>
+          <radialGradient id="heroGlowB" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="ridgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#5eead4" stop-opacity="0.02"/>
+            <stop offset="45%" stop-color="#5eead4" stop-opacity="0.24"/>
+            <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.05"/>
+          </linearGradient>
         </defs>
+        <circle cx="180" cy="80" r="240" fill="url(#heroGlowA)"/>
+        <circle cx="940" cy="360" r="260" fill="url(#heroGlowB)"/>
+        <!-- Layered Alpine Contour Lines -->
+        <path d="M-40 370 C130 250, 290 400, 490 275 C690 150, 840 280, 1160 155" stroke="url(#ridgeGrad)" stroke-width="1.4"/>
+        <path d="M-40 410 C150 295, 315 435, 520 315 C725 195, 865 320, 1160 205" stroke="#5eead4" stroke-opacity="0.11" stroke-width="1.1"/>
+        <path d="M-40 325 C120 205, 275 355, 465 225 C655 95, 815 220, 1160 100" stroke="#93c5fd" stroke-opacity="0.09" stroke-width="1"/>
+        <!-- Subtle Scientific Coordinate Arc & Stars -->
+        <circle cx="480" cy="490" r="340" stroke="#ffffff" stroke-opacity="0.05" stroke-dasharray="4 7"/>
+        <circle cx="115" cy="98" r="1.5" fill="#ccfbf1" fill-opacity="0.55"/>
+        <circle cx="412" cy="72" r="1.8" fill="#fde68a" fill-opacity="0.55"/>
+        <circle cx="535" cy="148" r="1.2" fill="#93c5fd" fill-opacity="0.5"/>
+        <circle cx="290" cy="368" r="1.4" fill="#5eead4" fill-opacity="0.45"/>
+        <circle cx="628" cy="64" r="1.3" fill="#ffffff" fill-opacity="0.35"/>
       </svg>
 
       <div class="hero-content">
         <div class="hero-eyebrow">
           <span class="eyebrow-dot"></span>
-          TASHANWORLD · 开源实战手册
+          <span>TASHANWORLD · AI FOR SCIENCE</span>
         </div>
         <h1>他山科学智能实战手册</h1>
         <p class="hero-lead">
           面向科研与工程的开源科学智能实操合集，配套魔搭灵感流一键复现，持续更新。
         </p>
         <div class="hero-actions">
-          <a href="#chapter-1" class="btn btn-primary btn-lg">开始阅读 →</a>
-          <a href="#contents" class="btn btn-ghost btn-lg">全书目录</a>
+          <a href="#chapter-1" class="btn btn-hero-primary btn-lg">开始阅读 →</a>
+          <a href="#contents" class="btn btn-hero-ghost btn-lg">全书目录</a>
         </div>
       </div>
 
       <div class="hero-visual">
-        <div class="book-stack" id="heroStack"></div>
+        <div class="hero-index-panel">
+          <div class="hero-index-head">
+            <span class="hero-index-label">CHAPTERS</span>
+            <span class="hero-index-status"><i class="pulse-dot"></i>持续更新</span>
+          </div>
+          <div class="book-stack" id="heroStack"></div>
+        </div>
       </div>
     </section>
 
@@ -86,7 +112,7 @@
       <div class="section-head">
         <div class="section-title-group">
           <h2>实战章节</h2>
-          <span class="live-pill">持续更新</span>
+          <span class="live-pill"><i class="live-pill-dot"></i>持续更新</span>
         </div>
         <a href="#contents" class="text-link">展开全部小节目录 →</a>
       </div>
@@ -94,16 +120,22 @@
     </section>
 
     <section class="community-strip">
-      <div class="community-strip-text">
-        <strong>更多 AI for Science 专题持续收录中</strong>
-        <span>欢迎加入他山科学智能社区共建开源教程与魔搭灵感流实操。</span>
+      <div class="community-strip-main">
+        <div class="community-icon" aria-hidden="true">
+          <img src="assets/favicon.svg?v=20261207-v4" alt="" width="34" height="34" />
+        </div>
+        <div class="community-strip-text">
+          <strong>更多 AI for Science 专题持续收录中</strong>
+          <span>欢迎加入他山科学智能社区，共建开源科学智能实战教程与魔搭灵感流。</span>
+        </div>
       </div>
       <a href="https://modelscope.cn/organization/Tashanworld" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">前往他山魔搭组织 ↗</a>
     </section>
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <div>
+        <div class="footer-brand">
+          <img src="assets/favicon.svg?v=20261207-v4" alt="" width="20" height="20" />
           <strong>他山科学智能社区（Tashanworld）</strong>
         </div>
         <div class="footer-links">
@@ -120,10 +152,13 @@
   <!-- VIEW 2: Full Book Catalog -->
   <main id="contentsView" class="view-container" hidden>
     <div class="page-banner">
-      <span class="section-kicker">TABLE OF CONTENTS</span>
-      <h1>全书目录</h1>
-      <p>点击章节或小节即可直达正文，每章均配套魔搭灵感流交互入口。</p>
+      <div class="page-banner-copy">
+        <span class="section-kicker">TABLE OF CONTENTS</span>
+        <h1>全书目录</h1>
+        <p>点击章节或小节直达正文，每章均配套魔搭灵感流在线交互入口。</p>
+      </div>
       <div class="catalog-filter">
+        <svg class="filter-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input type="search" id="catalogFilterInput" placeholder="筛选章节、小节标题、作者或关键词（如 TESS、Harbor、RDKit、林泽毅）..." />
       </div>
     </div>
@@ -198,6 +233,6 @@
 
   <script defer src="assets/katex/katex.min.js"></script>
   <script defer src="assets/katex/auto-render.min.js"></script>
-  <script defer src="assets/app.js"></script>
+  <script defer src="assets/app.js?v=20261207-v4"></script>
 </body>
 </html>

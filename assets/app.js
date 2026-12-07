@@ -1,6 +1,6 @@
-/* Tashan Agent4S Cookbook SPA — Zero-dependency Router, Reader, Contributors, Syntax Highlight & KaTeX */
+/* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "33b80cb491";
+  const BUILD_VER = "cea4a71114";
 
   const state = {
     manifest: null,
@@ -10,7 +10,11 @@
     githubData: null,
     chapterCache: new Map(),
     activeChapterId: null,
+    activeStageIdx: 0,
     observer: null,
+    revealObserver: null,
+    signalAnimId: null,
+    currentSignalPts: null,
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -21,9 +25,22 @@
     contentsView: $("#contentsView"),
     contributeView: $("#contributeView"),
     readerView: $("#readerView"),
-    heroStack: $("#heroStack"),
+    folioChapterCount: $("#folioChapterCount"),
+    stagePlate: $("#stagePlate"),
+    stagePlateLink: $("#stagePlateLink"),
+    stageCapLeft: $("#stageCapLeft"),
+    stageCapRight: $("#stageCapRight"),
+    heroLedger: $("#heroLedger"),
+    ledgerRail: $("#ledgerRail"),
+    signalNum: $("#signalNum"),
+    signalTitle: $("#signalTitle"),
+    signalMetric: $("#signalMetric"),
+    signalPath: $("#signalPath"),
+    signalArea: $("#signalArea"),
+    signalDrop: $("#signalDrop"),
+    signalPin: $("#signalPin"),
     homeChapterGrid: $("#homeChapterGrid"),
-    homeAuthorsRow: $("#homeAuthorsRow"),
+    homeAuthorsList: $("#homeAuthorsList"),
     catalogList: $("#catalogList"),
     catalogFilterInput: $("#catalogFilterInput"),
     authorsWall: $("#authorsWall"),
@@ -72,6 +89,106 @@
     return fetch(withVer(url), { cache: "no-store" });
   }
 
+  /* ========================================================================
+     SIGNATURE SCIENTIFIC CURVES (48 sampled normalized points per chapter)
+     01: NASA TESS exoplanet transit light curve dip
+     02: Descartes 42° primary & 51° secondary rainbow caustic intensity
+     03: 20-step PPO drug optimization reward ascent curve
+     ======================================================================== */
+  const N_PTS = 48;
+  function buildSignalCurves() {
+    const ch1 = [];
+    const ch2 = [];
+    const ch3 = [];
+    for (let i = 0; i < N_PTS; i++) {
+      const u = i / (N_PTS - 1); // 0..1
+      // 01: TESS flux baseline near y=22, crisp U-shaped exoplanet transit dip around u=0.52 -> y=70
+      const dip = Math.exp(-Math.pow((u - 0.52) / 0.085, 4));
+      const microNoise = Math.sin(u * 38) * 1.4 + Math.cos(u * 61) * 0.9;
+      ch1.push(24 + dip * 48 + microNoise);
+
+      // 02: Rainbow angular intensity (30°..60°): bright inner band, sharp 42° peak (u=0.41), Alexander dark band (0.55), secondary 51° peak (u=0.71)
+      const innerBright = u < 0.39 ? 14 * Math.exp(-Math.pow((0.39 - u) / 0.25, 1.4)) : 0;
+      const primaryPeak = 54 * Math.exp(-Math.pow((u - 0.41) / 0.045, 2));
+      const secondaryPeak = 24 * Math.exp(-Math.pow((u - 0.71) / 0.055, 2));
+      const outerTail = u > 0.74 ? 8 * Math.exp(-Math.pow((u - 0.74) / 0.2, 1.3)) : 0;
+      ch2.push(78 - Math.min(64, innerBright + primaryPeak + secondaryPeak + outerTail));
+
+      // 03: PPO 20-step reward trajectory: steep climb then steady saturation with natural policy variance
+      const climb = 1 - Math.exp(-u * 4.2);
+      const ripple = Math.sin(u * 23) * 2.2 * (1 - u * 0.55);
+      ch3.push(76 - climb * 56 + ripple);
+    }
+    return [
+      { pts: ch1, pinIdx: 25 },
+      { pts: ch2, pinIdx: 19 },
+      { pts: ch3, pinIdx: 42 },
+    ];
+  }
+  const SIGNALS = buildSignalCurves();
+
+  function pointsToPath(ys) {
+    const W = 460;
+    const step = W / (ys.length - 1);
+    let d = "";
+    for (let i = 0; i < ys.length; i++) {
+      const x = (i * step).toFixed(1);
+      const y = ys[i].toFixed(1);
+      d += i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`;
+    }
+    return d;
+  }
+
+  function renderSignalFrame(ys, pinIdx) {
+    const W = 460;
+    const step = W / (ys.length - 1);
+    const lineD = pointsToPath(ys);
+    els.signalPath.setAttribute("d", lineD);
+    els.signalArea.setAttribute("d", `${lineD} L 460 84 L 0 84 Z`);
+    const px = (pinIdx * step).toFixed(1);
+    const py = ys[Math.round(pinIdx)].toFixed(1);
+    els.signalPin.setAttribute("cx", px);
+    els.signalPin.setAttribute("cy", py);
+    els.signalDrop.setAttribute("x1", px);
+    els.signalDrop.setAttribute("x2", px);
+    els.signalDrop.setAttribute("y1", py);
+  }
+
+  function morphSignalTo(idx) {
+    const target = SIGNALS[idx % SIGNALS.length];
+    if (!state.currentSignalPts) {
+      state.currentSignalPts = target.pts.slice();
+      state.currentPin = target.pinIdx;
+      renderSignalFrame(state.currentSignalPts, state.currentPin);
+      return;
+    }
+    if (state.signalAnimId) cancelAnimationFrame(state.signalAnimId);
+    const startPts = state.currentSignalPts.slice();
+    const startPin = state.currentPin;
+    const t0 = performance.now();
+    const dur = 420;
+
+    function tick(now) {
+      const rawT = Math.min(1, (now - t0) / dur);
+      // Cubic ease-out
+      const ease = 1 - Math.pow(1 - rawT, 3);
+      const cur = new Array(N_PTS);
+      for (let i = 0; i < N_PTS; i++) {
+        cur[i] = startPts[i] + (target.pts[i] - startPts[i]) * ease;
+      }
+      const pin = startPin + (target.pinIdx - startPin) * ease;
+      state.currentSignalPts = cur;
+      state.currentPin = pin;
+      renderSignalFrame(cur, pin);
+      if (rawT < 1) {
+        state.signalAnimId = requestAnimationFrame(tick);
+      } else {
+        state.signalAnimId = null;
+      }
+    }
+    state.signalAnimId = requestAnimationFrame(tick);
+  }
+
   async function init() {
     restorePrefs();
     bindGlobalEvents();
@@ -91,9 +208,30 @@
     renderCatalog("");
     renderContribute();
     renderSidebar();
+    setupScrollReveal();
 
     window.addEventListener("hashchange", handleRoute);
     await handleRoute();
+  }
+
+  function setupScrollReveal() {
+    const targets = $$(".scroll-reveal");
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    state.revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-visible");
+            state.revealObserver.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    targets.forEach((el) => state.revealObserver.observe(el));
   }
 
   function restorePrefs() {
@@ -119,7 +257,7 @@
     els.focusToggleBtn.addEventListener("click", () => {
       const on = document.body.classList.toggle("focus-mode");
       els.focusToggleBtn.classList.toggle("active", on);
-      els.focusToggleBtn.textContent = on ? "退出专注" : "专注阅读";
+      els.focusToggleBtn.textContent = on ? "退出" : "专注";
     });
 
     const toggleDrawer = (open) => {
@@ -169,6 +307,7 @@
     });
 
     window.addEventListener("scroll", updateReadingProgress, { passive: true });
+    window.addEventListener("resize", () => syncLedgerRail(state.activeStageIdx));
   }
 
   function updateReadingProgress() {
@@ -182,109 +321,170 @@
     els.readPct.textContent = `${pct}%`;
   }
 
-  function formatAuthorShort(ch) {
+  function formatAuthorLine(ch) {
     return ch.affiliation ? `${ch.author} · ${ch.affiliation}` : ch.author;
   }
 
-  function renderAuthorBadgeHtml(ch) {
+  function renderAuthorInlineHtml(ch) {
     const profile = state.authorMap.get(ch.authorId);
     const avatarHtml = profile?.avatar
-      ? `<img src="${esc(withVer(profile.avatar))}" alt="${esc(ch.author)}" class="author-mini-avatar" />`
+      ? `<img src="${esc(withVer(profile.avatar))}" alt="${esc(ch.author)}" />`
       : "";
-    const cls = `author-pill${ch.externalContributor ? " external-author" : ""}${avatarHtml ? "" : " no-avatar"}`;
-    const label = ch.affiliation ? `${ch.author} · ${ch.affiliation}` : ch.author;
-    return `<span class="${cls}">${avatarHtml}<span>${esc(label)}</span></span>`;
+    const affCls = ch.externalContributor ? "aff-ext" : "";
+    const affHtml = ch.affiliation ? `<span class="${affCls}">· ${esc(ch.affiliation)}</span>` : "";
+    return `${avatarHtml}<strong>${esc(ch.author)}</strong>${affHtml}`;
+  }
+
+  function syncLedgerRail(idx) {
+    const rows = $$(".ledger-row[data-stage-idx]", els.heroLedger);
+    const activeRow = rows[idx];
+    if (!activeRow || !els.ledgerRail) return;
+    els.ledgerRail.style.transform = `translateY(${activeRow.offsetTop}px)`;
+    els.ledgerRail.style.height = `${activeRow.offsetHeight}px`;
+  }
+
+  function activateStage(idx) {
+    const chs = state.manifest.chapters;
+    const ch = chs[idx];
+    if (!ch) return;
+    state.activeStageIdx = idx;
+
+    // Cross-fade plate images
+    $$(".stage-plate-img", els.stagePlate).forEach((img, i) => {
+      img.classList.toggle("is-active", i === idx);
+    });
+    els.stagePlateLink.href = `#${ch.id}`;
+    els.stageCapLeft.textContent = `${ch.part} · ${ch.author}`;
+    els.stageCapRight.textContent = `约 ${ch.readMinutes} 分钟 →`;
+
+    // Highlight active ledger row + glide vertical rail
+    $$(".ledger-row[data-stage-idx]", els.heroLedger).forEach((row, i) => {
+      row.classList.toggle("is-active", i === idx);
+    });
+    syncLedgerRail(idx);
+
+    // Morph live scientific waveform & labels
+    els.signalNum.textContent = ch.num;
+    els.signalTitle.textContent = ch.signalLabel || ch.shortTitle;
+    els.signalMetric.textContent = ch.signalMetric || ch.part;
+    morphSignalTo(idx);
   }
 
   function renderHome() {
     const chs = state.manifest.chapters;
-    const accents = ["stack-c1", "stack-c2", "stack-c3"];
+    els.folioChapterCount.textContent = `2026 · ${chs.length} 章已上线`;
 
-    // Right-hand frosted directory stack: 01 -> 02 -> 03 -> More
-    els.heroStack.innerHTML =
+    // Preload all 3 plates inside the interactive stage for silky zero-flicker cross-fade
+    els.stagePlate.innerHTML = chs
+      .map(
+        (ch, idx) =>
+          `<img src="${esc(withVer(ch.cover))}" alt="${esc(ch.shortTitle)}" class="stage-plate-img ${idx === 0 ? "is-active" : ""}" decoding="async" />`
+      )
+      .join("");
+
+    // Bare typographic index ledger (01 / 02 / 03 / ···)
+    els.heroLedger.innerHTML =
       chs
         .map(
           (ch, idx) => `
-        <a href="#${esc(ch.id)}" class="stack-card ${accents[idx % accents.length]}">
-          <span class="stack-badge">${esc(ch.num)}</span>
-          <span class="stack-info">
-            <span class="stack-name">${esc(ch.shortTitle)}</span>
-            <span class="stack-meta">${esc(formatAuthorShort(ch))}</span>
+        <a href="#${esc(ch.id)}" class="ledger-row ${idx === 0 ? "is-active" : ""}" data-stage-idx="${idx}">
+          <span class="ledger-num">${esc(ch.num)}</span>
+          <span class="ledger-main">
+            <span class="ledger-title">${esc(ch.shortTitle)}</span>
+            <span class="ledger-meta">${esc(formatAuthorLine(ch))}</span>
           </span>
-          <span class="stack-arrow" aria-hidden="true">→</span>
+          <span class="ledger-arrow" aria-hidden="true">→</span>
         </a>
       `
         )
         .join("") +
       `
-        <a href="#contribute" class="stack-card stack-more">
-          <span class="stack-badge">More</span>
-          <span class="stack-info">
-            <span class="stack-name">更多科学智能专题持续更新 · 欢迎提 PR</span>
-            <span class="stack-meta">查看章节模板与贡献者墙</span>
+        <a href="#contribute" class="ledger-row ledger-row-more">
+          <span class="ledger-num">···</span>
+          <span class="ledger-main">
+            <span class="ledger-title">后续章节征集中 · 欢迎提 PR 投稿</span>
+            <span class="ledger-meta">查看章节模板与作者名录</span>
           </span>
-          <span class="stack-arrow" aria-hidden="true">→</span>
+          <span class="ledger-arrow" aria-hidden="true">→</span>
         </a>
       `;
 
-    // Chapter Showcase Grid
+    function noBreakHyphen(s) {
+      return String(s ?? "").replace(/([A-Za-z])-([A-Za-z])/g, "$1\u2011$2");
+    }
+
+    // Bind click on live physics curve to cycle chapters interactively
+    const sigBox = $(".signal-box");
+    if (sigBox && !sigBox.dataset.bound) {
+      sigBox.dataset.bound = "1";
+      sigBox.addEventListener("click", () => {
+        const next = (state.activeStageIdx + 1) % state.manifest.chapters.length;
+        activateStage(next);
+      });
+    }
+
+    $$(".ledger-row[data-stage-idx]", els.heroLedger).forEach((row) => {
+      const idx = Number(row.dataset.stageIdx);
+      row.addEventListener("mouseenter", () => activateStage(idx));
+      row.addEventListener("focus", () => activateStage(idx));
+    });
+    state.noBreakHyphen = noBreakHyphen;
+
+    activateStage(0);
+    requestAnimationFrame(() => syncLedgerRail(0));
+
+    // Section 2: Hairline Monograph Spread
     els.homeChapterGrid.innerHTML = chs
-      .map((ch, idx) => {
-        const accentNum = (idx % 3) + 1;
+      .map(
+        (ch) => `
+        <article class="monograph-col">
+          <div class="mono-head">
+            <span class="mono-num">${esc(ch.num)}</span>
+            <span class="mono-kicker">${esc(ch.part)} · 约 ${ch.readMinutes} 分钟</span>
+          </div>
+          <a href="#${esc(ch.id)}" class="mono-plate">
+            <img src="${esc(withVer(ch.cover))}" alt="${esc(ch.shortTitle)}" decoding="async" />
+          </a>
+          <h3 class="mono-title"><a href="#${esc(ch.id)}">${esc(ch.cardTitle || ch.title)}</a></h3>
+          <div class="mono-author">${renderAuthorInlineHtml(ch)}</div>
+          <p class="mono-summary">${esc(ch.cardSummary || ch.subtitle)}</p>
+          <div class="mono-actions">
+            <a href="#${esc(ch.id)}" class="mono-read">阅读本章 →</a>
+            <a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-hairline">魔搭灵感流 ↗</a>
+          </div>
+        </article>
+      `
+      )
+      .join("");
+
+    // Section 3: Clean Editorial Authors Roster
+    els.homeAuthorsList.innerHTML = state.authors
+      .map((a) => {
+        const isExt = a.affiliation && a.affiliation !== "他山科学智能社区";
+        const linksHtml = (a.links || [])
+          .map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`)
+          .join("");
         return `
-          <article class="chapter-card" data-accent="${accentNum}">
-            <a href="#${esc(ch.id)}" class="card-cover">
-              <img src="${esc(withVer(ch.cover))}" alt="${esc(ch.shortTitle)}" decoding="async" />
-              <span class="card-num-badge">CH ${esc(ch.num)}</span>
-              <span class="card-time-badge">约 ${ch.readMinutes} 分钟</span>
-            </a>
-            <div class="card-body">
-              <div class="card-top-meta">
-                <span class="card-part">${esc(ch.part)}</span>
+          <div class="roster-row">
+            <img src="${esc(withVer(a.avatar))}" alt="${esc(a.name)}" class="roster-avatar" />
+            <div>
+              <div class="roster-name-line">
+                <strong>${esc(a.name)}</strong>
+                <span class="roster-role ${isExt ? "ext" : ""}">${esc(a.role)} · ${esc(a.affiliation)}</span>
               </div>
-              <h3 class="card-title"><a href="#${esc(ch.id)}">${esc(ch.cardTitle || ch.title)}</a></h3>
-              <div class="card-author-row">${renderAuthorBadgeHtml(ch)}</div>
-              <p class="card-summary">${esc(ch.cardSummary || ch.subtitle)}</p>
-              <div class="card-footer">
-                <a href="#${esc(ch.id)}" class="btn btn-primary btn-sm">阅读本章</a>
-                <a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">魔搭灵感流 ↗</a>
-              </div>
+              <p class="roster-bio">${esc(a.bio)}</p>
             </div>
-          </article>
+            <div class="roster-links">${linksHtml}</div>
+          </div>
         `;
       })
       .join("");
-
-    // Home Contributors Preview Strip
-    els.homeAuthorsRow.innerHTML =
-      state.authors
-        .map(
-          (a) => `
-        <a href="#contribute" class="home-author-chip">
-          <img src="${esc(withVer(a.avatar))}" alt="${esc(a.name)}" />
-          <span class="home-author-info">
-            <span class="home-author-name">${esc(a.name)}</span>
-            <span class="home-author-role">${esc(a.role)}</span>
-          </span>
-        </a>
-      `
-        )
-        .join("") +
-      `
-        <a href="#contribute" class="home-author-chip home-author-join">
-          <span class="join-plus-circle" aria-hidden="true">+</span>
-          <span class="home-author-info">
-            <span class="home-author-name">加入共创作者墙</span>
-            <span class="home-author-role">复制模板 · 提交 GitHub PR</span>
-          </span>
-        </a>
-      `;
   }
 
   function renderCatalog(query) {
     const q = query.trim().toLowerCase();
     const html = state.manifest.chapters
-      .map((ch, idx) => {
+      .map((ch) => {
         const chMatches =
           !q ||
           ch.title.toLowerCase().includes(q) ||
@@ -297,26 +497,25 @@
           : ch.headings;
         if (!chMatches && matchedHeadings.length === 0) return "";
         const showHeadings = chMatches ? ch.headings : matchedHeadings;
-        const accentNum = (idx % 3) + 1;
         return `
-          <section class="catalog-chapter" data-accent="${accentNum}">
+          <section class="catalog-chapter">
             <div class="catalog-ch-head">
               <div class="catalog-ch-left">
+                <span class="catalog-num">${esc(ch.num)}</span>
                 <a href="#${esc(ch.id)}" class="catalog-thumb">
                   <img src="${esc(withVer(ch.cover))}" alt="${esc(ch.shortTitle)}" />
                 </a>
                 <div>
-                  <span class="section-kicker">${esc(ch.part)}</span>
-                  <h2><a href="#${esc(ch.id)}" style="color:inherit">第 ${esc(ch.num)} 章 · ${esc(ch.title)}</a></h2>
-                  <div class="card-author-row" style="margin-bottom:0">
-                    ${renderAuthorBadgeHtml(ch)}
-                    <span class="meta-dot">约 ${ch.readMinutes} 分钟</span>
+                  <h2><a href="#${esc(ch.id)}" style="color:inherit">${esc(ch.title)}</a></h2>
+                  <div class="mono-author" style="margin-bottom:0">
+                    ${renderAuthorInlineHtml(ch)}
+                    <span class="mono-kicker">· 约 ${ch.readMinutes} 分钟</span>
                   </div>
                 </div>
               </div>
               <div class="catalog-actions">
-                <a href="#${esc(ch.id)}" class="btn btn-primary btn-sm">阅读本章</a>
-                <a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">魔搭灵感流 ↗</a>
+                <a href="#${esc(ch.id)}" class="btn-ink btn-ink-sm">阅读本章</a>
+                <a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-hairline">魔搭灵感流 ↗</a>
               </div>
             </div>
             <ul class="catalog-sections">
@@ -337,12 +536,12 @@
       .join("");
 
     els.catalogList.innerHTML =
-      html || `<div class="search-empty">未找到与「${esc(query)}」匹配的章节或小节</div>`;
+      html || `<div class="search-empty">没有找到与「${esc(query)}」匹配的章节或小节</div>`;
   }
 
   function renderContribute() {
     const chMap = new Map(state.manifest.chapters.map((c) => [c.id, c]));
-    els.authorCountLabel.textContent = `当前收录 ${state.authors.length} 位核心作者 · 持续招募`;
+    els.authorCountLabel.textContent = `当前 ${state.authors.length} 位作者`;
 
     els.authorsWall.innerHTML = state.authors
       .map((a) => {
@@ -353,10 +552,7 @@
           .map((c) => `<a href="#${esc(c.id)}" class="author-ch-link">第 ${esc(c.num)} 章 · ${esc(c.shortTitle)} →</a>`)
           .join("");
         const extLinks = (a.links || [])
-          .map(
-            (l) =>
-              `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="profile-ext-chip">${esc(l.label)} ↗</a>`
-          )
+          .map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`)
           .join("");
         return `
           <article class="author-profile-card">
@@ -392,11 +588,11 @@
         )
         .join("") +
       `
-        <a href="${esc(state.manifest.book.repoUrl)}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="gh-contrib-card home-author-join">
-          <span class="join-plus-circle" aria-hidden="true">+</span>
+        <a href="${esc(state.manifest.book.repoUrl)}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="gh-contrib-card">
+          <span class="gh-plus" aria-hidden="true">+</span>
           <div>
-            <strong>成为下一位贡献者</strong>
-            <small>提交章节 / 勘误 PR ↗</small>
+            <strong>提交新章节或勘误</strong>
+            <small>查看 GitHub PR 流程 ↗</small>
           </div>
         </a>
       `;
@@ -408,9 +604,9 @@
         (ch) => `
       <div class="tree-ch" data-tree-ch="${esc(ch.id)}">
         <a href="#${esc(ch.id)}" class="tree-ch-link">
-          <span class="tree-ch-num">CHAPTER ${esc(ch.num)}</span>
+          <span class="tree-ch-num">${esc(ch.num)}</span>
           <span class="tree-ch-title">${esc(ch.shortTitle)}</span>
-          <span class="tree-ch-author">${esc(formatAuthorShort(ch))}</span>
+          <span class="tree-ch-author">${esc(formatAuthorLine(ch))}</span>
         </a>
       </div>
     `
@@ -481,11 +677,14 @@
 
     const titles = {
       home: "他山科学智能实战手册 · Tashan Agent4S Cookbook",
-      contents: "全书目录 · 他山科学智能实战手册",
-      contribute: "社区共建与贡献者 · 他山科学智能实战手册",
+      contents: "目录 · 他山科学智能实战手册",
+      contribute: "作者与投稿 · 他山科学智能实战手册",
     };
     document.title = titles[view];
     window.scrollTo({ top: 0, behavior: "instant" });
+    if (view === "home") {
+      requestAnimationFrame(() => syncLedgerRail(state.activeStageIdx));
+    }
     updateReadingProgress();
   }
 
@@ -519,25 +718,25 @@
       document.title = `第 ${ch.num} 章 ${ch.shortTitle} · 他山科学智能实战手册`;
 
       els.chapterHero.innerHTML = `
-        <span class="ch-part-tag">${esc(ch.part)}</span>
-        <h1>${esc(ch.title)}</h1>
+        <div class="ch-kicker-row">
+          <span class="ch-hero-num">${esc(ch.num)}</span>
+          <span class="ch-part-text">${esc(ch.part)}</span>
+        </div>
+        <h1>${esc((state.noBreakHyphen || ((s) => s))(ch.title))}</h1>
         <p class="ch-subtitle">${esc(ch.subtitle)}</p>
         <div class="ch-meta-bar">
-          ${renderAuthorBadgeHtml(ch)}
-          <span class="meta-dot">预计阅读 ${ch.readMinutes} 分钟</span>
+          <span class="mono-author" style="margin:0">${renderAuthorInlineHtml(ch)}</span>
+          <span>约 ${ch.readMinutes} 分钟</span>
           <span class="ch-gh-inline">
             <a href="${esc(ch.githubSourceUrl)}" target="_blank" rel="noopener noreferrer">GitHub 原文 ↗</a>
             <a href="${esc(ch.githubEditUrl)}" target="_blank" rel="noopener noreferrer">提 PR 改进 ↗</a>
           </span>
         </div>
-        <div class="ch-tags-row">
-          ${ch.tags.map((t) => `<span class="ch-tag-chip">${esc(t)}</span>`).join("")}
-        </div>
         <div class="ch-links">
           ${ch.links
             .map(
               (l) => `
-            <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn ${l.primary ? "btn-primary" : "btn-ghost"} btn-sm">
+            <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="${l.primary ? "btn-ink btn-ink-sm" : "btn-hairline"}">
               ${esc(l.label)} ↗
             </a>
           `
@@ -565,7 +764,7 @@
     updateReadingProgress();
   }
 
-  /* Lightweight, zero-dependency syntax highlighter for Python & Bash code blocks */
+  /* Lightweight, zero-dependency syntax highlighter for Python & Bash */
   const PY_TOKEN_RE =
     /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(@[A-Za-z_][A-Za-z0-9_\.]*)|\b(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b|\b([A-Za-z_][A-Za-z0-9_]*)(?=\s*\()|\b(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b/g;
 
@@ -648,7 +847,7 @@
         if (!codeEl) return;
         try {
           await navigator.clipboard.writeText(codeEl.textContent);
-          btn.textContent = "已复制 ✓";
+          btn.textContent = "已复制";
           setTimeout(() => (btn.textContent = "复制代码"), 1600);
         } catch {
           btn.textContent = "请手动复制";
@@ -708,15 +907,15 @@
       <div>
         ${
           prev
-            ? `<a href="#${esc(prev.id)}" class="pager-card prev"><span class="pager-dir">← 上一章</span><span class="pager-title">第 ${esc(prev.num)} 章 · ${esc(prev.shortTitle)}</span></a>`
+            ? `<a href="#${esc(prev.id)}" class="pager-card prev"><span class="pager-dir">← 上一章</span><span class="pager-title">${esc(prev.num)} · ${esc(prev.shortTitle)}</span></a>`
             : `<a href="#home" class="pager-card prev"><span class="pager-dir">← 返回首页</span><span class="pager-title">他山科学智能实战手册</span></a>`
         }
       </div>
       <div>
         ${
           next
-            ? `<a href="#${esc(next.id)}" class="pager-card next"><span class="pager-dir">下一章 →</span><span class="pager-title">第 ${esc(next.num)} 章 · ${esc(next.shortTitle)}</span></a>`
-            : `<a href="#contribute" class="pager-card next"><span class="pager-dir">欢迎提交下一章 →</span><span class="pager-title">查看贡献指南与 PR 模板</span></a>`
+            ? `<a href="#${esc(next.id)}" class="pager-card next"><span class="pager-dir">下一章 →</span><span class="pager-title">${esc(next.num)} · ${esc(next.shortTitle)}</span></a>`
+            : `<a href="#contribute" class="pager-card next"><span class="pager-dir">参与编写 →</span><span class="pager-title">查看作者名录与投稿方式</span></a>`
         }
       </div>
     `;
@@ -724,6 +923,6 @@
 
   init().catch((err) => {
     console.error("Cookbook init failed:", err);
-    document.body.innerHTML = `<div style="padding:40px;font-family:sans-serif">加载手册资源失败：${esc(err.message)}</div>`;
+    document.body.innerHTML = `<div style="padding:40px;font-family:sans-serif">加载手册失败：${esc(err.message)}</div>`;
   });
 })();

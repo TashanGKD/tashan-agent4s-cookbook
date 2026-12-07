@@ -733,6 +733,8 @@ def main() -> None:
             "externalContributor": bool(meta.get("externalContributor", False)),
             "cover": cover_rel,
             "galleryUrl": meta["galleryUrl"],
+            "signalLabel": meta.get("signalLabel", ""),
+            "signalMetric": meta.get("signalMetric", ""),
             "githubSourceUrl": gh_view_url,
             "githubEditUrl": gh_edit_url,
             "file": rel_html,

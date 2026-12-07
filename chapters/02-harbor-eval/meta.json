@@ -6,7 +6,7 @@
   "title": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 纯本地闭环",
   "shortTitle": "创建自己的科学评测任务（Harbor）",
   "cardTitle": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 闭环",
-  "cardSummary": "基于第一性原理物理光学光线追踪搭建 Harbor 五件套评测任务，用五重不变量与 ATIF 轨迹审计精准拦截取巧作弊。",
+  "cardSummary": "从水滴光线追踪搭建 Harbor 评测任务，用五重物理校验与 ATIF 轨迹审计拦住模型取巧。",
   "subtitle": "从第一性原理物理光学光线追踪到五重防作弊独立验证器、BaseAgent 接入与 ATIF 轨迹过程审计",
   "authorId": "oushigang",
   "author": "欧仕刚",
@@ -29,5 +29,7 @@
       "url": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
       "primary": true
     }
-  ]
+  ],
+  "signalLabel": "水滴光线追踪角分布 · 42° 主虹 / 51° 副虹",
+  "signalMetric": "5 重物理不变量 · 纯本地闭环"
 }

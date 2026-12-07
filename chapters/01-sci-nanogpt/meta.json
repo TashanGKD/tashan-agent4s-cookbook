@@ -6,7 +6,7 @@
   "title": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操",
   "shortTitle": "科学数据也是一种语言（Sci-nanoGPT）",
   "cardTitle": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist",
-  "cardSummary": "用同一个 2 层 nanoGPT 主干跑通 10 个科学方向、真实 NASA TESS 寻星、AutoResearch 调参与物理反演 RSI 闭环。",
+  "cardSummary": "用一个 2 层 nanoGPT 主干跑通 10 个科学领域，再接上真实 NASA TESS 寻星、自动调参与物理反演闭环。",
   "subtitle": "用同一个 2 层 nanoGPT 主干跑通 10 个科学方向与真实 NASA TESS 寻星、AutoResearch 调参及物理反演 RSI 闭环",
   "authorId": "liyuyang",
   "author": "李瑀旸",
@@ -35,5 +35,7 @@
       "url": "https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT",
       "primary": false
     }
-  ]
+  ],
+  "signalLabel": "NASA TESS 凌星光变曲线 · 实测凌星深陷",
+  "signalMetric": "10 个科学领域 · 2 层 nanoGPT"
 }

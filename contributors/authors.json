@@ -3,9 +3,9 @@
     "id": "liyuyang",
     "name": "李瑀旸",
     "handle": "Yu-Yang-Li",
-    "role": "发起人 · 第 01 章作者",
+    "role": "第 01 章作者 · 发起维护",
     "affiliation": "他山科学智能社区",
-    "bio": "天文学与科学智能（AI for Science）研究者，开源科学基座模型与 AI Scientist 实操教程 Sci-nanoGPT 作者。",
+    "bio": "天文学与科学智能方向研究者，编写了第 01 章 Sci-nanoGPT 开源实操。",
     "avatar": "contributors/avatars/liyuyang.jpg",
     "chapters": [
       "chapter-1"
@@ -18,7 +18,7 @@
       },
       {
         "type": "modelscope",
-        "label": "魔搭主页",
+        "label": "魔搭",
         "url": "https://modelscope.cn/profile/AstroYuYang"
       }
     ]
@@ -27,9 +27,9 @@
     "id": "oushigang",
     "name": "欧仕刚",
     "handle": "Oscope",
-    "role": "核心共建者 · 第 02 章作者",
+    "role": "第 02 章作者",
     "affiliation": "他山科学智能社区",
-    "bio": "专注第一性原理科学评测任务设计、防作弊物理验证器与 Agent 轨迹（ATIF）过程审计方法。",
+    "bio": "关注第一性原理科学评测、独立物理验证器与轨迹过程审计，编写了第 02 章。",
     "avatar": "contributors/avatars/oushigang.svg",
     "chapters": [
       "chapter-2"
@@ -37,7 +37,7 @@
     "links": [
       {
         "type": "modelscope",
-        "label": "魔搭主页",
+        "label": "魔搭",
         "url": "https://modelscope.cn/profile/Oscope"
       }
     ]
@@ -46,9 +46,9 @@
     "id": "linzeyi",
     "name": "林泽毅",
     "handle": "Zeyi-Lin",
-    "role": "特邀作者 · 第 03 章作者",
+    "role": "第 03 章原作者",
     "affiliation": "SwanLab",
-    "bio": "SwanLab 团队成员，专注开源 Agentic RL 训练工作流与计算化学药物分子优化智能体。",
+    "bio": "SwanLab 团队成员，编写了第 03 章 MolOpt-RL 药物分子优化开源教程。",
     "avatar": "contributors/avatars/linzeyi.jpg",
     "chapters": [
       "chapter-3"

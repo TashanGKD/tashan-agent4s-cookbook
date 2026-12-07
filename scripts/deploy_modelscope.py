@@ -1,8 +1,7 @@
-"""Sync this GitHub repository to ModelScope static Studio and trigger deploy.
+"""Sync this GitHub repository to ModelScope Docker Studio, trigger deploy, and verify live endpoints.
 
 Keeps GitHub's README.md free of ModelScope Studio YAML frontmatter by
-prepending the static Studio frontmatter only on the Studio deployment branch
-(mirroring modelscope/ms-cookbook's deploy pattern).
+prepending Studio YAML frontmatter only on the Studio deployment branch.
 
 Usage (GitHub Actions or local):
   MODELSCOPE_API_KEY=... MODELSCOPE_STUDIO=Tashanworld/tashan-ai4s-cookbook python scripts/deploy_modelscope.py
@@ -18,6 +17,8 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -28,14 +29,21 @@ title: 他山绿皮书 · 科学智能实战手册
 emoji: 🏔️
 colorFrom: teal
 colorTo: indigo
-sdk: static
+sdk: docker
+app_port: 7860
 pinned: true
 license: mit
+language:
+- zh
+tags:
+- modelscope
+- ai4s
+- cookbook
 ---
 
 """
 
-EXCLUDE_TOP_LEVEL = {".github"}
+EXCLUDE_TOP_LEVEL = {".github", "tests"}
 
 
 def _redact(text: str, secret: str) -> str:
@@ -101,12 +109,60 @@ def _rmtree_force(path: Path) -> None:
         shutil.rmtree(path, onerror=_on_error)
 
 
+def _api(path: str, token: str, method: str = "GET", payload: bytes | None = None) -> dict:
+    url = f"https://modelscope.cn/openapi/v1{path}"
+    headers = {"Authorization": f"Bearer {token}"}
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, method=method, headers=headers, data=payload)
+    with urllib.request.urlopen(req, context=_ssl_context(), timeout=45) as resp:
+        raw = resp.read().decode("utf-8", errors="replace")
+        body = json.loads(raw)
+        if not body.get("success", True):
+            raise RuntimeError(_redact(f"ModelScope {method} {path} failed: {raw}", token))
+        return body.get("data") or body
+
+
+def _verify_live(host: str, expected_commit: str) -> bool:
+    base = host.rstrip("/")
+    ctx = _ssl_context()
+    try:
+        req = urllib.request.Request(f"{base}/deployment.json", headers={"Cache-Control": "no-store"})
+        with urllib.request.urlopen(req, context=ctx, timeout=15) as r:
+            if r.status != 200:
+                return False
+            dep = json.loads(r.read().decode("utf-8", errors="replace"))
+            if dep.get("commit") != expected_commit:
+                return False
+        with urllib.request.urlopen(f"{base}/api/stats", context=ctx, timeout=15) as r:
+            if r.status != 200:
+                return False
+            stats = json.loads(r.read().decode("utf-8", errors="replace"))
+            if "chapters" not in stats:
+                return False
+        with urllib.request.urlopen(f"{base}/", context=ctx, timeout=15) as r:
+            if r.status != 200:
+                return False
+            html = r.read().decode("utf-8", errors="replace")
+            return "他山绿皮书" in html
+    except Exception:
+        return False
+
+
 def main() -> int:
     token = os.environ.get("MODELSCOPE_API_KEY", "").strip()
     studio = os.environ.get("MODELSCOPE_STUDIO", "Tashanworld/tashan-ai4s-cookbook").strip()
     if not token:
         print("MODELSCOPE_API_KEY is not set; skipping Studio deployment.")
         return 0
+
+    info = _api(f"/studios/{studio}", token)
+    sdk_type = str(info.get("sdk_type") or "").lower()
+    if sdk_type and sdk_type != "docker":
+        raise RuntimeError(
+            f"Target Studio {studio} is configured as sdk_type={sdk_type!r}. "
+            "Switch Studio deployment settings to Docker + OAuth (openid, profile) before deploying this version."
+        )
 
     commit = run(["git", "rev-parse", "HEAD"], cwd=ROOT)
     author_name = run(["git", "log", "-1", "--format=%an"], cwd=ROOT) or "Tashan Cookbook Bot"
@@ -120,7 +176,7 @@ def main() -> int:
         studio_dir = tmp_path / "studio"
         archive_path = tmp_path / "site.tar"
 
-        print(f"Exporting GitHub commit {commit[:12]} for ModelScope Studio {studio}...")
+        print(f"Exporting GitHub commit {commit[:12]} for ModelScope Docker Studio {studio}...")
         run(["git", "archive", "--format=tar", f"--output={archive_path}", "HEAD"], cwd=ROOT)
 
         print(f"Cloning Studio {studio} (master, shallow)...")
@@ -161,7 +217,7 @@ def main() -> int:
             else:
                 tf.extractall(studio_dir, members=members)
 
-        # Prepend ModelScope static Studio YAML frontmatter to README.md
+        # Prepend ModelScope Docker Studio YAML frontmatter to README.md
         readme_path = studio_dir / "README.md"
         if readme_path.exists():
             readme_text = readme_path.read_text(encoding="utf-8")
@@ -204,20 +260,26 @@ def main() -> int:
     finally:
         _rmtree_force(tmp_path)
 
-    deploy_url = f"https://modelscope.cn/openapi/v1/studios/{studio}/deploy"
-    req = urllib.request.Request(
-        deploy_url,
-        method="POST",
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
-        data=b"{}",
-    )
-    with urllib.request.urlopen(req, context=_ssl_context(), timeout=30) as resp:
-        body = resp.read().decode("utf-8", errors="replace")
-        print(f"Deploy API HTTP {resp.status}: {body[:260]}")
-        data = json.loads(body)
-        if not data.get("success", True):
-            raise RuntimeError(f"Studio deploy failed: {body}")
-    return 0
+    deploy_res = _api(f"/studios/{studio}/deploy", token, method="POST", payload=b"{}")
+    print(f"Deploy triggered: {json.dumps(deploy_res, ensure_ascii=False)[:260]}")
+
+    last_status = None
+    for attempt in range(42):
+        cur = _api(f"/studios/{studio}", token)
+        runtime = cur.get("runtime") or {}
+        status = str(runtime.get("status") or cur.get("status") or "")
+        host = str(cur.get("host") or "")
+        if status != last_status:
+            print(f"Studio status: {status}")
+            last_status = status
+        if any(bad in status.lower() for bad in ("failed", "error")):
+            raise RuntimeError(f"Studio deployment failed with status: {status}")
+        if status.lower() == "running" and host and _verify_live(host, commit):
+            print(f"Verified live Docker Studio commit {commit[:12]} at {host}")
+            return 0
+        time.sleep(10)
+
+    raise RuntimeError("Timed out waiting for Docker Studio deployment to pass live /deployment.json & /api/stats verification.")
 
 
 if __name__ == "__main__":

@@ -96,6 +96,9 @@ def main() -> int:
     # 4. Brand & core static assets
     for core in (
         "index.html",
+        "app.py",
+        "Dockerfile",
+        "requirements.txt",
         "assets/style.css",
         "assets/app.js",
         ".agents/skills/tashan-cookbook-contribute/SKILL.md",
@@ -115,7 +118,7 @@ def main() -> int:
     # 5. Secret leak guard
     secret_re = re.compile(r"ms-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|ghp_[A-Za-z0-9]{30,}")
     for p in ROOT.rglob("*"):
-        if ".git" in p.parts or "katex" in p.parts:
+        if ".git" in p.parts or "katex" in p.parts or ".data" in p.parts or ".venv" in p.parts or ".pytest_cache" in p.parts:
             continue
         if p.is_file() and p.suffix in (".html", ".js", ".css", ".json", ".py", ".md", ".yml", ".yaml"):
             content = p.read_text(encoding="utf-8", errors="ignore")

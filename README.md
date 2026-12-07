@@ -33,11 +33,11 @@
 
 **[开始阅读《他山绿皮书》 →](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)** · [魔搭创空间主页](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook) · [他山魔搭组织](https://modelscope.cn/organization/Tashanworld)
 
-打开网页即可阅读，支持全文检索、大章目录切换、LaTeX 公式渲染和代码复制。每一章都配套可运行的魔搭灵感流 Notebook，可在云端直接跑通代码。
+打开网页即可阅读，支持全文检索、大章目录切换、LaTeX 公式渲染、代码复制、章节浏览量统计以及魔搭账号登录评论。每一章都配套可运行的魔搭灵感流 Notebook，可在云端直接跑通代码。
 
 ### 本地预览
 
-如果需要在本地阅读，或准备提交新章节和勘误，可以先克隆仓库并起一个本地静态服务（仅需 Python 3.10+）：
+快速预览正文（纯静态，仅需 Python 3.10+）：
 
 ```bash
 git clone https://github.com/TashanGKD/tashan-agent4s-cookbook.git
@@ -45,7 +45,14 @@ cd tashan-agent4s-cookbook
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-在浏览器打开 [http://127.0.0.1:8000](http://127.0.0.1:8000)，按 `Ctrl+C` 停止服务。若需运行各章实验，按章节说明准备环境、数据或模型文件即可。
+若需要本地同时启用浏览量统计与评论接口（端口 `7860`）：
+
+```bash
+pip install -r requirements.txt
+uvicorn app:app --host 127.0.0.1 --port 7860 --no-access-log
+```
+
+在浏览器打开 [http://127.0.0.1:7860](http://127.0.0.1:7860)（静态模式打开 `http://127.0.0.1:8000`），按 `Ctrl+C` 停止服务。若需运行各章实验，按章节说明准备环境、数据或模型文件即可。
 
 <a id="contents"></a>
 
@@ -121,9 +128,10 @@ tashan-agent4s-cookbook/
 ```bash
 python scripts/build_site.py
 python scripts/check_site.py
+pytest tests -q
 ```
 
-`main` 分支合入后，[GitHub Actions 工作流](.github/workflows/ci-deploy.yml)会自动运行构建与校验；仓库配置 `MODELSCOPE_API_KEY` Secret 后，[`scripts/deploy_modelscope.py`](scripts/deploy_modelscope.py) 会自动为魔搭创空间补上静态站点所需的 `README.md` YAML 头信息，并同步部署至 [Tashanworld/tashan-ai4s-cookbook](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)。
+`main` 分支合入后，[GitHub Actions 工作流](.github/workflows/ci-deploy.yml)会自动运行构建、静态校验与后端 API 测试；仓库配置 `MODELSCOPE_API_KEY` Secret 后，[`scripts/deploy_modelscope.py`](scripts/deploy_modelscope.py) 会校验目标创空间已开启 Docker 与 OAuth（`openid profile`），自动补上 Docker 创空间 `README.md` YAML 头信息并同步部署至 [Tashanworld/tashan-ai4s-cookbook](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)。持久化 SQLite 快照默认保存在容器 `/mnt/workspace/greenbook` 目录。
 
 </details>
 

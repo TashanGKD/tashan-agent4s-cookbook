@@ -32,11 +32,11 @@
 
 **[Open Tashan Agent4S Cookbook →](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)** · [ModelScope Studio](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook) · [Tashanworld on ModelScope](https://modelscope.cn/organization/Tashanworld)
 
-No installation is needed for online reading. The reader includes full-text search, grouped chapter navigation, KaTeX math rendering, and one-click code copy. Every chapter pairs with a runnable ModelScope Gallery Notebook.
+No installation is needed for online reading. The reader includes full-text search, grouped chapter navigation, KaTeX math rendering, one-click code copy, chapter view counts, and ModelScope OAuth comments. Every chapter pairs with a runnable ModelScope Gallery Notebook.
 
 ### Local Preview
 
-Requires Python 3.10+ only:
+Static preview (Python 3.10+ only):
 
 ```bash
 git clone https://github.com/TashanGKD/tashan-agent4s-cookbook.git
@@ -44,7 +44,12 @@ cd tashan-agent4s-cookbook
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser and press `Ctrl+C` to stop the server.
+With local views & comments backend (`http://127.0.0.1:7860`):
+
+```bash
+pip install -r requirements.txt
+uvicorn app:app --host 127.0.0.1 --port 7860 --no-access-log
+```
 
 <a id="contents"></a>
 
@@ -97,9 +102,10 @@ After updating chapter content or metadata, rebuild and verify locally (Python 3
 ```bash
 python scripts/build_site.py
 python scripts/check_site.py
+pytest tests -q
 ```
 
-Pushes to `main` trigger [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml), which verifies the build and deploys to [ModelScope Studio](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full) via [`scripts/deploy_modelscope.py`](scripts/deploy_modelscope.py) (prepending the static Studio YAML header during deployment so the GitHub `README.md` stays clean).
+Pushes to `main` trigger [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml), which verifies the build and backend API tests, then deploys to [ModelScope Docker Studio](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full) via [`scripts/deploy_modelscope.py`](scripts/deploy_modelscope.py) (prepending Docker Studio YAML metadata during deployment so the GitHub `README.md` stays clean). SQLite snapshots persist under `/mnt/workspace/greenbook`.
 
 </details>
 

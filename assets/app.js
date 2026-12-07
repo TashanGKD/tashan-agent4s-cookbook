@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "1ced8f7eda";
+  const BUILD_VER = "ce98ab8f9e";
 
   const state = {
     manifest: null,
@@ -10,6 +10,13 @@
     githubData: null,
     chapterCache: new Map(),
     activeChapterId: null,
+    lastViewedPage: null,
+    recordedViewPage: null,
+    apiAvailable: null,
+    session: { user: null, csrf: "", loginEnabled: false },
+    loginNotice: "",
+    stats: null,
+    comments: { chapter: null, items: [], total: 0, next: null, loading: false, replyTo: null, error: "" },
     activeStageIdx: 0,
     observer: null,
     revealObserver: null,
@@ -71,6 +78,7 @@
     chapterTree: $("#chapterTree"),
     chapterHero: $("#chapterHero"),
     articleBody: $("#articleBody"),
+    chapterComments: $("#comments"),
     chapterPager: $("#chapterPager"),
     localTocList: $("#localTocList"),
     toolbarCrumb: $("#toolbarCrumb"),
@@ -361,6 +369,9 @@
     renderSidebar();
     setupScrollReveal();
 
+    checkLoginQueryNotice();
+    void hydrateCommunityBackend();
+
     window.addEventListener("hashchange", handleRoute);
     await handleRoute();
     setTimeout(() => document.body.classList.add("has-entered"), 750);
@@ -469,6 +480,20 @@
       } else if (e.key === "Escape") {
         if (!els.lightbox.hidden) closeLightbox();
         else if (!els.searchModal.hidden) closeSearch();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute("href");
+      if (!href || href !== location.hash) return;
+      const anchor = href.slice(1).split("/")[1];
+      if (!anchor) return;
+      const target = document.getElementById(anchor);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
 
@@ -671,6 +696,7 @@
           <h3 class="mono-title"><a href="#${esc(ch.id)}">${noBreakHyphenHtml(ch.cardTitle || ch.title)}</a></h3>
           <div class="mono-author">${renderAuthorInlineHtml(ch)}</div>
           <p class="mono-summary">${esc(ch.cardSummary || ch.subtitle)}</p>
+          <div class="mono-stats" data-stat-card="${esc(ch.id)}" hidden></div>
           <div class="mono-actions">
             <a href="#${esc(ch.id)}" class="mono-read">阅读本章 →</a>
             <a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="btn-hairline">魔搭灵感流 ↗</a>
@@ -754,6 +780,7 @@
                       <div class="mono-author" style="margin-bottom:0">
                         ${renderAuthorInlineHtml(ch)}
                         <span class="mono-kicker">· 约 ${ch.readMinutes} 分钟</span>
+                        <span class="mono-kicker catalog-stat-inline" data-stat-cat="${esc(ch.id)}" hidden></span>
                       </div>
                     </div>
                   </div>
@@ -806,6 +833,7 @@
 
     els.catalogList.innerHTML =
       html || `<div class="search-empty">没有找到与「${esc(query)}」匹配的章节或小节</div>`;
+    syncStatsDom();
   }
 
   function renderContribute() {
@@ -969,6 +997,11 @@
     if (view === "home") {
       requestAnimationFrame(() => syncLedgerRail(state.activeStageIdx));
     }
+    if (state.lastViewedPage !== view) {
+      state.lastViewedPage = view;
+      state.recordedViewPage = null;
+      void recordPageView(view);
+    }
     updateReadingProgress();
   }
 
@@ -1015,6 +1048,7 @@
           <div class="ch-meta-top">
             <span class="mono-author" style="margin:0">${renderAuthorInlineHtml(ch)}</span>
             <span>约 ${ch.readMinutes} 分钟</span>
+            <span class="ch-stat-group" data-stat-reader="${esc(ch.id)}" hidden></span>
             <span class="ch-gh-inline">
               ${ch.galleryUrl ? `<a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="ch-gallery-link">魔搭灵感流 ↗</a>` : ""}
               <a href="${esc(ch.githubSourceUrl)}" target="_blank" rel="noopener noreferrer">GitHub 原文 ↗</a>
@@ -1043,6 +1077,14 @@
       bindArticleInteractions();
       renderLocalToc(ch);
       renderPager(ch);
+      syncStatsDom();
+    }
+
+    if (state.lastViewedPage !== ch.id) {
+      state.lastViewedPage = ch.id;
+      state.recordedViewPage = null;
+      void recordPageView(ch.id);
+      void loadChapterComments(ch.id);
     }
 
     if (anchor) {
@@ -1160,20 +1202,27 @@
   }
 
   function renderLocalToc(ch) {
-    els.localTocList.innerHTML = ch.headings
-      .map(
-        (h) => `
+    els.localTocList.innerHTML =
+      ch.headings
+        .map(
+          (h) => `
       <li class="lvl-${h.level}">
         <a href="#${esc(ch.id)}/${esc(h.id)}" data-toc-id="${esc(h.id)}">${esc(h.title)}</a>
       </li>
     `
-      )
-      .join("");
+        )
+        .join("") +
+      `
+      <li class="lvl-2 toc-comments-item">
+        <a href="#${esc(ch.id)}/comments" data-toc-id="comments">课程评论</a>
+      </li>
+    `;
 
     if (state.observer) state.observer.disconnect();
     const headingEls = ch.headings
       .map((h) => document.getElementById(h.id))
       .filter(Boolean);
+    if (els.chapterComments) headingEls.push(els.chapterComments);
     if (!headingEls.length) return;
 
     state.observer = new IntersectionObserver(
@@ -1211,6 +1260,680 @@
         }
       </div>
     `;
+  }
+
+  /* ========================================================================
+     CHAPTER VIEWS & MODELSCOPE OAUTH COMMENTS (Graceful Static Fallback)
+     ======================================================================== */
+  const EYE_SVG =
+    '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const MSG_SVG =
+    '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6Z"/></svg>';
+
+  let memVisitorId = "";
+  function getVisitorId() {
+    try {
+      const saved = localStorage.getItem("tashan_greenbook_vid");
+      if (saved && /^[A-Za-z0-9_-]{16,128}$/.test(saved)) return saved;
+    } catch {
+      /* storage unavailable */
+    }
+    if (!memVisitorId) {
+      const bytes = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      memVisitorId = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      try {
+        localStorage.setItem("tashan_greenbook_vid", memVisitorId);
+      } catch {
+        /* ignore */
+      }
+    }
+    return memVisitorId;
+  }
+
+  function isInIframe() {
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  }
+
+  function formatCount(n) {
+    const num = Number(n) || 0;
+    if (num >= 10000) return `${(num / 10000).toFixed(1)}w`;
+    return num.toLocaleString("zh-CN");
+  }
+
+  function formatRelativeTime(unixSec) {
+    const ts = Number(unixSec) * 1000;
+    if (!Number.isFinite(ts) || ts <= 0) return "";
+    const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (diff < 60) return "刚刚";
+    if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
+    const d = new Date(ts);
+    const pad = (v) => String(v).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function checkLoginQueryNotice() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("login") === "failed") {
+        state.loginNotice = "魔搭登录未完成或授权已取消，可点击重试。";
+        params.delete("login");
+        const cleanQuery = params.toString();
+        const nextUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}${window.location.hash}`;
+        window.history.replaceState(null, "", nextUrl);
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  async function hydrateCommunityBackend() {
+    try {
+      const [sessRes, statsRes] = await Promise.all([
+        fetch("/api/session", { credentials: "same-origin", cache: "no-store" }),
+        fetch("/api/stats", { credentials: "same-origin", cache: "no-store" }),
+      ]);
+      if (!sessRes.ok || !statsRes.ok) {
+        state.apiAvailable = false;
+        renderCommentsSection();
+        return;
+      }
+      state.session = await sessRes.json();
+      const freshStats = await statsRes.json();
+      if (state.stats && state.stats.chapters && freshStats.chapters) {
+        Object.keys(freshStats.chapters).forEach((cid) => {
+          const prev = state.stats.chapters[cid];
+          if (prev) {
+            freshStats.chapters[cid].views = Math.max(freshStats.chapters[cid].views || 0, prev.views || 0);
+            freshStats.chapters[cid].uv = Math.max(freshStats.chapters[cid].uv || 0, prev.uv || 0);
+          }
+        });
+      }
+      state.stats = freshStats;
+      state.apiAvailable = true;
+      syncStatsDom();
+      if (state.lastViewedPage && state.recordedViewPage !== state.lastViewedPage) {
+        void recordPageView(state.lastViewedPage);
+      }
+      if (state.activeChapterId && state.comments.chapter !== state.activeChapterId && !state.comments.loading) {
+        void loadChapterComments(state.activeChapterId);
+      } else {
+        renderCommentsSection();
+      }
+    } catch {
+      state.apiAvailable = false;
+      renderCommentsSection();
+    }
+  }
+
+  async function recordPageView(page) {
+    if (!page || state.apiAvailable === false || state.recordedViewPage === page) return;
+    state.recordedViewPage = page;
+    try {
+      const res = await fetch("/api/views", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page, visitor: getVisitorId() }),
+      });
+      if (!res.ok) {
+        state.recordedViewPage = null;
+        return;
+      }
+      const data = await res.json();
+      if (!state.stats) state.stats = { site: {}, chapters: {} };
+      if (!state.stats.chapters) state.stats.chapters = {};
+      if (page.startsWith("chapter-")) {
+        const prev = state.stats.chapters[page] || { views: 0, uv: 0, comments: 0 };
+        state.stats.chapters[page] = { ...prev, views: data.views, uv: data.uv };
+        syncStatsDom();
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function syncStatsDom() {
+    if (!state.apiAvailable || !state.stats || !state.stats.chapters) return;
+    const chStats = state.stats.chapters;
+
+    $$("[data-stat-card]").forEach((el) => {
+      const cid = el.dataset.statCard;
+      const st = chStats[cid];
+      if (!st) return;
+      el.hidden = false;
+      el.innerHTML = `
+        <span class="stat-chip" title="累计阅读 ${st.views} 次（${st.uv} 位读者）">${EYE_SVG}<span>${formatCount(st.views)} 阅读</span></span>
+        <a href="#${esc(cid)}/comments" class="stat-chip stat-chip-link">${MSG_SVG}<span>${formatCount(st.comments)} 评论</span></a>
+      `;
+    });
+
+    $$("[data-stat-cat]").forEach((el) => {
+      const cid = el.dataset.statCat;
+      const st = chStats[cid];
+      if (!st) return;
+      el.hidden = false;
+      el.textContent = `· ${formatCount(st.views)} 阅读 · ${formatCount(st.comments)} 评论`;
+    });
+
+    $$("[data-stat-reader]").forEach((el) => {
+      const cid = el.dataset.statReader;
+      const st = chStats[cid];
+      if (!st) return;
+      el.hidden = false;
+      el.innerHTML = `
+        <span class="ch-stat-item" title="累计阅读 ${st.views} 次（${st.uv} 位读者）">${EYE_SVG}<span>${formatCount(st.views)} 阅读</span></span>
+        <a href="#${esc(cid)}/comments" class="ch-stat-item ch-stat-link">${MSG_SVG}<span>${formatCount(st.comments)} 评论</span></a>
+      `;
+    });
+  }
+
+  async function loadChapterComments(chapterId, append = false) {
+    if (!chapterId) return;
+    if (state.apiAvailable === false) {
+      renderCommentsSection();
+      return;
+    }
+    const cs = state.comments;
+    if (cs.loading) return;
+    if (!append) {
+      cs.chapter = chapterId;
+      cs.items = [];
+      cs.next = null;
+      cs.replyTo = null;
+      cs.error = "";
+    }
+    cs.loading = true;
+    renderCommentsSection();
+
+    try {
+      const qs = append && cs.next ? `?before=${encodeURIComponent(cs.next)}` : "";
+      const res = await fetch(`/api/chapters/${encodeURIComponent(chapterId)}/comments${qs}`, {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        if (res.status === 404 && state.apiAvailable === null) {
+          state.apiAvailable = false;
+        } else {
+          cs.error = "评论暂时无法加载，请稍后重试。";
+        }
+        cs.loading = false;
+        renderCommentsSection();
+        return;
+      }
+      const data = await res.json();
+      state.apiAvailable = true;
+      if (cs.chapter !== chapterId) return;
+      cs.items = append ? cs.items.concat(data.items || []) : data.items || [];
+      cs.total = Number(data.total) || cs.items.length;
+      cs.next = data.next ?? null;
+      if (state.stats && state.stats.chapters && state.stats.chapters[chapterId]) {
+        state.stats.chapters[chapterId].comments = cs.total;
+        syncStatsDom();
+      }
+    } catch {
+      if (state.apiAvailable === null) state.apiAvailable = false;
+      else cs.error = "网络异常，评论加载失败。";
+    } finally {
+      cs.loading = false;
+      renderCommentsSection();
+    }
+  }
+
+  function buildLoginHref(chapterId) {
+    const target = chapterId ? `#${chapterId}/comments` : location.hash || "#home";
+    return `/auth/login?return_to=${encodeURIComponent(target)}`;
+  }
+
+  function renderCommentsSection() {
+    const root = els.chapterComments;
+    if (!root) return;
+    const chId = state.activeChapterId;
+    if (!chId) {
+      root.innerHTML = "";
+      return;
+    }
+
+    const cs = state.comments;
+    root.textContent = "";
+
+    const header = document.createElement("div");
+    header.className = "comments-head";
+
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "comments-title-wrap";
+    const h2 = document.createElement("h2");
+    h2.textContent = "课程评论";
+    titleWrap.appendChild(h2);
+    if (state.apiAvailable) {
+      const badge = document.createElement("span");
+      badge.className = "comments-count-pill";
+      badge.textContent = String(cs.total || 0);
+      titleWrap.appendChild(badge);
+    }
+    header.appendChild(titleWrap);
+
+    const authBox = document.createElement("div");
+    authBox.className = "comments-auth";
+
+    if (state.apiAvailable === false) {
+      const note = document.createElement("span");
+      note.className = "comments-status-note";
+      note.textContent = "当前为本地静态预览，线上魔搭创空间支持浏览量统计与魔搭账号评论";
+      authBox.appendChild(note);
+    } else if (state.apiAvailable === null) {
+      const note = document.createElement("span");
+      note.className = "comments-status-note";
+      note.textContent = "正在连接评论服务…";
+      authBox.appendChild(note);
+    } else if (state.session.user) {
+      const user = state.session.user;
+      const chip = document.createElement("span");
+      chip.className = "comment-user-chip";
+      const av = document.createElement("span");
+      av.className = "comment-mini-avatar";
+      av.textContent = (user.name || "读").slice(0, 1).toUpperCase();
+      chip.appendChild(av);
+
+      if (user.profileUrl) {
+        const a = document.createElement("a");
+        a.href = user.profileUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = user.name;
+        chip.appendChild(a);
+      } else {
+        const sp = document.createElement("strong");
+        sp.textContent = user.name;
+        chip.appendChild(sp);
+      }
+      authBox.appendChild(chip);
+
+      const logoutBtn = document.createElement("button");
+      logoutBtn.type = "button";
+      logoutBtn.className = "comment-text-btn";
+      logoutBtn.textContent = "退出登录";
+      logoutBtn.addEventListener("click", handleLogout);
+      authBox.appendChild(logoutBtn);
+    } else if (state.session.loginEnabled) {
+      /* Single login CTA lives in the login card directly below header */
+    } else {
+      const note = document.createElement("span");
+      note.className = "comments-status-note";
+      note.textContent = "魔搭登录待开启（当前可查看公开评论）";
+      authBox.appendChild(note);
+    }
+
+    header.appendChild(authBox);
+    root.appendChild(header);
+
+    if (state.loginNotice) {
+      const notice = document.createElement("div");
+      notice.className = "comments-notice";
+      const span = document.createElement("span");
+      span.textContent = state.loginNotice;
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "comment-text-btn";
+      closeBtn.textContent = "知道了";
+      closeBtn.addEventListener("click", () => {
+        state.loginNotice = "";
+        renderCommentsSection();
+      });
+      notice.appendChild(span);
+      notice.appendChild(closeBtn);
+      root.appendChild(notice);
+    }
+
+    if (state.apiAvailable !== true) return;
+
+    // Composer or login prompt card
+    if (state.session.user) {
+      const form = document.createElement("form");
+      form.className = "comment-composer";
+
+      if (cs.replyTo) {
+        const replyBar = document.createElement("div");
+        replyBar.className = "composer-reply-bar";
+        const replyText = document.createElement("span");
+        const excerpt = cs.replyTo.text.length > 48 ? `${cs.replyTo.text.slice(0, 48)}…` : cs.replyTo.text;
+        replyText.textContent = `回复 ${cs.replyTo.name}：「${excerpt}」`;
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "comment-text-btn";
+        cancelBtn.textContent = "取消";
+        cancelBtn.addEventListener("click", () => {
+          cs.replyTo = null;
+          renderCommentsSection();
+        });
+        replyBar.appendChild(replyText);
+        replyBar.appendChild(cancelBtn);
+        form.appendChild(replyBar);
+      }
+
+      const textarea = document.createElement("textarea");
+      textarea.className = "comment-textarea";
+      textarea.rows = 3;
+      textarea.maxLength = 2000;
+      textarea.placeholder = cs.replyTo
+        ? `回复 ${cs.replyTo.name}……`
+        : "写下你的复现体验、疑问或补充建议……";
+      form.appendChild(textarea);
+
+      const foot = document.createElement("div");
+      foot.className = "composer-foot";
+      const counter = document.createElement("span");
+      counter.className = "composer-hint";
+      counter.textContent = "0 / 2000 · Ctrl+Enter 发送";
+      const submitBtn = document.createElement("button");
+      submitBtn.type = "submit";
+      submitBtn.className = "btn-ink btn-ink-sm";
+      submitBtn.textContent = cs.replyTo ? "发表回复" : "发表评论";
+
+      textarea.addEventListener("input", () => {
+        counter.textContent = `${textarea.value.length} / 2000 · Ctrl+Enter 发送`;
+      });
+      textarea.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          form.requestSubmit();
+        }
+      });
+
+      foot.appendChild(counter);
+      foot.appendChild(submitBtn);
+      form.appendChild(foot);
+
+      if (cs.error) {
+        const errEl = document.createElement("div");
+        errEl.className = "comment-error";
+        errEl.textContent = cs.error;
+        form.appendChild(errEl);
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const text = textarea.value.trim();
+        if (!text) {
+          cs.error = "请先输入评论内容。";
+          renderCommentsSection();
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = "发送中…";
+        cs.error = "";
+        try {
+          const res = await fetch(`/api/chapters/${encodeURIComponent(chId)}/comments`, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": state.session.csrf || "",
+            },
+            body: JSON.stringify({ text, parentId: cs.replyTo ? cs.replyTo.id : null }),
+          });
+          if (!res.ok) {
+            const payload = await res.json().catch(() => ({}));
+            cs.error = payload.detail || "发表失败，请刷新页面后重试。";
+            renderCommentsSection();
+            return;
+          }
+          const data = await res.json();
+          if (data.item) {
+            cs.items = [data.item, ...cs.items];
+            cs.total = (cs.total || 0) + 1;
+            cs.replyTo = null;
+            if (state.stats && state.stats.chapters && state.stats.chapters[chId]) {
+              state.stats.chapters[chId].comments = cs.total;
+              syncStatsDom();
+            }
+          }
+          renderCommentsSection();
+        } catch {
+          cs.error = "网络异常，发表失败。";
+          renderCommentsSection();
+        }
+      });
+
+      root.appendChild(form);
+    } else if (state.session.loginEnabled) {
+      const prompt = document.createElement("div");
+      prompt.className = "comment-login-card";
+      const p = document.createElement("p");
+      p.textContent = isInIframe()
+        ? "登录魔搭账号即可发表评论或回复讨论（将在新窗口完成授权，避免嵌入页 Cookie 限制）。"
+        : "登录魔搭账号即可发表评论、分享复现结果或参与讨论。";
+      const btn = document.createElement("a");
+      btn.href = buildLoginHref(chId);
+      btn.className = "btn-ink btn-ink-sm";
+      btn.textContent = "使用魔搭账号登录";
+      if (isInIframe()) {
+        btn.target = "_blank";
+        btn.rel = "noopener noreferrer";
+      }
+      prompt.appendChild(p);
+      prompt.appendChild(btn);
+      root.appendChild(prompt);
+    }
+
+    // Comment list
+    const list = document.createElement("div");
+    list.className = "comments-list";
+
+    if (cs.loading && cs.items.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "comments-empty";
+      empty.textContent = "正在加载评论…";
+      list.appendChild(empty);
+    } else if (cs.items.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "comments-empty";
+      empty.textContent = "还没有评论，欢迎留下你的实操记录或问题。";
+      list.appendChild(empty);
+    } else {
+      cs.items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "comment-item";
+
+        const avatar = document.createElement("div");
+        avatar.className = "comment-avatar";
+        avatar.textContent = (item.name || "读").slice(0, 1).toUpperCase();
+        card.appendChild(avatar);
+
+        const bodyWrap = document.createElement("div");
+        bodyWrap.className = "comment-main";
+
+        const meta = document.createElement("div");
+        meta.className = "comment-meta";
+
+        const authorSide = document.createElement("div");
+        authorSide.className = "comment-meta-left";
+        if (item.profileUrl) {
+          const link = document.createElement("a");
+          link.href = item.profileUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "comment-author";
+          link.textContent = item.name;
+          authorSide.appendChild(link);
+        } else {
+          const strong = document.createElement("strong");
+          strong.className = "comment-author";
+          strong.textContent = item.name;
+          authorSide.appendChild(strong);
+        }
+
+        if (item.mine) {
+          const mineTag = document.createElement("span");
+          mineTag.className = "comment-mine-tag";
+          mineTag.textContent = "我";
+          authorSide.appendChild(mineTag);
+        }
+
+        const timeEl = document.createElement("span");
+        timeEl.className = "comment-time";
+        timeEl.textContent = formatRelativeTime(item.created);
+        authorSide.appendChild(timeEl);
+        meta.appendChild(authorSide);
+
+        const actionSide = document.createElement("div");
+        actionSide.className = "comment-meta-actions";
+
+        if (state.session.user) {
+          const replyBtn = document.createElement("button");
+          replyBtn.type = "button";
+          replyBtn.className = "comment-text-btn";
+          replyBtn.textContent = "回复";
+          replyBtn.addEventListener("click", () => {
+            cs.replyTo = { id: item.id, name: item.name, text: item.text };
+            cs.error = "";
+            renderCommentsSection();
+            const ta = $(".comment-textarea", root);
+            if (ta) {
+              ta.focus();
+              ta.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+          });
+          actionSide.appendChild(replyBtn);
+        }
+
+        if (item.canDelete) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "comment-text-btn comment-del-btn";
+          delBtn.textContent = "删除";
+          delBtn.addEventListener("click", async () => {
+            if (delBtn.dataset.confirm !== "1") {
+              delBtn.dataset.confirm = "1";
+              delBtn.textContent = "确认删除？";
+              setTimeout(() => {
+                if (delBtn.isConnected && delBtn.dataset.confirm === "1") {
+                  delBtn.dataset.confirm = "";
+                  delBtn.textContent = "删除";
+                }
+              }, 3500);
+              return;
+            }
+            delBtn.disabled = true;
+            await handleDeleteComment(chId, item.id);
+          });
+          actionSide.appendChild(delBtn);
+        }
+
+        meta.appendChild(actionSide);
+        bodyWrap.appendChild(meta);
+
+        if (item.replyTo) {
+          const quoteBox = document.createElement("div");
+          quoteBox.className = "comment-quote";
+          if (item.replyTo.deleted) {
+            quoteBox.classList.add("is-deleted");
+            quoteBox.textContent = item.replyTo.name
+              ? `回复 ${item.replyTo.name}（原评论已删除）`
+              : "原评论已删除";
+          } else {
+            const qName = document.createElement("strong");
+            qName.textContent = `回复 ${item.replyTo.name}：`;
+            const qText = document.createElement("span");
+            qText.textContent =
+              item.replyTo.text.length > 90 ? `${item.replyTo.text.slice(0, 90)}…` : item.replyTo.text;
+            quoteBox.appendChild(qName);
+            quoteBox.appendChild(qText);
+          }
+          bodyWrap.appendChild(quoteBox);
+        }
+
+        const textEl = document.createElement("p");
+        textEl.className = "comment-body";
+        textEl.textContent = item.text;
+        bodyWrap.appendChild(textEl);
+
+        card.appendChild(bodyWrap);
+        list.appendChild(card);
+      });
+    }
+
+    root.appendChild(list);
+
+    if (cs.next) {
+      const moreWrap = document.createElement("div");
+      moreWrap.className = "comments-more-wrap";
+      const moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "btn-hairline";
+      moreBtn.disabled = cs.loading;
+      moreBtn.textContent = cs.loading ? "加载中…" : "加载更多评论";
+      moreBtn.addEventListener("click", () => void loadChapterComments(chId, true));
+      moreWrap.appendChild(moreBtn);
+      root.appendChild(moreWrap);
+    }
+  }
+
+  async function handleDeleteComment(chId, commentId) {
+    try {
+      const res = await fetch(`/api/comments/${encodeURIComponent(commentId)}`, {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: { "X-CSRF-Token": state.session.csrf || "" },
+      });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        state.comments.error = payload.detail || "删除失败，请刷新后重试。";
+        renderCommentsSection();
+        return;
+      }
+      state.comments.items = state.comments.items
+        .filter((it) => it.id !== commentId)
+        .map((it) =>
+          it.replyTo && it.replyTo.id === commentId
+            ? { ...it, replyTo: { ...it.replyTo, id: null, text: "", deleted: true } }
+            : it
+        );
+      state.comments.total = Math.max(0, (state.comments.total || 1) - 1);
+      if (state.stats && state.stats.chapters && state.stats.chapters[chId]) {
+        state.stats.chapters[chId].comments = state.comments.total;
+        syncStatsDom();
+      }
+      renderCommentsSection();
+    } catch {
+      state.comments.error = "网络异常，删除失败。";
+      renderCommentsSection();
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await fetch("/api/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-CSRF-Token": state.session.csrf || "" },
+      });
+    } catch {
+      /* ignore */
+    }
+    state.session.user = null;
+    state.comments.replyTo = null;
+    try {
+      const res = await fetch("/api/session", { credentials: "same-origin", cache: "no-store" });
+      if (res.ok) state.session = await res.json();
+    } catch {
+      /* ignore */
+    }
+    if (state.activeChapterId) {
+      await loadChapterComments(state.activeChapterId);
+    } else {
+      renderCommentsSection();
+    }
   }
 
   init().catch((err) => {

@@ -6,9 +6,9 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>他山科学智能实战手册 · Tashan Agent4S Cookbook</title>
   <meta name="description" content="他山科学智能社区编写的开源科研实操手册，收录科学基座模型、物理评测与药物分子优化等可复现章节，配套魔搭灵感流在线运行。" />
-  <link rel="icon" type="image/png" href="assets/brand/tashan-mark.png?v=cea4a71114" />
+  <link rel="icon" type="image/png" href="assets/brand/tashan-mark.png?v=04c0b901c1" />
   <link rel="stylesheet" href="assets/katex/katex.min.css" />
-  <link rel="stylesheet" href="assets/style.css?v=cea4a71114" />
+  <link rel="stylesheet" href="assets/style.css?v=04c0b901c1" />
 </head>
 <body data-page="home" data-font="md">
   <!-- Reading Progress Hairline (Reader View) -->
@@ -22,7 +22,7 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <a href="#home" class="brand">
-          <img src="assets/brand/tashan-logo.png?v=cea4a71114" alt="他山" class="brand-logo" width="38" height="22" />
+          <img src="assets/brand/tashan-logo.png?v=04c0b901c1" alt="他山" class="brand-logo" width="38" height="22" />
           <span class="brand-divider" aria-hidden="true"></span>
           <span class="brand-title">他山科学智能实战手册</span>
         </a>
@@ -48,119 +48,135 @@
   </header>
 
   <!-- VIEW 1: Editorial Monograph Landing Page -->
-  <main id="homeView" class="editorial-wrap">
-    <!-- Top Running Folio Bar -->
-    <div class="folio-bar anim-rule">
-      <span>他山科学智能社区</span>
-      <span class="folio-mid">开源科研实操手稿 · GitHub 维护 · 魔搭灵感流可运行</span>
-      <span class="folio-right" id="folioChapterCount">2026 · 3 章</span>
+  <main id="homeView" class="home-view">
+    <!-- Full-Bleed Deep Alpine Sci-Art Flagship Hero Band -->
+    <section class="hero-band">
+      <img src="assets/brand/hero-alpine-sciart.webp?v=04c0b901c1" alt="" class="hero-art-bg" aria-hidden="true" decoding="async" />
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-band-inner">
+        <!-- Top Running Folio Bar -->
+        <div class="folio-bar anim-rule">
+          <span>他山科学智能社区</span>
+          <span class="folio-mid">开源科研实操手稿 · GitHub 维护 · 魔搭灵感流可运行</span>
+          <span class="folio-right" id="folioChapterCount">2026 · 3 章</span>
+        </div>
+
+        <!-- Asymmetric Flagship Masthead + Interactive Science Stage -->
+        <div class="masthead">
+          <div class="masthead-left">
+            <p class="masthead-kicker anim-fade">卷首 · Agent4S Cookbook</p>
+            <h1 class="masthead-title">
+              <span class="reveal-line"><span class="reveal-inner">他山科学智能</span></span>
+              <span class="reveal-line"><span class="reveal-inner">实战手册</span></span>
+            </h1>
+            <p class="masthead-lead anim-fade">
+              围绕具体科学问题写成的开源实操手册。每章给出完整代码、实测结果和魔搭灵感流入口，点开就能跟着跑。
+            </p>
+
+            <div class="masthead-actions anim-fade">
+              <a href="#chapter-1" class="btn-hero-solid">从第一章读起 →</a>
+              <a href="#contents" class="link-hero-quiet">浏览全部目录</a>
+              <span class="action-sep" aria-hidden="true">/</span>
+              <a href="#contribute" class="link-hero-quiet">参与投稿</a>
+            </div>
+
+            <!-- Signature Interactive Scientific Signal Instrument (Morphs with hovered chapter!) -->
+            <div class="signal-box anim-fade" aria-label="当前聚焦章节的真实物理与实验曲线">
+              <div class="signal-head">
+                <span class="signal-num" id="signalNum">01</span>
+                <span class="signal-title" id="signalTitle">NASA TESS 凌星光变曲线 · 实测凌星深陷</span>
+              </div>
+              <div class="signal-svg-wrap">
+                <svg id="signalSvg" viewBox="0 0 460 92" width="460" height="92" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="sigAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#38d3c9" stop-opacity="0.28" />
+                      <stop offset="100%" stop-color="#38d3c9" stop-opacity="0.01" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="0" y1="22" x2="460" y2="22" class="sig-grid" />
+                  <line x1="0" y1="54" x2="460" y2="54" class="sig-grid" />
+                  <line x1="0" y1="84" x2="460" y2="84" class="sig-axis" />
+                  <path id="signalArea" class="sig-area" d="" />
+                  <path id="signalPath" class="sig-line" d="" />
+                  <line id="signalDrop" class="sig-drop" x1="230" y1="22" x2="230" y2="84" />
+                  <circle id="signalPin" class="sig-pin" cx="230" cy="68" r="3.5" />
+                </svg>
+              </div>
+              <div class="signal-foot">
+                <span id="signalMetric">10 个科学领域 · 2 层 nanoGPT</span>
+                <span class="signal-hint">悬停右侧目录或点击曲线切换</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="masthead-right">
+            <!-- Live Cross-Fading Chapter Plate -->
+            <a href="#chapter-1" class="stage-plate-link" id="stagePlateLink">
+              <div class="stage-plate" id="stagePlate"></div>
+              <div class="stage-caption">
+                <span class="stage-cap-left" id="stageCapLeft">科学基座 · 李瑀旸</span>
+                <span class="stage-cap-right" id="stageCapRight">约 11 分钟 →</span>
+              </div>
+            </a>
+
+            <!-- Bare Typographic Index Ledger (01 / 02 / 03 / ··· — Zero Pill Badges) -->
+            <div class="ledger-wrap" id="heroLedgerWrap">
+              <div class="ledger-rail" id="ledgerRail" aria-hidden="true"></div>
+              <nav class="ledger" id="heroLedger" aria-label="章节速览"></nav>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Crisp Glacier-White Editorial Monograph Body -->
+    <div class="editorial-wrap">
+      <!-- Section 2: Hairline Editorial Monograph Spread -->
+      <section class="spread-section scroll-reveal">
+        <div class="section-bar">
+          <div class="section-bar-left">
+            <span class="section-index">卷目</span>
+            <h2>已上线章节</h2>
+          </div>
+          <a href="#contents" class="link-quiet">查看全部小节索引 →</a>
+        </div>
+        <div class="monograph-grid" id="homeChapterGrid"></div>
+      </section>
+
+      <!-- Section 3: Authors & Open Maintenance Roster -->
+      <section class="roster-section scroll-reveal">
+        <div class="roster-aside">
+          <span class="section-index">作者与维护</span>
+          <h2>按章拆目录，<br />在 GitHub 提 PR 维护</h2>
+          <p>
+            全书源稿按章节存放在 GitHub 仓库，新作者复制模板目录、写好正文并补上署名即可提交 PR；大体积模型权重和科学数据集统一托管在魔搭社区。
+          </p>
+          <div class="roster-aside-links">
+            <a href="#contribute" class="btn-ink btn-ink-sm">查看投稿步骤 →</a>
+            <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook" target="_blank" rel="noopener noreferrer" class="link-quiet">打开 GitHub 仓库 ↗</a>
+          </div>
+        </div>
+        <div class="roster-list" id="homeAuthorsList"></div>
+      </section>
+
+      <!-- Minimal Colophon Footer -->
+      <footer class="site-footer">
+        <div class="footer-brand">
+          <img src="assets/brand/tashan-logo.png?v=04c0b901c1" alt="他山" width="32" height="19" />
+          <span>他山科学智能社区（Tashanworld）</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+          <a href="https://modelscope.cn/organization/Tashanworld" target="_blank" rel="noopener noreferrer">魔搭组织</a>
+          <a href="https://tashan.ac.cn/homepage/" target="_blank" rel="noopener noreferrer">他山官网</a>
+          <a href="#contribute">作者与投稿</a>
+          <a href="https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT" target="_blank" rel="noopener noreferrer">Sci-nanoGPT</a>
+          <a href="https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course" target="_blank" rel="noopener noreferrer">Harbor 评测</a>
+          <a href="https://modelscope.cn/gallery/Tashanworld/MolOpt-RL" target="_blank" rel="noopener noreferrer">MolOpt-RL</a>
+        </div>
+      </footer>
     </div>
-
-    <!-- Asymmetric Editorial Masthead + Interactive Science Stage -->
-    <section class="masthead">
-      <div class="masthead-left">
-        <p class="masthead-kicker anim-fade">卷首 · Agent4S Cookbook</p>
-        <h1 class="masthead-title">
-          <span class="reveal-line"><span class="reveal-inner">他山科学智能</span></span>
-          <span class="reveal-line"><span class="reveal-inner">实战手册</span></span>
-        </h1>
-        <p class="masthead-lead anim-fade">
-          围绕具体科学问题写成的开源实操手册。每章给出完整代码、实测结果和魔搭灵感流入口，点开就能跟着跑。
-        </p>
-
-        <div class="masthead-actions anim-fade">
-          <a href="#chapter-1" class="btn-ink">从第一章读起 →</a>
-          <a href="#contents" class="link-quiet">浏览全部目录</a>
-          <span class="action-sep" aria-hidden="true">/</span>
-          <a href="#contribute" class="link-quiet">参与投稿</a>
-        </div>
-
-        <!-- Signature Interactive Scientific Signal Instrument (Morphs with hovered chapter!) -->
-        <div class="signal-box anim-fade" aria-label="当前聚焦章节的真实物理与实验曲线">
-          <div class="signal-head">
-            <span class="signal-num" id="signalNum">01</span>
-            <span class="signal-title" id="signalTitle">NASA TESS 凌星光变曲线 · 实测凌星深陷</span>
-          </div>
-          <div class="signal-svg-wrap">
-            <svg id="signalSvg" viewBox="0 0 460 92" width="460" height="92" preserveAspectRatio="none" aria-hidden="true">
-              <line x1="0" y1="22" x2="460" y2="22" class="sig-grid" />
-              <line x1="0" y1="54" x2="460" y2="54" class="sig-grid" />
-              <line x1="0" y1="84" x2="460" y2="84" class="sig-axis" />
-              <path id="signalArea" class="sig-area" d="" />
-              <path id="signalPath" class="sig-line" d="" />
-              <line id="signalDrop" class="sig-drop" x1="230" y1="22" x2="230" y2="84" />
-              <circle id="signalPin" class="sig-pin" cx="230" cy="68" r="3.5" />
-            </svg>
-          </div>
-          <div class="signal-foot">
-            <span id="signalMetric">10 个科学领域 · 2 层 nanoGPT</span>
-            <span class="signal-hint">悬停右侧目录切换预览</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="masthead-right">
-        <!-- Live Cross-Fading Chapter Plate -->
-        <a href="#chapter-1" class="stage-plate-link anim-fade" id="stagePlateLink">
-          <div class="stage-plate" id="stagePlate"></div>
-          <div class="stage-caption">
-            <span class="stage-cap-left" id="stageCapLeft">科学基座 · 李瑀旸</span>
-            <span class="stage-cap-right" id="stageCapRight">约 11 分钟 ↗</span>
-          </div>
-        </a>
-
-        <!-- Bare Typographic Index Ledger (01 / 02 / 03 / More — Zero Pill Badges) -->
-        <div class="ledger-wrap" id="heroLedgerWrap">
-          <div class="ledger-rail" id="ledgerRail" aria-hidden="true"></div>
-          <nav class="ledger" id="heroLedger" aria-label="章节速览"></nav>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 2: Hairline Editorial Monograph Spread -->
-    <section class="spread-section scroll-reveal">
-      <div class="section-bar">
-        <div class="section-bar-left">
-          <span class="section-index">卷目</span>
-          <h2>已上线章节</h2>
-        </div>
-        <a href="#contents" class="link-quiet">查看全部小节索引 →</a>
-      </div>
-      <div class="monograph-grid" id="homeChapterGrid"></div>
-    </section>
-
-    <!-- Section 3: Authors & Open Maintenance Roster -->
-    <section class="roster-section scroll-reveal">
-      <div class="roster-aside">
-        <span class="section-index">作者与维护</span>
-        <h2>按章拆目录，<br />在 GitHub 提 PR 维护</h2>
-        <p>
-          全书源稿按章节存放在 GitHub 仓库，新作者复制模板目录、写好正文并补上署名即可提交 PR；大体积模型权重和科学数据集统一托管在魔搭社区。
-        </p>
-        <div class="roster-aside-links">
-          <a href="#contribute" class="btn-ink btn-ink-sm">查看投稿步骤 →</a>
-          <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook" target="_blank" rel="noopener noreferrer" class="link-quiet">打开 GitHub 仓库 ↗</a>
-        </div>
-      </div>
-      <div class="roster-list" id="homeAuthorsList"></div>
-    </section>
-
-    <!-- Minimal Colophon Footer -->
-    <footer class="site-footer">
-      <div class="footer-brand">
-        <img src="assets/brand/tashan-logo.png?v=cea4a71114" alt="他山" width="32" height="19" />
-        <span>他山科学智能社区（Tashanworld）</span>
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
-        <a href="https://modelscope.cn/organization/Tashanworld" target="_blank" rel="noopener noreferrer">魔搭组织</a>
-        <a href="https://tashan.ac.cn/homepage/" target="_blank" rel="noopener noreferrer">他山官网</a>
-        <a href="#contribute">作者与投稿</a>
-        <a href="https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT" target="_blank" rel="noopener noreferrer">Sci-nanoGPT</a>
-        <a href="https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course" target="_blank" rel="noopener noreferrer">Harbor 评测</a>
-        <a href="https://modelscope.cn/gallery/Tashanworld/MolOpt-RL" target="_blank" rel="noopener noreferrer">MolOpt-RL</a>
-      </div>
-    </footer>
   </main>
 
   <!-- VIEW 2: Full Book Catalog -->
@@ -317,6 +333,6 @@
 
   <script defer src="assets/katex/katex.min.js"></script>
   <script defer src="assets/katex/auto-render.min.js"></script>
-  <script defer src="assets/app.js?v=cea4a71114"></script>
+  <script defer src="assets/app.js?v=04c0b901c1"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "cea4a71114";
+  const BUILD_VER = "04c0b901c1";
 
   const state = {
     manifest: null,
@@ -212,6 +212,7 @@
 
     window.addEventListener("hashchange", handleRoute);
     await handleRoute();
+    setTimeout(() => document.body.classList.add("has-entered"), 750);
   }
 
   function setupScrollReveal() {
@@ -409,8 +410,8 @@
         </a>
       `;
 
-    function noBreakHyphen(s) {
-      return String(s ?? "").replace(/([A-Za-z])-([A-Za-z])/g, "$1\u2011$2");
+    function noBreakHyphenHtml(s) {
+      return esc(s).replace(/([A-Za-z]+-[A-Za-z]+)/g, '<span class="nowrap">$1</span>');
     }
 
     // Bind click on live physics curve to cycle chapters interactively
@@ -428,7 +429,7 @@
       row.addEventListener("mouseenter", () => activateStage(idx));
       row.addEventListener("focus", () => activateStage(idx));
     });
-    state.noBreakHyphen = noBreakHyphen;
+    state.noBreakHyphenHtml = noBreakHyphenHtml;
 
     activateStage(0);
     requestAnimationFrame(() => syncLedgerRail(0));
@@ -705,10 +706,6 @@
 
     if (state.activeChapterId !== ch.id) {
       state.activeChapterId = ch.id;
-      if (!state.chapterCache.has(ch.id)) {
-        const res = await fetchFresh(ch.file);
-        state.chapterCache.set(ch.id, await res.text());
-      }
 
       $$("[data-tree-ch]").forEach((el) => {
         el.classList.toggle("active", el.dataset.treeCh === ch.id);
@@ -722,7 +719,7 @@
           <span class="ch-hero-num">${esc(ch.num)}</span>
           <span class="ch-part-text">${esc(ch.part)}</span>
         </div>
-        <h1>${esc((state.noBreakHyphen || ((s) => s))(ch.title))}</h1>
+        <h1>${(state.noBreakHyphenHtml || esc)(ch.title)}</h1>
         <p class="ch-subtitle">${esc(ch.subtitle)}</p>
         <div class="ch-meta-bar">
           <span class="mono-author" style="margin:0">${renderAuthorInlineHtml(ch)}</span>
@@ -744,6 +741,11 @@
             .join("")}
         </div>
       `;
+
+      if (!state.chapterCache.has(ch.id)) {
+        const res = await fetchFresh(ch.file);
+        state.chapterCache.set(ch.id, await res.text());
+      }
 
       els.articleBody.innerHTML = state.chapterCache.get(ch.id);
       highlightCodeBlocks(els.articleBody);

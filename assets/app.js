@@ -156,6 +156,14 @@
     els.readPct.textContent = `${pct}%`;
   }
 
+  function formatAuthorPill(ch) {
+    return ch.affiliation ? `作者：${ch.author}（${ch.affiliation}）` : ch.author;
+  }
+
+  function formatAuthorShort(ch) {
+    return ch.affiliation ? `${ch.author} · ${ch.affiliation}` : ch.author;
+  }
+
   function renderHome() {
     const chs = state.manifest.chapters;
     const accents = ["stack-c1", "stack-c2", "stack-c3"];
@@ -169,7 +177,7 @@
           <span class="stack-badge">${esc(ch.num)}</span>
           <span class="stack-info">
             <span class="stack-name">${esc(ch.shortTitle)}</span>
-            <span class="stack-meta">${esc(ch.author)} · ${esc(ch.affiliation)}</span>
+            <span class="stack-meta">${esc(formatAuthorShort(ch))}</span>
           </span>
           <span class="stack-arrow" aria-hidden="true">→</span>
         </a>
@@ -205,7 +213,7 @@
               </div>
               <h3 class="card-title"><a href="#${esc(ch.id)}">${esc(ch.cardTitle || ch.title)}</a></h3>
               <div class="card-author-row">
-                <span class="author-pill ${isExtAuthor ? "external-author" : ""}">作者：${esc(ch.author)}（${esc(ch.affiliation)}）</span>
+                <span class="author-pill ${isExtAuthor ? "external-author" : ""}">${esc(formatAuthorPill(ch))}</span>
               </div>
               <p class="card-summary">${esc(ch.cardSummary || ch.subtitle)}</p>
               <div class="card-footer">
@@ -242,7 +250,7 @@
                 <span class="section-kicker">${esc(ch.part)}</span>
                 <h2><a href="#${esc(ch.id)}" style="color:inherit">第 ${esc(ch.num)} 章 · ${esc(ch.title)}</a></h2>
                 <div class="card-author-row" style="margin-bottom:0">
-                  <span class="author-pill ${ch.attributionNote ? "external-author" : ""}">作者：${esc(ch.author)}（${esc(ch.affiliation)}）</span>
+                  <span class="author-pill ${ch.attributionNote ? "external-author" : ""}">${esc(formatAuthorPill(ch))}</span>
                   <span class="meta-dot">约 ${ch.readMinutes} 分钟</span>
                 </div>
               </div>
@@ -280,7 +288,7 @@
         <a href="#${esc(ch.id)}" class="tree-ch-link">
           <span class="tree-ch-num">CHAPTER ${esc(ch.num)}</span>
           <span class="tree-ch-title">${esc(ch.shortTitle)}</span>
-          <span class="tree-ch-author">${esc(ch.author)} · ${esc(ch.affiliation)}</span>
+          <span class="tree-ch-author">${esc(formatAuthorShort(ch))}</span>
         </a>
       </div>
     `
@@ -389,7 +397,7 @@
         <h1>${esc(ch.title)}</h1>
         <p class="ch-subtitle">${esc(ch.subtitle)}</p>
         <div class="ch-meta-bar">
-          <span class="author-pill ${isExt ? "external-author" : ""}">作者：${esc(ch.author)}（${esc(ch.affiliation)}）</span>
+          <span class="author-pill ${isExt ? "external-author" : ""}">${esc(formatAuthorPill(ch))}</span>
           <span>预计阅读 ${ch.readMinutes} 分钟</span>
           <span>标签：${ch.tags.map(esc).join(" / ")}</span>
         </div>

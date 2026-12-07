@@ -657,8 +657,8 @@ def main():
                 "cardTitle": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist",
                 "cardSummary": "用同一个 2 层 nanoGPT 主干跑通 10 个科学方向、真实 NASA TESS 寻星、AutoResearch 调参与物理反演 RSI 闭环。",
                 "subtitle": "用同一个 2 层 nanoGPT 主干跑通 10 个科学方向与真实 NASA TESS 寻星、AutoResearch 调参及物理反演 RSI 闭环",
-                "author": "AstroYuYang",
-                "affiliation": "他山科学智能社区",
+                "author": "他山科学智能社区",
+                "affiliation": "",
                 "cover": "media/ch1/cover-16x9.png",
                 "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT",
                 "file": "chapters/chapter-01.html",
@@ -680,8 +680,8 @@ def main():
                 "cardTitle": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 闭环",
                 "cardSummary": "基于第一性原理物理光学光线追踪搭建 Harbor 五件套评测任务，用五重不变量与 ATIF 轨迹审计精准拦截取巧作弊。",
                 "subtitle": "从第一性原理物理光学光线追踪到五重防作弊独立验证器、BaseAgent 接入与 ATIF 轨迹过程审计",
-                "author": "Oscope",
-                "affiliation": "他山 × 魔搭 AI4R",
+                "author": "他山科学智能社区",
+                "affiliation": "",
                 "cover": "media/ch2/rainbow_spectrum.svg",
                 "galleryUrl": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
                 "file": "chapters/chapter-02.html",
@@ -732,11 +732,12 @@ def main():
     # Build lightweight full-text search index (chapter titles + section headings + paragraph snippets)
     search_items: list[dict] = []
     for ch, html_body in zip(manifest["chapters"], (ch1_html, ch2_html, ch3_html)):
+        author_label = f"{ch['author']}（{ch['affiliation']}）" if ch["affiliation"] else ch["author"]
         search_items.append({
             "chapterId": ch["id"],
             "chapterNum": ch["num"],
             "chapterTitle": ch["shortTitle"],
-            "author": f"{ch['author']}（{ch['affiliation']}）",
+            "author": author_label,
             "anchor": "",
             "heading": ch["title"],
             "snippet": ch["subtitle"],
@@ -757,7 +758,7 @@ def main():
                 "chapterId": ch["id"],
                 "chapterNum": ch["num"],
                 "chapterTitle": ch["shortTitle"],
-                "author": f"{ch['author']}（{ch['affiliation']}）",
+                "author": author_label,
                 "anchor": aid,
                 "heading": htxt,
                 "snippet": sec_clean[:260],

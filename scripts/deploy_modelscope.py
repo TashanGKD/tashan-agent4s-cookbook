@@ -74,16 +74,18 @@ def run(args: list[str], cwd: Path = ROOT, secret: str = "") -> str:
 
 
 def _ssl_context() -> ssl.SSLContext:
-    ca = os.environ.get("MODELSCOPE_CA_BUNDLE", "").strip()
-    if not ca:
-        try:
-            import certifi  # type: ignore
+    for env_key in ("MODELSCOPE_CA_BUNDLE", "SSL_CERT_FILE"):
+        ca = os.environ.get(env_key, "").strip()
+        if ca and Path(ca).exists():
+            return ssl.create_default_context(cafile=ca)
+    try:
+        import certifi  # type: ignore
 
-            ca = certifi.where()
-        except Exception:
-            ca = ""
-    if ca and Path(ca).exists():
-        return ssl.create_default_context(cafile=ca)
+        ca = certifi.where()
+        if ca and Path(ca).exists():
+            return ssl.create_default_context(cafile=ca)
+    except Exception:
+        pass
     return ssl.create_default_context()
 
 

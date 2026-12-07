@@ -52,6 +52,6 @@
       "primary": false
     }
   ],
-  "signalLabel": "20 步 PPO 训练 Reward 收敛轨迹",
+  "signalLabel": "20 步 PPO Reward 变化曲线",
   "signalMetric": "0 本地显卡 · 实测花费 ¥13.52"
 }

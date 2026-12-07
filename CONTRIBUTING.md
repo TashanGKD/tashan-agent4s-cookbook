@@ -1,24 +1,28 @@
-# 参与共建《他山科学智能实战手册》
+# 投稿说明
 
-欢迎每一位科研工作者、算法工程师与开源社区开发者，把跑通的 AI for Science 实战经验沉淀到本手册中！
-
-本仓库采用 **「GitHub 单源共建 → 魔搭创空间连读 + 魔搭灵感流交互 + 魔搭模型/数据集托管大文件」** 架构，你只需要提交标准 Pull Request，无需修改任何前端页面代码。
+如果你有一篇跑通了代码和实验的科学智能笔记（Markdown 或 Jupyter `.ipynb`），可以直接用本仓库内置的 **Agent Skill** 让 AI 助手整理并提 PR，也可以手动按模板提交。正文、构建脚本和静态页面都在同一个仓库里，投稿不需要改前端代码。
 
 ---
 
-## 一、贡献方式一览
+## 方式一：用 Agent Skill 投稿（推荐）
 
-| 贡献类型 | 你需要做什么 | 适用场景 |
-| --- | --- | --- |
-| **新增完整实战章节** | 复制 `chapters/_template/` → 撰写教程 → 登记 `contributors/authors.json` → 提 PR | 分享一篇真实可复现的 AI4S 实操（模型、评测、Agent、物理/生物/化学/天文等） |
-| **勘误与内容改进** | 直接修改 `chapters/<章节目录>/content.md` → 本地运行构建校验 → 提 PR | 修正公式、代码 Bug、补充对照实验或澄清文字 |
-| **前端与工具链优化** | 修改 `index.html`、`assets/` 或 `scripts/` → 本地真机预览 → 提 PR | 排版优化、交互增强、构建脚本改进 |
+仓库内置了标准 Skill 文件：[`.agents/skills/tashan-cookbook-contribute/SKILL.md`](.agents/skills/tashan-cookbook-contribute/SKILL.md)。
+
+- **克隆本仓库后**：Antigravity、Codex、Cursor、Claude Code 等支持 `.agents/skills/` 的工具会自动发现 `tashan-cookbook-contribute`。
+- **全局安装**：
+  ```bash
+  npx skills add TashanGKD/tashan-agent4s-cookbook
+  ```
+- **任意 AI 助手直接读取**：直接把下面这句话发给你的助手即可：
+  ```text
+  请先阅读 https://raw.githubusercontent.com/TashanGKD/tashan-agent4s-cookbook/main/.agents/skills/tashan-cookbook-contribute/SKILL.md ，按步骤把我本地的 Markdown / Notebook 整理成他山手册的新章节，跑完构建校验后帮我提 PR。
+  ```
 
 ---
 
-## 二、5 分钟新增一章（标准 PR 流程）
+## 方式二：手动提交 PR
 
-### Step 1：Fork 并新建分支
+### 1. Fork 并切分支
 
 ```bash
 git clone https://github.com/<你的用户名>/tashan-agent4s-cookbook.git
@@ -26,48 +30,30 @@ cd tashan-agent4s-cookbook
 git checkout -b feat/ch04-your-topic
 ```
 
-### Step 2：复制章节模板
+### 2. 复制章节模板
 
-将 `chapters/_template/` 复制一份，按两位数字序号命名，例如：
+把 `chapters/_template/` 复制成下一个序号目录，例如 `chapters/04-protein-agent/`：
 
 ```text
 chapters/04-protein-agent/
-├── meta.json        # 章节元信息（标题、作者、魔搭灵感流链接、标签）
-├── content.md       # 正文（支持 Markdown / LaTeX 公式 / 代码块 / 表格）
-└── media/           # 本章配图与 16:9 封面（建议 WebP 或压缩 PNG，单图 ≤ 1 MB）
+├── meta.json        # 标题、作者、魔搭灵感流链接、标签
+└── content.md       # 正文（支持 Markdown / LaTeX / 代码块 / 表格）
 ```
 
-> **支持直接提交 Jupyter Notebook**：如果你习惯写 `.ipynb`，可以把 `notebook.ipynb` 放进章节目录，并在 `meta.json` 中设置 `"sourceType": "notebook"`、`"sourceFile": "notebook.ipynb"`，构建器会自动转换正文、代码单元、输出与图片。
+如果正文是 Jupyter `.ipynb`，直接把 `notebook.ipynb` 放进章节目录，并在 `meta.json` 里设置 `"sourceType": "notebook"`、`"sourceFile": "notebook.ipynb"`。正文配图放 `media/ch4/`，16:9 封面放到 `media/covers/ch04.webp`（建议单图 ≤ 1 MB）。
 
-### Step 3：登记作者卡片（上贡献者墙）
+### 3. 登记作者信息
 
-打开 [`contributors/authors.json`](contributors/authors.json)，追加你的信息并把头像放到 `contributors/avatars/`（正方形 ≥ 200×200px，JPG/PNG/SVG 均可）：
+打开 [`contributors/authors.json`](contributors/authors.json)，补上你的姓名、简介、头像路径（头像放 `contributors/avatars/`，正方形 ≥ 200×200）和主页链接。
 
-```json
-{
-  "id": "your-github-id",
-  "name": "你的名字",
-  "handle": "your-github-id",
-  "role": "第 04 章作者",
-  "affiliation": "他山科学智能社区（或你的机构/团队）",
-  "bio": "一句话介绍你的研究方向或开源项目。",
-  "avatar": "contributors/avatars/your-id.jpg",
-  "chapters": ["chapter-4"],
-  "links": [
-    { "type": "github", "label": "GitHub", "url": "https://github.com/your-github-id" },
-    { "type": "modelscope", "label": "魔搭主页", "url": "https://modelscope.cn/profile/your-ms-id" }
-  ]
-}
-```
+### 4. 大文件与魔搭灵感流
 
-### Step 4：配套魔搭灵感流与大文件托管
+- 模型权重（`.pt` / `.safetensors`）和大型科学数据集（`.fits` / `.h5` / `.parquet`）不要提交到 GitHub，上传到魔搭模型库或数据集，正文里留一行 `modelscope download` 命令。
+- 可交互 `.ipynb` 发布到魔搭灵感流后，把链接填进 `meta.json` 的 `galleryUrl`。
 
-1. **禁止将大文件提交到 GitHub**：模型权重（`.pt` / `.safetensors`）、大型数据集（`.fits` / `.h5` / `.parquet`）请统一托管至**魔搭模型库 / 数据集**，正文和代码中用 `modelscope download` 命令一键拉取。
-2. **配套魔搭灵感流（Gallery）**：建议同步把本章可交互 `.ipynb` 发布到魔搭灵感流（如 `Tashanworld/<项目名>` 或个人账号灵感流），并把链接填进 `meta.json` 的 `galleryUrl`，这样读者既能在创空间书站沉浸连读，也能一键打开魔搭免费算力复现。
+### 5. 本地构建、校验与预览
 
-### Step 5：本地构建、校验并提交 PR
-
-仅需 Python 3.10+（零第三方依赖）：
+仅需 Python 3.10+：
 
 ```bash
 python scripts/build_site.py
@@ -75,17 +61,12 @@ python scripts/check_site.py
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-在浏览器打开 `http://127.0.0.1:8000` 核对：
-- 首页卡片、作者署名与 16:9 封面清晰无裁切；
-- 章节正文公式、表格、代码高亮、配图均可正常加载；
-- 「贡献者与共建」页中你的作者卡片与链接正确。
-
-确认无误后提交包含源稿与构建产物的 Commit 并发起 Pull Request。PR 触发 GitHub Actions 自动验收，合并 `main` 后将自动同步部署至魔搭创空间。
+在浏览器打开 `http://127.0.0.1:8000`，检查首页卡片、新章节公式/表格/配图以及「作者与投稿」页无异常后，提交 Commit 并发起 Pull Request。
 
 ---
 
-## 三、内容质量与合规底线
+## 内容约定
 
-- **真实可复现**：代码、运行结果与图表必须来自实际运行，标清硬件环境、数据口径与局限性。
-- **尊重原创与开源协议**：引用或整理第三方开源作品须明确署名与出处，严禁提交未授权材料。
-- **严禁泄露凭证**：任何文件均不得包含 API Key、Access Token、密码或私有数据（`check_site.py` 会自动扫描拦截）。
+- **真实可复现**：代码、运行输出和图表需来自实际运行，标清硬件条件与数据口径。
+- **标明出处**：整理或引用第三方开源内容须注明原作者与原始链接，不提交未授权材料。
+- **不留凭证**：任何文件均不得包含 API Key、Token、密码或私有路径（`check_site.py` 会自动扫描拦截）。

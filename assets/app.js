@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "5c7aa32c92";
+  const BUILD_VER = "4240f427ee";
 
   const state = {
     manifest: null,
@@ -38,7 +38,6 @@
     contentsView: $("#contentsView"),
     contributeView: $("#contributeView"),
     readerView: $("#readerView"),
-    folioChapterCount: $("#folioChapterCount"),
     stagePlate: $("#stagePlate"),
     stagePlateLink: $("#stagePlateLink"),
     stageCapLeft: $("#stageCapLeft"),
@@ -285,7 +284,7 @@
 
   function updateCycleToggleUi() {
     if (!els.cycleToggleBtn) return;
-    els.cycleToggleBtn.textContent = state.cyclePausedByUser ? "继续轮播" : "暂停轮播";
+    els.cycleToggleBtn.textContent = state.cyclePausedByUser ? "继续" : "暂停";
     els.cycleToggleBtn.classList.toggle("is-paused", state.cyclePausedByUser);
   }
 
@@ -398,6 +397,20 @@
     els.mobileMenuBtn.addEventListener("click", () => toggleDrawer(true));
     els.closeSidebarBtn.addEventListener("click", () => toggleDrawer(false));
     els.drawerBackdrop.addEventListener("click", () => toggleDrawer(false));
+
+    $$("[data-copy-text]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = btn.dataset.copyText || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          const prev = btn.textContent;
+          btn.textContent = "已复制";
+          setTimeout(() => (btn.textContent = prev), 1600);
+        } catch {
+          btn.textContent = "请手动复制";
+        }
+      });
+    });
 
     els.backTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     els.catalogFilterInput.addEventListener("input", (e) => renderCatalog(e.target.value));
@@ -512,7 +525,6 @@
 
   function renderHome() {
     const chs = state.manifest.chapters;
-    els.folioChapterCount.textContent = `2026 · ${chs.length} 章已上线`;
 
     // Preload all 3 plates inside the interactive stage for silky zero-flicker cross-fade
     els.stagePlate.innerHTML = chs
@@ -542,8 +554,8 @@
         <a href="#contribute" class="ledger-row ledger-row-more">
           <span class="ledger-num">···</span>
           <span class="ledger-main">
-            <span class="ledger-title">后续章节征集中 · 欢迎提 PR 投稿</span>
-            <span class="ledger-meta">查看章节模板与作者名录</span>
+            <span class="ledger-title">投稿新章节</span>
+            <span class="ledger-meta">用 Agent Skill 自动整理或手动提 PR</span>
           </span>
           <span class="ledger-arrow" aria-hidden="true">→</span>
         </a>
@@ -782,11 +794,11 @@
         )
         .join("") +
       `
-        <a href="${esc(state.manifest.book.repoUrl)}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="gh-contrib-card">
+        <a href="${esc(state.manifest.book.repoUrl)}/blob/main/.agents/skills/tashan-cookbook-contribute/SKILL.md" target="_blank" rel="noopener noreferrer" class="gh-contrib-card">
           <span class="gh-plus" aria-hidden="true">+</span>
           <div>
-            <strong>提交新章节或勘误</strong>
-            <small>查看 GitHub PR 流程 ↗</small>
+            <strong>投稿新章节或勘误</strong>
+            <small>查看投稿 Skill ↗</small>
           </div>
         </a>
       `;
@@ -1110,7 +1122,7 @@
         ${
           next
             ? `<a href="#${esc(next.id)}" class="pager-card next"><span class="pager-dir">下一章 →</span><span class="pager-title">${esc(next.num)} · ${esc(next.shortTitle)}</span></a>`
-            : `<a href="#contribute" class="pager-card next"><span class="pager-dir">参与编写 →</span><span class="pager-title">查看作者名录与投稿方式</span></a>`
+            : `<a href="#contribute" class="pager-card next"><span class="pager-dir">投稿新章节 →</span><span class="pager-title">查看投稿 Skill 与作者名录</span></a>`
         }
       </div>
     `;

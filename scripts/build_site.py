@@ -785,7 +785,7 @@ def main() -> None:
         "book": {
             "title": "他山科学智能实战手册",
             "englishTitle": "TASHAN AGENT4S COOKBOOK",
-            "subtitle": "面向科研与工程的开源科学智能实操合集，配套魔搭灵感流一键复现，持续更新。",
+            "subtitle": "由他山科学智能社区与合作作者编写，整理天文、物理评测、药物分子优化等方向的源码、实验记录和魔搭 Notebook。",
             "orgName": "他山科学智能社区",
             "orgUrl": MODELSCOPE_ORG_URL,
             "studioUrl": STUDIO_URL,

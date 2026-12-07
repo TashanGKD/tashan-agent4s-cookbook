@@ -98,6 +98,7 @@ def main() -> int:
         "index.html",
         "assets/style.css",
         "assets/app.js",
+        ".agents/skills/tashan-cookbook-contribute/SKILL.md",
         "assets/brand/tashan-logo.png",
         "assets/brand/tashan-mark.png",
         "assets/fonts/NotoSerifSC-Regular.woff2",

@@ -1,14 +1,17 @@
 """Automated tests for Tashan Agent4S Cookbook FastAPI backend (views, comments, OAuth, security)."""
 from __future__ import annotations
 
-import sqlite3
-import time
+import importlib.util
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 import pytest
 
-import app as cookbook_app
+_APP_PATH = Path(__file__).resolve().parent.parent / "app.py"
+_SPEC = importlib.util.spec_from_file_location("greenbook_app", _APP_PATH)
+assert _SPEC and _SPEC.loader
+cookbook_app = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(cookbook_app)
 
 ORIGIN = "http://127.0.0.1:7860"
 

@@ -40,7 +40,7 @@ jobs:
         run: python scripts/check_site.py
 
       - name: Run backend API & persistence tests
-        run: pytest tests -q
+        run: python -m pytest tests -q
 
       - name: Deploy to ModelScope Docker Studio (main branch only)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

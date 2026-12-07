@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "538e000589";
+  const BUILD_VER = "10f0397c72";
 
   const state = {
     manifest: null,
@@ -704,6 +704,12 @@
       .join("");
   }
 
+  function stripSectionPrefix(title) {
+    return String(title || "")
+      .replace(/^\s*(?:[0-9]{1,2}(?:\.[0-9]+)?[\s、.．:：-]+|[一二三四五六七八九十]+[\s、.．:：]+)/, "")
+      .trim();
+  }
+
   function renderCatalog(query) {
     const q = query.trim().toLowerCase();
     const groups = groupChapters(state.manifest.chapters);
@@ -711,6 +717,8 @@
       .map((grp, gIdx) => {
         const rowsHtml = grp.items
           .map((ch) => {
+            const topHeadings = ch.headings.filter((h) => h.level === 2);
+            const fallbackHeadings = topHeadings.length ? topHeadings : ch.headings;
             const chMatches =
               !q ||
               (ch.group || "").toLowerCase().includes(q) ||
@@ -722,9 +730,10 @@
               ch.tags.some((t) => t.toLowerCase().includes(q));
             const matchedHeadings = q
               ? ch.headings.filter((h) => h.title.toLowerCase().includes(q))
-              : ch.headings;
+              : fallbackHeadings;
             if (!chMatches && matchedHeadings.length === 0) return "";
-            const showHeadings = chMatches ? ch.headings : matchedHeadings;
+            const showHeadings = !q ? fallbackHeadings : matchedHeadings.length ? matchedHeadings : fallbackHeadings;
+            let h2Idx = 0;
             return `
               <article class="catalog-chapter">
                 <div class="catalog-ch-head">
@@ -748,13 +757,23 @@
                 </div>
                 <ul class="catalog-sections">
                   ${showHeadings
-                    .map(
-                      (h) => `
-                    <li class="lvl-${h.level}">
-                      <a href="#${esc(ch.id)}/${esc(h.id)}">${esc(h.title)}</a>
+                    .map((h) => {
+                      if (h.level === 2) {
+                        h2Idx += 1;
+                        const num = String(h2Idx).padStart(2, "0");
+                        const clean = stripSectionPrefix(h.title) || h.title;
+                        return `
+                    <li class="lvl-2">
+                      <a href="#${esc(ch.id)}/${esc(h.id)}"><span class="sec-idx">${num}</span><span class="sec-label">${esc(clean)}</span></a>
                     </li>
-                  `
-                    )
+                  `;
+                      }
+                      return `
+                    <li class="lvl-${h.level}">
+                      <a href="#${esc(ch.id)}/${esc(h.id)}"><span class="sec-idx">·</span><span class="sec-label">${esc(h.title)}</span></a>
+                    </li>
+                  `;
+                    })
                     .join("")}
                 </ul>
               </article>

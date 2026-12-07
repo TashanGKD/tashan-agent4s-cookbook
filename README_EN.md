@@ -3,7 +3,7 @@
 <div align="center">
   <img src="assets/brand/cookbook-banner-16x9.png" alt="Tashan Agent4S Cookbook — 他山绿皮书 · 科学智能实战手册" width="100%" />
   <h1>Tashan Agent4S Cookbook</h1>
-  <p><strong>他山绿皮书 · 科学智能实战手册</strong></p>
+  <p><strong>他山绿皮书 · 科学智能实战手册 · 与科学探索者同行</strong></p>
   <p>Written by the Tashan AI for Science community — hands-on code, experiment logs, and runnable ModelScope Notebooks across scientific domains.</p>
   <p>
     <a href="https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full"><img src="https://img.shields.io/badge/Read_Online-ModelScope-0D696D?style=flat-square" alt="Read online on ModelScope"></a>
@@ -59,7 +59,7 @@ Chapters are organized into three parts: **Models**, **Evaluation**, and **Train
 | **Part 2 · Evaluation (评测)** | | | |
 | [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | Three scientific tasks (rainbow ray tracing, chemistry figure reading, single-cell denoising), 20k+ trajectory audits, and local Harbor runs | Ou Shigang (Tashan AI4S) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
 | **Part 3 · Training (训练)** | | | |
-| [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | Zero local GPU, 20 PPO steps (¥13.52 total cost), combining PyTRIO and local RDKit to train a multi-turn lead-optimization agent | Lin Zeyi (SwanLab) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [Source Repo](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
+| [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | Zero local GPU, 20 PPO steps (¥13.52 total cost), combining PyTRIO and local RDKit to train a multi-turn lead-optimization agent | Lin Zeyi (情感机器) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [Source Repo](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
 
 <a id="contribute"></a>
 
@@ -84,8 +84,8 @@ Copy [`chapters/_template/`](chapters/_template/) to the next numbered directory
 ## Authors & Contributors
 
 - **Li Yuyang (李瑀旸)**, Tashan AI for Science — Chapter 01 (*Sci-nanoGPT*) · [GitHub](https://github.com/Yu-Yang-Li) · [ModelScope](https://modelscope.cn/profile/AstroYuYang)
-- **Ou Shigang (欧仕刚)**, Tashan AI for Science — Chapter 02 (*Harbor Scientific Evaluation*) · [ModelScope](https://modelscope.cn/profile/Oscope)
-- **Lin Zeyi (林泽毅)**, SwanLab — Chapter 03 (*MolOpt-RL*) · [GitHub](https://github.com/Zeyi-Lin) · [SwanLab](https://swanlab.cn/@ZeyiLin)
+- **Ou Shigang (欧仕刚)**, Tashan AI for Science — Chapter 02 (*Harbor Scientific Evaluation*) · [GitHub](https://github.com/osgood001) · [ModelScope](https://modelscope.cn/profile/Oscope)
+- **Lin Zeyi (林泽毅)**, 情感机器 — Chapter 03 (*MolOpt-RL*) · [GitHub](https://github.com/Zeyi-Lin) · [ModelScope](https://modelscope.cn/profile/testUser)
 
 [View all contributors →](https://github.com/TashanGKD/tashan-agent4s-cookbook/graphs/contributors)
 

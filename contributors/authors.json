@@ -36,6 +36,11 @@
     ],
     "links": [
       {
+        "type": "github",
+        "label": "GitHub",
+        "url": "https://github.com/osgood001"
+      },
+      {
         "type": "modelscope",
         "label": "魔搭",
         "url": "https://modelscope.cn/profile/Oscope"
@@ -47,8 +52,8 @@
     "name": "林泽毅",
     "handle": "Zeyi-Lin",
     "role": "第 03 章作者",
-    "affiliation": "SwanLab",
-    "bio": "SwanLab 团队成员，第 03 章 MolOpt-RL 作者。",
+    "affiliation": "情感机器",
+    "bio": "情感机器团队成员，第 03 章 MolOpt-RL 作者。",
     "avatar": "contributors/avatars/linzeyi.jpg",
     "chapters": [
       "chapter-3"
@@ -60,9 +65,9 @@
         "url": "https://github.com/Zeyi-Lin"
       },
       {
-        "type": "swanlab",
-        "label": "SwanLab",
-        "url": "https://swanlab.cn/@ZeyiLin"
+        "type": "modelscope",
+        "label": "魔搭",
+        "url": "https://modelscope.cn/profile/testUser"
       }
     ]
   }

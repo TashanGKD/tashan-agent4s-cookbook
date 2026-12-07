@@ -4,6 +4,7 @@
   <img src="assets/brand/cookbook-banner-16x9.png" alt="他山绿皮书 · 科学智能实战手册（Tashan Agent4S Cookbook）" width="100%" />
   <h1>Tashan Agent4S Cookbook · 他山绿皮书</h1>
   <h3>科学智能实战手册</h3>
+  <p><strong>与科学探索者同行</strong></p>
   <p>由他山科学智能社区编写，整合不同科研领域的实操源码、实验记录和魔搭 Notebook。</p>
   <p>
     <a href="https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full"><img src="https://img.shields.io/badge/在线阅读-ModelScope-0D696D?style=flat-square" alt="在线阅读"></a>
@@ -59,7 +60,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | **第二篇　评测** | | | |
 | [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | 拆解物理彩虹模拟、化学读图与生物单细胞去噪三道真题，结合 2 万余次轨迹审计与本地 Harbor 实操 | 欧仕刚（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
 | **第三篇　训练** | | | |
-| [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | 不用本地显卡，20 步 PPO、总花费 ¥13.52，结合 PyTRIO 与本地 RDKit 训出多轮药物分子优化智能体 | 林泽毅（SwanLab） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [原仓库](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
+| [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | 不用本地显卡，20 步 PPO、总花费 ¥13.52，结合 PyTRIO 与本地 RDKit 训出多轮药物分子优化智能体 | 林泽毅（情感机器） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [原仓库](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
 
 <a id="contribute"></a>
 
@@ -91,8 +92,8 @@ npx skills add TashanGKD/tashan-agent4s-cookbook
 ## 作者与贡献者
 
 - **李瑀旸**（他山科学智能社区）— 第 01 章《Sci-nanoGPT》作者，天文学与科学智能研究者 · [GitHub](https://github.com/Yu-Yang-Li) · [魔搭](https://modelscope.cn/profile/AstroYuYang)
-- **欧仕刚**（他山科学智能社区）— 第 02 章《Harbor 科学评测》作者，关注科学评测、独立物理验证器与轨迹审计 · [魔搭](https://modelscope.cn/profile/Oscope)
-- **林泽毅**（SwanLab）— 第 03 章《MolOpt-RL》作者，SwanLab 团队成员 · [GitHub](https://github.com/Zeyi-Lin) · [SwanLab](https://swanlab.cn/@ZeyiLin)
+- **欧仕刚**（他山科学智能社区）— 第 02 章《Harbor 科学评测》作者，关注科学评测、独立物理验证器与轨迹审计 · [GitHub](https://github.com/osgood001) · [魔搭](https://modelscope.cn/profile/Oscope)
+- **林泽毅**（情感机器）— 第 03 章《MolOpt-RL》作者，情感机器团队成员 · [GitHub](https://github.com/Zeyi-Lin) · [魔搭](https://modelscope.cn/profile/testUser)
 
 [查看全部贡献记录 →](https://github.com/TashanGKD/tashan-agent4s-cookbook/graphs/contributors)
 

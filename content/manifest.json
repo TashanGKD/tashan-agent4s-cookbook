@@ -238,7 +238,7 @@
       "subtitle": "零显卡、20 步 PPO、总开销 ¥13.52：结合 PyTRIO 与本地 RDKit 训出多轮药物先导化合物优化智能体",
       "authorId": "linzeyi",
       "author": "林泽毅",
-      "affiliation": "SwanLab",
+      "affiliation": "情感机器",
       "externalContributor": true,
       "cover": "media/covers/ch03.webp",
       "galleryUrl": "https://modelscope.cn/gallery/Tashanworld/MolOpt-RL",

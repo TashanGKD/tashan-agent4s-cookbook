@@ -2,7 +2,7 @@
   "id": "chapter-3",
   "num": "03",
   "order": 3,
-  "part": "Agentic RL · 药物发现",
+  "part": "科学训练 · Agentic RL",
   "title": "MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent",
   "shortTitle": "MolOpt-RL：药物分子优化 Agentic RL",
   "cardTitle": "MolOpt-RL：用 Agentic RL 训练药物分子优化 Agent",

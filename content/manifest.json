@@ -87,11 +87,11 @@
       "slug": "02-harbor-eval",
       "num": "02",
       "part": "科学评测 · 过程审计",
-      "title": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 纯本地闭环",
+      "title": "创建自己的科学评测任务：从第一性原理验证到实验闭环",
       "shortTitle": "创建自己的科学评测任务（Harbor）",
-      "cardTitle": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 闭环",
-      "cardSummary": "从水滴光线追踪搭建 Harbor 评测任务，用五重物理校验与 ATIF 轨迹审计拦住模型取巧。",
-      "subtitle": "从第一性原理物理光学光线追踪到五重防作弊独立验证器、BaseAgent 接入与 ATIF 轨迹过程审计",
+      "cardTitle": "创建自己的科学评测任务：从第一性原理验证到实验闭环",
+      "cardSummary": "拆解物理彩虹模拟、化学读图与生物单细胞去噪三道真题，结合 2 万余次轨迹审计与本地 Harbor 实操。",
+      "subtitle": "以物理彩虹模拟、化学结构读图与生物单细胞去噪为例，系统讲清独立验证器、过程审计与纯本地 Harbor 实操",
       "authorId": "oushigang",
       "author": "欧仕刚",
       "affiliation": "他山科学智能社区",
@@ -103,8 +103,8 @@
       "githubSourceUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/02-harbor-eval/content.md",
       "githubEditUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook/edit/main/chapters/02-harbor-eval/content.md",
       "file": "content/rendered/chapter-2.html",
-      "words": 15010,
-      "readMinutes": 36,
+      "words": 6870,
+      "readMinutes": 16,
       "tags": [
         "科学评测",
         "Harbor",
@@ -123,47 +123,102 @@
         {
           "id": "sec-1",
           "level": 2,
-          "title": "一、从 (1-p)^n 到 Harbor 标准任务骨架：rainbow-optics-sim（对应讲义 1 & 5.1–5.2）"
+          "title": "一、验证为什么让 AI 变强：一道初一就能懂的概率题"
         },
         {
           "id": "sec-2",
-          "level": 3,
-          "title": "1.1 生成基于 rainbow 代码库改造的科学评测任务：rainbow-optics-sim"
+          "level": 2,
+          "title": "二、科学验证之难与三道跨学科真题拆解"
         },
         {
           "id": "sec-3",
           "level": 3,
-          "title": "1.2 离线 harbor_preflight_check：静态结构、路径一致性与防泄漏检查"
+          "title": "2.1 科学不是 ABCD 选择题：验证规则一有漏洞就会被钻"
         },
         {
           "id": "sec-4",
-          "level": 2,
-          "title": "二、跨学科独立验证器拓展（对应讲义 2.3–2.4）"
+          "level": 3,
+          "title": "2.2 例题一（物理光学）：用第一性原理在电脑里“造个彩虹”"
         },
         {
           "id": "sec-5",
-          "level": 2,
-          "title": "三、四项出题自检与“无线耳机式”Mutant 反测（对应讲义 2.1–2.2 & 5.4）"
+          "level": 3,
+          "title": "2.3 例题二（化学）：从论文底物范围图到可验证分子结构"
         },
         {
           "id": "sec-6",
-          "level": 2,
-          "title": "四、自研 Harness 最小接入骨架（对应讲义 6.1）"
+          "level": 3,
+          "title": "2.4 例题三（生物）：单细胞 RNA-seq 去噪与留出真实测量"
         },
         {
           "id": "sec-7",
-          "level": 2,
-          "title": "五、轨迹（ATIF）解析、过程审计与可视化（对应讲义 3.2、4.1 & 6.1）"
+          "level": 3,
+          "title": "2.5 三道跨学科真题对比：科学评测设计的通用迁移法则"
         },
         {
           "id": "sec-8",
           "level": 2,
-          "title": "六、评测反哺语料需求单与一键任务脚手架（对应讲义 5.3 & 6.2）"
+          "title": "三、大规模实证观察：高分协作策略与智能体作弊审计"
         },
         {
           "id": "sec-9",
+          "level": 3,
+          "title": "3.1 人 + 智能体协作：没有单一工具垄断，关键在研究策略"
+        },
+        {
+          "id": "sec-10",
+          "level": 3,
+          "title": "3.2 轨迹审计：当 AI 进了考场，比人更会钻空子，还特别自信"
+        },
+        {
+          "id": "sec-11",
           "level": 2,
-          "title": "附：直接复制给本地 Coding Agent 的交互式出题 Prompt（纯本地 Harbor 版）"
+          "title": "四、快验证与慢验证：反馈预算如何塑造科研行为"
+        },
+        {
+          "id": "sec-12",
+          "level": 3,
+          "title": "4.1 快验证像“能考 10 次的期末考”，慢验证往往“只能考 1 次”"
+        },
+        {
+          "id": "sec-13",
+          "level": 2,
+          "title": "五、纯本地实操：用 Harbor 把“彩虹模拟”做成标准评测任务"
+        },
+        {
+          "id": "sec-14",
+          "level": 3,
+          "title": "5.1 Harbor 标准 5 件套骨架与物理隔离边界"
+        },
+        {
+          "id": "sec-15",
+          "level": 3,
+          "title": "5.2 本地安装 Harbor CLI 与核心运行命令"
+        },
+        {
+          "id": "sec-16",
+          "level": 3,
+          "title": "5.3 让本地 Agent 带你出题：交互式出题 Prompt"
+        },
+        {
+          "id": "sec-17",
+          "level": 3,
+          "title": "5.4 怎样判断“题出得好”：四项自检与 Mutant 反测"
+        },
+        {
+          "id": "sec-18",
+          "level": 2,
+          "title": "六、进阶闭环：自研 Harness 接入、轨迹分析与语料反哺"
+        },
+        {
+          "id": "sec-19",
+          "level": 3,
+          "title": "6.1 改造 Harbor 以支持自己的 Harness"
+        },
+        {
+          "id": "sec-20",
+          "level": 3,
+          "title": "6.2 评测反哺能力建设：每一道做错的题，都是一张语料需求单"
         }
       ]
     },
@@ -171,7 +226,7 @@
       "id": "chapter-3",
       "slug": "03-molopt-rl",
       "num": "03",
-      "part": "Agentic RL · 药物发现",
+      "part": "科学训练 · Agentic RL",
       "title": "MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent",
       "shortTitle": "MolOpt-RL：药物分子优化 Agentic RL",
       "cardTitle": "MolOpt-RL：用 Agentic RL 训练药物分子优化 Agent",

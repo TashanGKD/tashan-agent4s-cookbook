@@ -33,7 +33,7 @@ license: mit
 | 章节 | 标题 | 作者 | 原文 | 魔搭与源码 |
 | :--- | :--- | :--- | :--- | :--- |
 | **第 01 章** | 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操 | **李瑀旸**（他山科学智能社区） | [content.md](chapters/01-sci-nanogpt/content.md) | [魔搭灵感流](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [开源模型库](https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT) |
-| **第 02 章** | 创建自己的科学评测任务：从“造个彩虹”到 Harbor 纯本地闭环 | **欧仕刚**（他山科学智能社区） | [content.md](chapters/02-harbor-eval/content.md) | [魔搭灵感流](https://modelscope.cn/gallery/Oscope/tashan-ai4r-course) |
+| **第 02 章** | 创建自己的科学评测任务：从第一性原理验证到实验闭环 | **欧仕刚**（他山科学智能社区） | [content.md](chapters/02-harbor-eval/content.md) | [魔搭灵感流](https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course) |
 | **第 03 章** | MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent | **林泽毅**（SwanLab） | [content.md](chapters/03-molopt-rl/content.md) | [魔搭灵感流](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [原仓库](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
 
 > 第 03 章《MolOpt-RL》由 **林泽毅（SwanLab）** 原创撰写并开源发布，由他山科学智能社区整理收入本手册，内容与成果归原作者及 SwanLab 团队所有。

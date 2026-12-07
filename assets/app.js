@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "ef8d54ccf2";
+  const BUILD_VER = "2938ec1750";
 
   const state = {
     manifest: null,
@@ -948,8 +948,15 @@
       `;
 
       if (!state.chapterCache.has(ch.id)) {
-        const res = await fetchFresh(ch.file);
-        state.chapterCache.set(ch.id, await res.text());
+        try {
+          const res = await fetchFresh(ch.file);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          state.chapterCache.set(ch.id, await res.text());
+        } catch (err) {
+          state.activeChapterId = null;
+          els.articleBody.innerHTML = `<div class="callout"><p>正文加载失败（${esc(err.message)}），请刷新页面或检查网络连接。</p></div>`;
+          return;
+        }
       }
 
       els.articleBody.innerHTML = state.chapterCache.get(ch.id);

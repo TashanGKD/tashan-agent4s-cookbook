@@ -8,7 +8,7 @@
   "shortTitle": "创建自己的科学评测任务（Harbor）",
   "cardTitle": "创建自己的科学评测任务：从第一性原理验证到实验闭环",
   "cardSummary": "拆解物理彩虹模拟、化学读图与生物单细胞去噪三道真题，结合 2 万余次轨迹审计与本地 Harbor 实操。",
-  "subtitle": "以物理彩虹模拟、化学结构读图与生物单细胞去噪为例，系统讲清独立验证器、过程审计与纯本地 Harbor 实操",
+  "subtitle": "以物理彩虹模拟、化学结构读图与生物单细胞去噪为例，拆解独立验证器、过程审计与纯本地 Harbor 实操",
   "authorId": "oushigang",
   "author": "欧仕刚",
   "affiliation": "他山科学智能社区",

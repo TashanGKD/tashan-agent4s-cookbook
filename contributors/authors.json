@@ -3,9 +3,9 @@
     "id": "liyuyang",
     "name": "李瑀旸",
     "handle": "Yu-Yang-Li",
-    "role": "第 01 章作者 · 发起维护",
+    "role": "第 01 章作者",
     "affiliation": "他山科学智能社区",
-    "bio": "天文学与科学智能研究者，第 01 章 Sci-nanoGPT 作者。",
+    "bio": "",
     "avatar": "contributors/avatars/liyuyang.jpg",
     "chapters": [
       "chapter-1"
@@ -29,7 +29,7 @@
     "handle": "Oscope",
     "role": "第 02 章作者",
     "affiliation": "他山科学智能社区",
-    "bio": "关注科学评测、独立物理验证器与轨迹审计，第 02 章作者。",
+    "bio": "",
     "avatar": "contributors/avatars/oushigang.svg",
     "chapters": [
       "chapter-2"
@@ -53,7 +53,7 @@
     "handle": "Zeyi-Lin",
     "role": "第 03 章作者",
     "affiliation": "情感机器",
-    "bio": "情感机器团队成员，第 03 章 MolOpt-RL 作者。",
+    "bio": "",
     "avatar": "contributors/avatars/linzeyi.jpg",
     "chapters": [
       "chapter-3"

@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "938057fef3";
+  const BUILD_VER = "a58c4b8d1a";
 
   const state = {
     manifest: null,
@@ -564,7 +564,7 @@
         <a href="#${esc(ch.id)}" class="ledger-row ${idx === 0 ? "is-active" : ""}" data-stage-idx="${idx}">
           <span class="ledger-num">${esc(ch.num)}</span>
           <span class="ledger-main">
-            <span class="ledger-title">${esc(ch.shortTitle)}</span>
+            <span class="ledger-title">${noBreakHyphenHtml(ch.shortTitle)}</span>
             <span class="ledger-meta">${esc(formatAuthorLine(ch))}</span>
           </span>
           <span class="ledger-arrow" aria-hidden="true">→</span>
@@ -668,7 +668,7 @@
           <a href="#${esc(ch.id)}" class="mono-plate">
             <img src="${esc(withVer(ch.cover))}" alt="${esc(ch.shortTitle)}" decoding="async" />
           </a>
-          <h3 class="mono-title"><a href="#${esc(ch.id)}">${esc(ch.cardTitle || ch.title)}</a></h3>
+          <h3 class="mono-title"><a href="#${esc(ch.id)}">${noBreakHyphenHtml(ch.cardTitle || ch.title)}</a></h3>
           <div class="mono-author">${renderAuthorInlineHtml(ch)}</div>
           <p class="mono-summary">${esc(ch.cardSummary || ch.subtitle)}</p>
           <div class="mono-actions">
@@ -681,12 +681,19 @@
       .join("");
 
     // Section 3: Clean Editorial Authors Roster
+    const chById = new Map(chs.map((c) => [c.id, c]));
     els.homeAuthorsList.innerHTML = state.authors
       .map((a) => {
         const isExt = a.affiliation && a.affiliation !== "他山科学智能社区";
         const linksHtml = (a.links || [])
           .map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.label)} ↗</a>`)
           .join("");
+        const chHtml = (a.chapters || [])
+          .map((cid) => chById.get(cid))
+          .filter(Boolean)
+          .map((c) => `<a href="#${esc(c.id)}" class="roster-ch-link">${noBreakHyphenHtml(c.cardTitle || c.title)}</a>`)
+          .join(" · ");
+        const subHtml = a.bio ? `<p class="roster-bio">${esc(a.bio)}</p>` : chHtml ? `<p class="roster-bio">${chHtml}</p>` : "";
         return `
           <div class="roster-row">
             <img src="${esc(withVer(a.avatar))}" alt="${esc(a.name)}" class="roster-avatar" />
@@ -695,7 +702,7 @@
                 <strong>${esc(a.name)}</strong>
                 <span class="roster-role ${isExt ? "ext" : ""}">${esc(a.role)} · ${esc(a.affiliation)}</span>
               </div>
-              <p class="roster-bio">${esc(a.bio)}</p>
+              ${subHtml}
             </div>
             <div class="roster-links">${linksHtml}</div>
           </div>
@@ -826,7 +833,7 @@
               </div>
             </div>
             <div class="author-profile-role">${esc(a.role)}</div>
-            <p class="author-profile-bio">${esc(a.bio)}</p>
+            ${a.bio ? `<p class="author-profile-bio">${esc(a.bio)}</p>` : ""}
             ${chLinks ? `<div class="author-profile-chapters">${chLinks}</div>` : ""}
             ${extLinks ? `<div class="author-profile-links">${extLinks}</div>` : ""}
           </article>

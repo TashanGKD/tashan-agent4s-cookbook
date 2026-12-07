@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>他山科学智能实战手册 · Tashan AI4S Cookbook</title>
-  <meta name="description" content="他山科学智能社区开源实战手册：涵盖科学基座模型 Sci-nanoGPT、第一性原理 Harbor 科学评测，以及 MolOpt-RL 药物分子优化 Agentic RL。" />
+  <meta name="description" content="他山科学智能社区开源实战手册，汇聚科学基座模型、科学评测与 Agentic RL 等可复现专题，持续更新。" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="assets/katex/katex.min.css" />
   <link rel="stylesheet" href="assets/style.css" />
@@ -32,7 +32,6 @@
       <nav class="desktop-nav" aria-label="主导航">
         <a href="#home" data-nav="home">首页</a>
         <a href="#contents" data-nav="contents">全书目录</a>
-        <a href="#paths" data-nav="paths">阅读路径</a>
         <a href="https://modelscope.cn/organization/Tashanworld" target="_blank" rel="noopener noreferrer" class="nav-ext">他山魔搭组织 ↗</a>
       </nav>
 
@@ -50,77 +49,72 @@
   <!-- VIEW 1: Home Landing Page -->
   <main id="homeView" class="view-container">
     <section class="landing-hero">
+      <svg class="hero-contour" viewBox="0 0 800 420" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <path d="M-40 340 C120 240, 260 390, 440 270 C600 165, 710 260, 860 170" stroke="#0f6b6e" stroke-opacity="0.09" stroke-width="1.5"/>
+        <path d="M-40 375 C140 280, 280 415, 470 305 C630 215, 730 295, 860 220" stroke="#0f6b6e" stroke-opacity="0.07" stroke-width="1.2"/>
+        <path d="M-40 295 C100 195, 250 345, 415 225 C580 110, 700 205, 860 115" stroke="#1e4e79" stroke-opacity="0.06" stroke-width="1.2"/>
+        <circle cx="670" cy="68" r="96" fill="url(#heroGlow)" />
+        <defs>
+          <radialGradient id="heroGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#0f6b6e" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#0f6b6e" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+      </svg>
+
       <div class="hero-content">
-        <div class="hero-eyebrow">TASHANWORLD × MODELSCOPE · 开源实战手册</div>
+        <div class="hero-eyebrow">
+          <span class="eyebrow-dot"></span>
+          TASHANWORLD · 开源实战手册
+        </div>
         <h1>他山科学智能实战手册</h1>
         <p class="hero-lead">
-          从<strong>科学基座模型</strong>、<strong>第一性原理科学评测</strong>，到 <strong>Agentic RL 药物分子优化</strong>。<br />
-          三篇完整可复现开源实操，打通 AI for Science 从建模型、造尺子到训智能体的全闭环。
+          面向科研与工程的开源科学智能实操合集，配套魔搭灵感流一键复现，持续更新。
         </p>
         <div class="hero-actions">
-          <a href="#chapter-1" class="btn btn-primary btn-lg">从第 1 章开始阅读 →</a>
-          <a href="#contents" class="btn btn-ghost btn-lg">浏览全书目录</a>
+          <a href="#chapter-1" class="btn btn-primary btn-lg">开始阅读 →</a>
+          <a href="#contents" class="btn btn-ghost btn-lg">全书目录</a>
         </div>
       </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="book-stack">
-          <div class="stack-card stack-c3">
-            <span class="stack-num">CH 03</span>
-            <span class="stack-name">MolOpt-RL 药物优化</span>
-            <span class="stack-meta">林泽毅 · SwanLab</span>
-          </div>
-          <div class="stack-card stack-c2">
-            <span class="stack-num">CH 02</span>
-            <span class="stack-name">Harbor 科学评测闭环</span>
-            <span class="stack-meta">Oscope · AI4R</span>
-          </div>
-          <div class="stack-card stack-c1">
-            <span class="stack-num">CH 01</span>
-            <span class="stack-name">科学数据也是一种语言</span>
-            <span class="stack-meta">AstroYuYang · Sci-nanoGPT</span>
-          </div>
-        </div>
+
+      <div class="hero-visual">
+        <div class="book-stack" id="heroStack"></div>
       </div>
     </section>
 
-    <section class="facts-strip" id="factsStrip"></section>
-
-    <section class="section-block">
+    <section class="section-block home-chapters">
       <div class="section-head">
-        <div>
-          <span class="section-kicker">CHAPTERS · 按学习闭环编排</span>
-          <h2>三章核心实操</h2>
+        <div class="section-title-group">
+          <h2>实战章节</h2>
+          <span class="live-pill">持续更新</span>
         </div>
-        <a href="#contents" class="text-link">查看详细小节目录 →</a>
+        <a href="#contents" class="text-link">展开全部小节目录 →</a>
       </div>
       <div class="chapter-grid" id="homeChapterGrid"></div>
     </section>
 
-    <section class="section-block">
-      <div class="section-head">
-        <div>
-          <span class="section-kicker">LEARNING PATHS</span>
-          <h2>推荐阅读路径</h2>
-        </div>
+    <section class="community-strip">
+      <div class="community-strip-text">
+        <strong>更多 AI for Science 专题持续收录中</strong>
+        <span>欢迎加入他山科学智能社区共建开源教程与魔搭灵感流实操。</span>
       </div>
-      <div class="paths-preview" id="homePathsGrid"></div>
+      <a href="https://modelscope.cn/organization/Tashanworld" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">前往他山魔搭组织 ↗</a>
     </section>
 
     <footer class="site-footer">
       <div class="footer-inner">
         <div>
           <strong>他山科学智能社区（Tashanworld）</strong>
-          <p>由中国科学院大学他山学科交叉创新协会发起，围绕科学智能与真实科研问题开展开源共创。</p>
           <p class="footer-credit">
-            作者署名：第 1 章 <strong>AstroYuYang</strong>（他山科学智能社区） · 第 2 章 <strong>Oscope</strong>（他山 × 魔搭 AI4R） · 第 3 章 <strong>林泽毅</strong>（SwanLab，飞书原文与开源仓库整理合辑）。
+            作者署名：第 01 章 <strong>AstroYuYang</strong>（他山科学智能社区） · 第 02 章 <strong>Oscope</strong>（他山 × 魔搭 AI4R） · 第 03 章 <strong>林泽毅</strong>（SwanLab，经整理合辑上线）。
           </p>
         </div>
         <div class="footer-links">
-          <a href="https://modelscope.cn/organization/Tashanworld" target="_blank" rel="noopener noreferrer">魔搭组织主页</a>
-          <a href="https://tashan.ac.cn/homepage/" target="_blank" rel="noopener noreferrer">他山社区官网</a>
-          <a href="https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT" target="_blank" rel="noopener noreferrer">Sci-nanoGPT 灵感流</a>
-          <a href="https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course" target="_blank" rel="noopener noreferrer">AI4R 评测灵感流</a>
-          <a href="https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO" target="_blank" rel="noopener noreferrer">MolOpt-RL 仓库</a>
+          <a href="https://modelscope.cn/organization/Tashanworld" target="_blank" rel="noopener noreferrer">魔搭组织</a>
+          <a href="https://tashan.ac.cn/homepage/" target="_blank" rel="noopener noreferrer">他山官网</a>
+          <a href="https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT" target="_blank" rel="noopener noreferrer">Sci-nanoGPT</a>
+          <a href="https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course" target="_blank" rel="noopener noreferrer">Harbor 评测</a>
+          <a href="https://modelscope.cn/gallery/Tashanworld/MolOpt-RL" target="_blank" rel="noopener noreferrer">MolOpt-RL</a>
         </div>
       </div>
     </footer>
@@ -131,7 +125,7 @@
     <div class="page-banner">
       <span class="section-kicker">TABLE OF CONTENTS</span>
       <h1>全书目录</h1>
-      <p>点击任意章节或小节标题即可直达正文对应位置；各章均附原版魔搭灵感流、源码或飞书原文直达入口。</p>
+      <p>点击章节或小节即可直达正文，每章均配套魔搭灵感流交互入口。</p>
       <div class="catalog-filter">
         <input type="search" id="catalogFilterInput" placeholder="筛选章节、小节标题、作者或关键词（如 TESS、Harbor、RDKit、林泽毅）..." />
       </div>
@@ -139,22 +133,10 @@
     <div class="catalog-list" id="catalogList"></div>
   </main>
 
-  <!-- VIEW 3: Reading Paths -->
-  <main id="pathsView" class="view-container" hidden>
-    <div class="page-banner">
-      <span class="section-kicker">READING PATHS</span>
-      <h1>阅读与实操路径</h1>
-      <p>不论你是想先建立 AI4S 系统直觉，还是想立刻在普通笔记本 CPU 上动手复现，都可以按以下路线推进。</p>
-    </div>
-    <div class="paths-detail" id="pathsDetail"></div>
-  </main>
-
-  <!-- VIEW 4: Three-Column Editorial Reader -->
+  <!-- VIEW 3: Three-Column Editorial Reader -->
   <div id="readerView" class="reader-shell" hidden>
-    <!-- Mobile Drawer Backdrop -->
     <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
 
-    <!-- Left Sidebar: Book Navigation -->
     <aside class="book-sidebar" id="bookSidebar" aria-label="全书章节导航">
       <div class="sidebar-head">
         <span class="sidebar-title">全书目录</span>
@@ -166,7 +148,6 @@
       </div>
     </aside>
 
-    <!-- Center: Main Article -->
     <main class="reader-main">
       <div class="reader-toolbar">
         <div class="toolbar-left">
@@ -190,7 +171,6 @@
       </article>
     </main>
 
-    <!-- Right Sidebar: Local Chapter TOC -->
     <aside class="local-toc" id="localToc" aria-label="本章目录">
       <div class="toc-sticky">
         <div class="toc-title">本章目录</div>
@@ -205,7 +185,7 @@
     <div class="search-dialog">
       <div class="search-input-row">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="globalSearchInput" placeholder="搜索三章正文、术语、模型或作者（如 TESS、Harbor、PPO、SwanLab）..." autocomplete="off" />
+        <input type="search" id="globalSearchInput" placeholder="搜索正文、术语、模型或作者（如 TESS、Harbor、PPO、SwanLab）..." autocomplete="off" />
         <button type="button" class="icon-btn" id="closeSearchBtn" aria-label="关闭搜索">Esc</button>
       </div>
       <div class="search-results" id="searchResults"></div>

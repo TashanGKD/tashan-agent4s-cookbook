@@ -24,7 +24,7 @@ deployspec:
 |---|---|---|---|
 | **第 01 章** | 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操 | **AstroYuYang**（他山科学智能社区） | [魔搭灵感流](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [魔搭仓库](https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT) |
 | **第 02 章** | 创建自己的科学评测任务：从“造个彩虹”到 Harbor 纯本地闭环 | **Oscope**（他山 × 魔搭 AI for Research） | [魔搭灵感流](https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course) |
-| **第 03 章** | MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent | **林泽毅（SwanLab）** | [飞书原文](https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff) · [GitHub](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) · [SwanLab 曲线](https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8) |
+| **第 03 章** | MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent | **林泽毅（SwanLab）** | [魔搭灵感流](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [飞书原文](https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff) · [GitHub](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
 
 > **署名声明**：第 3 章《MolOpt-RL》由 **林泽毅（SwanLab）** 原创撰写并开源发布，由他山科学智能社区管理员账号整理合辑至本创空间以方便连读，全部版权与学术贡献归原作者及 SwanLab 团队所有。
 

@@ -14,14 +14,11 @@
   const els = {
     homeView: $("#homeView"),
     contentsView: $("#contentsView"),
-    pathsView: $("#pathsView"),
     readerView: $("#readerView"),
-    factsStrip: $("#factsStrip"),
+    heroStack: $("#heroStack"),
     homeChapterGrid: $("#homeChapterGrid"),
-    homePathsGrid: $("#homePathsGrid"),
     catalogList: $("#catalogList"),
     catalogFilterInput: $("#catalogFilterInput"),
-    pathsDetail: $("#pathsDetail"),
     chapterTree: $("#chapterTree"),
     chapterHero: $("#chapterHero"),
     articleBody: $("#articleBody"),
@@ -67,7 +64,6 @@
 
     renderHome();
     renderCatalog("");
-    renderPaths();
     renderSidebar();
 
     window.addEventListener("hashchange", handleRoute);
@@ -109,10 +105,8 @@
     els.drawerBackdrop.addEventListener("click", () => toggleDrawer(false));
 
     els.backTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-
     els.catalogFilterInput.addEventListener("input", (e) => renderCatalog(e.target.value));
 
-    // Search Modal
     const openSearch = () => {
       els.searchModal.hidden = false;
       els.globalSearchInput.value = "";
@@ -129,7 +123,6 @@
     });
     els.globalSearchInput.addEventListener("input", (e) => renderSearchResults(e.target.value));
 
-    // Lightbox
     const closeLightbox = () => {
       els.lightbox.hidden = true;
       els.lightboxImg.src = "";
@@ -139,7 +132,6 @@
       if (e.target === els.lightbox) closeLightbox();
     });
 
-    // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -150,7 +142,6 @@
       }
     });
 
-    // Scroll progress in reader mode
     window.addEventListener("scroll", updateReadingProgress, { passive: true });
   }
 
@@ -167,86 +158,65 @@
 
   function renderHome() {
     const chs = state.manifest.chapters;
-    const totalWords = chs.reduce((acc, c) => acc + (c.words || 0), 0);
-    const totalSections = chs.reduce((acc, c) => acc + c.headings.length, 0);
+    const accents = ["stack-c1", "stack-c2", "stack-c3"];
 
-    els.factsStrip.innerHTML = [
-      { val: `${chs.length} 篇`, label: "完整开源实战章节" },
-      { val: `${(totalWords / 1000).toFixed(1)}k`, label: "正文与代码总字数" },
-      { val: "33 张", label: "原版科学图表 + 3D 交互" },
-      { val: `${totalSections} 节`, label: "零 GPU 即可本地复现" },
-    ]
-      .map((f) => `<div class="fact-box"><div class="fact-val">${esc(f.val)}</div><div class="fact-label">${esc(f.label)}</div></div>`)
-      .join("");
+    // Right-hand interactive stack in ascending order: 01 -> 02 -> 03 -> More
+    els.heroStack.innerHTML =
+      chs
+        .map(
+          (ch, idx) => `
+        <a href="#${esc(ch.id)}" class="stack-card ${accents[idx % accents.length]}">
+          <span class="stack-badge">${esc(ch.num)}</span>
+          <span class="stack-info">
+            <span class="stack-name">${esc(ch.shortTitle)}</span>
+            <span class="stack-meta">${esc(ch.author)} · ${esc(ch.affiliation)}</span>
+          </span>
+          <span class="stack-arrow" aria-hidden="true">→</span>
+        </a>
+      `
+        )
+        .join("") +
+      `
+        <a href="https://modelscope.cn/organization/Tashanworld" target="_blank" rel="noopener noreferrer" class="stack-card stack-more">
+          <span class="stack-badge">More</span>
+          <span class="stack-info">
+            <span class="stack-name">更多科学智能专题持续更新</span>
+            <span class="stack-meta">他山科学智能社区 · 欢迎共建</span>
+          </span>
+          <span class="stack-arrow" aria-hidden="true">↗</span>
+        </a>
+      `;
 
+    // Chapter Showcase Grid — uniform, balanced cards & single-row aligned dual buttons
     els.homeChapterGrid.innerHTML = chs
       .map((ch) => {
         const isSvg = ch.cover.endsWith(".svg");
         const isExtAuthor = Boolean(ch.attributionNote);
-        const primaryExt = ch.links[0];
         return `
           <article class="chapter-card">
             <a href="#${esc(ch.id)}" class="card-cover ${isSvg ? "cover-svg" : ""}">
-              <img src="${esc(ch.cover)}" alt="${esc(ch.shortTitle)}" loading="lazy" />
-              <span class="card-num-badge">第 ${esc(ch.num)} 章</span>
+              <img src="${esc(ch.cover)}" alt="${esc(ch.shortTitle)}" />
+              <span class="card-num-badge">${esc(ch.num)}</span>
             </a>
             <div class="card-body">
-              <div class="card-part">${esc(ch.part)}</div>
-              <h3 class="card-title"><a href="#${esc(ch.id)}" style="color:inherit">${esc(ch.title)}</a></h3>
-              <div class="card-author-row">
-                <span class="author-pill ${isExtAuthor ? "external-author" : ""}">作者：${esc(ch.author)}（${esc(ch.affiliation)}）</span>
+              <div class="card-top-meta">
+                <span class="card-part">${esc(ch.part)}</span>
                 <span class="meta-dot">约 ${ch.readMinutes} 分钟</span>
               </div>
-              <ul class="card-highlights">
-                ${ch.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
-              </ul>
+              <h3 class="card-title"><a href="#${esc(ch.id)}">${esc(ch.cardTitle || ch.title)}</a></h3>
+              <div class="card-author-row">
+                <span class="author-pill ${isExtAuthor ? "external-author" : ""}">作者：${esc(ch.author)}（${esc(ch.affiliation)}）</span>
+              </div>
+              <p class="card-summary">${esc(ch.cardSummary || ch.subtitle)}</p>
               <div class="card-footer">
                 <a href="#${esc(ch.id)}" class="btn btn-primary btn-sm">阅读本章</a>
-                ${primaryExt ? `<a href="${esc(primaryExt.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">${esc(primaryExt.label.replace(/（.*?）/, ""))} ↗</a>` : ""}
+                <a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">魔搭灵感流 ↗</a>
               </div>
             </div>
           </article>
         `;
       })
       .join("");
-
-    els.homePathsGrid.innerHTML = renderPathCardsHtml();
-  }
-
-  function renderPathCardsHtml() {
-    const byId = Object.fromEntries(state.manifest.chapters.map((c) => [c.id, c]));
-    return state.manifest.paths
-      .map(
-        (p) => `
-      <div class="path-card">
-        <h3>${esc(p.name)}</h3>
-        <p>${esc(p.desc)}</p>
-        <ol class="path-steps">
-          ${p.steps
-            .map((st, idx) => {
-              const ch = byId[st.chapterId];
-              return `
-                <li>
-                  <a href="#${esc(st.chapterId)}" class="path-step" style="text-decoration:none">
-                    <span class="path-step-num">${idx + 1}</span>
-                    <span>
-                      <span class="path-step-title">第 ${esc(ch.num)} 章 · ${esc(ch.shortTitle)}</span>
-                      <span class="path-step-goal">${esc(st.goal)}</span>
-                    </span>
-                  </a>
-                </li>
-              `;
-            })
-            .join("")}
-        </ol>
-      </div>
-    `
-      )
-      .join("");
-  }
-
-  function renderPaths() {
-    els.pathsDetail.innerHTML = renderPathCardsHtml();
   }
 
   function renderCatalog(query) {
@@ -273,10 +243,13 @@
                 <h2><a href="#${esc(ch.id)}" style="color:inherit">第 ${esc(ch.num)} 章 · ${esc(ch.title)}</a></h2>
                 <div class="card-author-row" style="margin-bottom:0">
                   <span class="author-pill ${ch.attributionNote ? "external-author" : ""}">作者：${esc(ch.author)}（${esc(ch.affiliation)}）</span>
-                  <span class="meta-dot">${ch.words.toLocaleString()} 字 · 约 ${ch.readMinutes} 分钟</span>
+                  <span class="meta-dot">约 ${ch.readMinutes} 分钟</span>
                 </div>
               </div>
-              <a href="#${esc(ch.id)}" class="btn btn-primary btn-sm">进入阅读 →</a>
+              <div class="catalog-actions">
+                <a href="#${esc(ch.id)}" class="btn btn-primary btn-sm">阅读本章</a>
+                <a href="${esc(ch.galleryUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">魔搭灵感流 ↗</a>
+              </div>
             </div>
             <ul class="catalog-sections">
               ${showHeadings
@@ -358,7 +331,6 @@
     const raw = (location.hash || "#home").slice(1);
     const [page, anchor] = raw.split("/");
 
-    // Close mobile sidebar drawer on navigation
     els.bookSidebar.classList.remove("open");
     els.drawerBackdrop.hidden = true;
 
@@ -368,19 +340,16 @@
       return;
     }
 
-    const view = page === "contents" || page === "paths" ? page : "home";
+    const view = page === "contents" ? "contents" : "home";
     document.body.dataset.page = view;
     els.homeView.hidden = view !== "home";
     els.contentsView.hidden = view !== "contents";
-    els.pathsView.hidden = view !== "paths";
     els.readerView.hidden = true;
     els.mobileMenuBtn.hidden = true;
     updateNavActive(view);
     document.title =
       view === "contents"
         ? "全书目录 · 他山科学智能实战手册"
-        : view === "paths"
-        ? "阅读路径 · 他山科学智能实战手册"
         : "他山科学智能实战手册 · Tashan AI4S Cookbook";
     window.scrollTo({ top: 0, behavior: "instant" });
     updateReadingProgress();
@@ -396,7 +365,6 @@
     document.body.dataset.page = "reader";
     els.homeView.hidden = true;
     els.contentsView.hidden = true;
-    els.pathsView.hidden = true;
     els.readerView.hidden = false;
     els.mobileMenuBtn.hidden = false;
     updateNavActive("");
@@ -408,7 +376,6 @@
         state.chapterCache.set(ch.id, await res.text());
       }
 
-      // Highlight left sidebar
       $$("[data-tree-ch]").forEach((el) => {
         el.classList.toggle("active", el.dataset.treeCh === ch.id);
       });
@@ -416,7 +383,6 @@
       els.toolbarCrumb.textContent = `第 ${ch.num} 章 · ${ch.shortTitle}`;
       document.title = `第 ${ch.num} 章 ${ch.shortTitle} · 他山科学智能实战手册`;
 
-      // Render Hero
       const isExt = Boolean(ch.attributionNote);
       els.chapterHero.innerHTML = `
         <span class="ch-part-tag">${esc(ch.part)}</span>
@@ -424,7 +390,6 @@
         <p class="ch-subtitle">${esc(ch.subtitle)}</p>
         <div class="ch-meta-bar">
           <span class="author-pill ${isExt ? "external-author" : ""}">作者：${esc(ch.author)}（${esc(ch.affiliation)}）</span>
-          <span>约 ${ch.words.toLocaleString()} 字</span>
           <span>预计阅读 ${ch.readMinutes} 分钟</span>
           <span>标签：${ch.tags.map(esc).join(" / ")}</span>
         </div>
@@ -441,23 +406,13 @@
         </div>
       `;
 
-      // Inject chapter HTML
       els.articleBody.innerHTML = state.chapterCache.get(ch.id);
-
-      // Render KaTeX math
       renderMath(els.articleBody);
-
-      // Bind copy buttons & image zoom
       bindArticleInteractions();
-
-      // Build Right TOC
       renderLocalToc(ch);
-
-      // Build Prev / Next pager
       renderPager(ch);
     }
 
-    // Scroll to anchor or top
     if (anchor) {
       const target = document.getElementById(anchor);
       if (target) {
@@ -557,7 +512,7 @@
         ${
           next
             ? `<a href="#${esc(next.id)}" class="pager-card next"><span class="pager-dir">下一章 →</span><span class="pager-title">第 ${esc(next.num)} 章 · ${esc(next.shortTitle)}</span></a>`
-            : `<a href="#contents" class="pager-card next"><span class="pager-dir">完结 · 浏览全书 →</span><span class="pager-title">查看完整目录与实操入口</span></a>`
+            : `<a href="#contents" class="pager-card next"><span class="pager-dir">持续更新中 →</span><span class="pager-title">查看全书目录与更多入口</span></a>`
         }
       </div>
     `;

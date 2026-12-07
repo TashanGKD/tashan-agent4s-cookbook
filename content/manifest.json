@@ -1,0 +1,339 @@
+{
+  "book": {
+    "title": "他山科学智能实战手册",
+    "englishTitle": "TASHAN AI4S COOKBOOK",
+    "subtitle": "从科学基座模型、第一性原理科学评测，到 Agentic RL 自主药物分子优化",
+    "orgName": "他山科学智能社区",
+    "orgUrl": "https://modelscope.cn/organization/Tashanworld",
+    "homeUrl": "https://tashan.ac.cn/homepage/",
+    "updated": "2026-12-07"
+  },
+  "chapters": [
+    {
+      "id": "chapter-1",
+      "num": "01",
+      "part": "第一篇 · 科学基座与 AI Scientist",
+      "title": "科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操",
+      "shortTitle": "科学数据也是一种语言（Sci-nanoGPT）",
+      "subtitle": "用同一个 2 层 nanoGPT 主干跑通 10 个科学方向与真实 NASA TESS 寻星、AutoResearch 调参及物理反演 RSI 闭环",
+      "author": "AstroYuYang",
+      "affiliation": "他山科学智能社区",
+      "cover": "media/ch1/cover.png",
+      "file": "chapters/chapter-01.html",
+      "words": 4810,
+      "readMinutes": 11,
+      "tags": [
+        "科学基座模型",
+        "NASA TESS",
+        "nanoGPT",
+        "AI Scientist",
+        "RSI"
+      ],
+      "highlights": [
+        "10 个科学方向共享同一 2 层 nanoGPT 主干，零 GPU 免费 CPU 2 分钟跑通",
+        "NASA TESS 253 颗真实恒星：凌星筛查 68.9% → 85.4%，同主干反演时长与半径比",
+        "AutoResearch 12 轮自动调参与 2 分钟 Mandel-Agol 物理反演经验自我改进（RSI）"
+      ],
+      "links": [
+        {
+          "label": "在魔搭灵感流运行 Notebook",
+          "url": "https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT",
+          "primary": true
+        },
+        {
+          "label": "魔搭开源仓库",
+          "url": "https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT",
+          "primary": false
+        }
+      ],
+      "headings": [
+        {
+          "id": "sec-1",
+          "level": 2,
+          "title": "01 Stars are my ____?"
+        },
+        {
+          "id": "sec-2",
+          "level": 2,
+          "title": "02 将星光当作语言"
+        },
+        {
+          "id": "sec-3",
+          "level": 2,
+          "title": "03 预训练学到了什么，又怎么用来找系外行星"
+        },
+        {
+          "id": "sec-4",
+          "level": 2,
+          "title": "04 AutoResearch 智能体作为模型迭代器"
+        },
+        {
+          "id": "sec-5",
+          "level": 2,
+          "title": "05 模拟环境中的 AI Scientist：从物理反演到经验的自我改进"
+        }
+      ]
+    },
+    {
+      "id": "chapter-2",
+      "num": "02",
+      "part": "第二篇 · 科学评测与过程审计",
+      "title": "创建自己的科学评测任务：从“造个彩虹”到 Harbor 纯本地闭环",
+      "shortTitle": "创建自己的科学评测任务（Harbor 纯本地闭环）",
+      "subtitle": "从第一性原理物理光学光线追踪到五重防作弊独立验证器、BaseAgent 接入与 ATIF 轨迹过程审计",
+      "author": "Oscope",
+      "affiliation": "他山 × 魔搭 AI for Research",
+      "cover": "media/ch2/rainbow_spectrum.svg",
+      "file": "chapters/chapter-02.html",
+      "words": 15010,
+      "readMinutes": 36,
+      "tags": [
+        "科学评测",
+        "Harbor",
+        "物理验证器",
+        "过程审计",
+        "ATIF"
+      ],
+      "highlights": [
+        "纯本地 Python + NumPy 搭建标准 Harbor 5 件套物理光学评测任务 rainbow-optics-sim",
+        "五重物理不变量精准拦截“硬编码假高斯弧”与色序反转 Mutant",
+        "答案分 × 轨迹系数双层审计，拦截隐藏目录探测与 seed-42 留出集重建作弊"
+      ],
+      "links": [
+        {
+          "label": "打开原版魔搭灵感流",
+          "url": "https://www.modelscope.cn/gallery/Oscope/tashan-ai4r-course",
+          "primary": true
+        }
+      ],
+      "headings": [
+        {
+          "id": "sec-1",
+          "level": 2,
+          "title": "一、从 (1-p)^n 到 Harbor 标准任务骨架：rainbow-optics-sim（对应讲义 1 & 5.1–5.2）"
+        },
+        {
+          "id": "sec-2",
+          "level": 3,
+          "title": "1.1 生成基于 rainbow 代码库改造的科学评测任务：rainbow-optics-sim"
+        },
+        {
+          "id": "sec-3",
+          "level": 3,
+          "title": "1.2 离线 harbor_preflight_check：静态结构、路径一致性与防泄漏检查"
+        },
+        {
+          "id": "sec-4",
+          "level": 2,
+          "title": "二、跨学科独立验证器拓展（对应讲义 2.3–2.4）"
+        },
+        {
+          "id": "sec-5",
+          "level": 2,
+          "title": "三、四项出题自检与“无线耳机式”Mutant 反测（对应讲义 2.1–2.2 & 5.4）"
+        },
+        {
+          "id": "sec-6",
+          "level": 2,
+          "title": "四、自研 Harness 最小接入骨架（对应讲义 6.1）"
+        },
+        {
+          "id": "sec-7",
+          "level": 2,
+          "title": "五、轨迹（ATIF）解析、过程审计与可视化（对应讲义 3.2、4.1 & 6.1）"
+        },
+        {
+          "id": "sec-8",
+          "level": 2,
+          "title": "六、评测反哺语料需求单与一键任务脚手架（对应讲义 5.3 & 6.2）"
+        },
+        {
+          "id": "sec-9",
+          "level": 2,
+          "title": "附：直接复制给本地 Coding Agent 的交互式出题 Prompt（纯本地 Harbor 版）"
+        }
+      ]
+    },
+    {
+      "id": "chapter-3",
+      "num": "03",
+      "part": "第三篇 · Agentic RL 与药物发现",
+      "title": "MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent",
+      "shortTitle": "MolOpt-RL：药物分子优化 Agentic RL",
+      "subtitle": "零显卡、20 步 PPO、总开销 ¥13.52：结合 PyTRIO 与本地 RDKit 训出多轮药物先导化合物优化智能体",
+      "author": "林泽毅",
+      "affiliation": "SwanLab",
+      "attributionNote": "作者：林泽毅（SwanLab），由他山社区管理员代为整理合辑",
+      "cover": "media/ch3/cover_molopt_rl.png",
+      "file": "chapters/chapter-03.html",
+      "words": 7559,
+      "readMinutes": 18,
+      "tags": [
+        "Agentic RL",
+        "药物分子优化",
+        "RDKit",
+        "PyTRIO",
+        "SwanLab"
+      ],
+      "highlights": [
+        "40 个未见 ZINC-250k 盲测分子：有效修改率 5.0% → 90.0%，5 项严苛约束全达标率提升 6 倍",
+        "四道防 Reward Hacking 门控 + 2D MCS 分子进化与 3D 构象范德华表面可视化",
+        "完整复现配置、SwanLab 训练曲线与真实 ¥13.52 账单拆解"
+      ],
+      "links": [
+        {
+          "label": "查看飞书原文（林泽毅 / SwanLab）",
+          "url": "https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff",
+          "primary": true
+        },
+        {
+          "label": "GitHub 源码",
+          "url": "https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO",
+          "primary": false
+        },
+        {
+          "label": "SwanLab 实验曲线",
+          "url": "https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8",
+          "primary": false
+        },
+        {
+          "label": "3D 交互构象对比",
+          "url": "media/ch3/best_3d_comparison.html",
+          "primary": false
+        }
+      ],
+      "headings": [
+        {
+          "id": "sec-1",
+          "level": 2,
+          "title": "背景：药物分子优化，为什么天生适合 Agentic RL？"
+        },
+        {
+          "id": "sec-2",
+          "level": 2,
+          "title": "先看实验结果"
+        },
+        {
+          "id": "sec-3",
+          "level": 2,
+          "title": "一个化学分子进入模型后，到底发生了什么？"
+        },
+        {
+          "id": "sec-4",
+          "level": 3,
+          "title": "训推Pipeline"
+        },
+        {
+          "id": "sec-5",
+          "level": 3,
+          "title": "Agentic RL带来的变化"
+        },
+        {
+          "id": "sec-6",
+          "level": 3,
+          "title": "2D 可视化：模型是怎么一步步“雕琢” 分子的？"
+        },
+        {
+          "id": "sec-7",
+          "level": 3,
+          "title": "3D 可视化：3D 球棍构象与范德华表面"
+        },
+        {
+          "id": "sec-8",
+          "level": 2,
+          "title": "数据集准备"
+        },
+        {
+          "id": "sec-9",
+          "level": 3,
+          "title": "药物数据集 ZINC250k"
+        },
+        {
+          "id": "sec-10",
+          "level": 3,
+          "title": "数据筛选与去重"
+        },
+        {
+          "id": "sec-11",
+          "level": 2,
+          "title": "阻断 Reward Hacking"
+        },
+        {
+          "id": "sec-12",
+          "level": 2,
+          "title": "训练配置：20 步 PPO，23 分钟见效"
+        },
+        {
+          "id": "sec-13",
+          "level": 2,
+          "title": "复盘：模型只接工具为什么会翻车？还有哪些瓶颈？"
+        },
+        {
+          "id": "sec-14",
+          "level": 3,
+          "title": "工具 ≠ 智能体：RL 真正教会了模型什么？"
+        },
+        {
+          "id": "sec-15",
+          "level": 3,
+          "title": "看局限：为什么 5 项全达标是 15%，而不是 80%？"
+        },
+        {
+          "id": "sec-16",
+          "level": 2,
+          "title": "启动训练"
+        },
+        {
+          "id": "sec-17",
+          "level": 2,
+          "title": "总结"
+        },
+        {
+          "id": "sec-18",
+          "level": 2,
+          "title": "后续探索方向"
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "id": "fullstack",
+      "name": "科学智能全闭环路径（推荐）",
+      "desc": "顺着「建基座模型 → 造可靠尺子 → 训强化学习智能体」完整走通 AI for Science 核心方法论。",
+      "steps": [
+        {
+          "chapterId": "chapter-1",
+          "goal": "理解科学数据 Token 化、跨学科预训练规模律与 AI Scientist 自进化循环"
+        },
+        {
+          "chapterId": "chapter-2",
+          "goal": "学会为自己的科研问题设计防作弊独立验证器与过程审计轨迹协议"
+        },
+        {
+          "chapterId": "chapter-3",
+          "goal": "把科学计算工具接入多轮 Agentic RL，以极低算力成本训出领域优化智能体"
+        }
+      ]
+    },
+    {
+      "id": "hands-on",
+      "name": "纯 CPU 零显卡动手路径",
+      "desc": "三篇全部无需本地 GPU：笔记本电脑或魔搭免费 CPU 即可跑通完整代码与可视化。",
+      "steps": [
+        {
+          "chapterId": "chapter-1",
+          "goal": "打开魔搭灵感流 Sci-nanoGPT，2 分钟跑完 11 个实操代码格"
+        },
+        {
+          "chapterId": "chapter-2",
+          "goal": "本地 Python + NumPy 跑通 Harbor 物理光学任务与 6 组 Mutant 反测"
+        },
+        {
+          "chapterId": "chapter-3",
+          "goal": "本地 RDKit 跑通 2D/3D 分子可视化，按需接入 PyTRIO 云端 API 跑 20 步 PPO"
+        }
+      ]
+    }
+  ]
+}

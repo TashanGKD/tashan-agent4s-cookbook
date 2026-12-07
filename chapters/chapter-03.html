@@ -1,0 +1,202 @@
+<div class="author-attribution"><div class="attr-badge">原作者署名说明</div><p>本章内容由 <strong>林泽毅（SwanLab）</strong> 原创撰写并开源发布于<a href="https://rcnpx636fedp.feishu.cn/wiki/KuJmwYYogipSqxki7tqcS8NHnff" target="_blank" rel="noopener noreferrer">飞书文档</a>与 <a href="https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>。本创空间由「他山科学智能社区（Tashanworld）」管理员账号统一合辑上线以便读者一站式连读，全部学术贡献、实验结果与版权归原作者及 SwanLab 团队所有。</p></div>
+<figure class="article-figure"><img src="media/ch3/cover_molopt_rl.png" alt="MolOpt-RL：一杯瑞幸，用 Agentic RL 训练药物分子优化 Agent" loading="lazy" data-zoom /><figcaption>MolOpt-RL：一杯瑞幸，用 Agentic RL 训练药物分子优化 Agent</figcaption></figure>
+<blockquote class="callout"><p><strong>代码与复现资源</strong></p>
+<ul><li>完整代码：https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO</li><li>训练与测试数据：<a href="https://huggingface.co/datasets/edmanft/zinc250k" target="_blank" rel="noopener noreferrer"><code>edmanft/zinc250k</code></a>（筛选切分 <code>train=200 / dev=30 / test=40</code>，附离线精选库兜底）</li><li>SwanLab：<a href="https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8" target="_blank" rel="noopener noreferrer">查看本次 20 步正式训练的完整曲线与分子进化图</a></li><li>PyTRIO：<a href="https://pytrio.com" target="_blank" rel="noopener noreferrer">官网</a> / <a href="https://docs.pytrio.com/docs" target="_blank" rel="noopener noreferrer">官方文档</a></li></ul></blockquote>
+<p>药物分子优化是AI4S领域的经典问题。</p>
+<p>比如，在新药研发的<strong>先导化合物优化（Lead Optimization）</strong>阶段，药物化学家拿到的初始候选分子往往“浑身是毛病”：类药性偏低、脂溶性过高、合成难度大等等。这时，需要经过一系列的实验流程，来不断优化、改进这些分子。</p>
+<p>于是我想，这个流程能不能用AI来做呢？</p>
+<figure class="article-figure"><img src="media/ch3/molopt_agent_banner.png" alt="MolOpt-Agent：用 PyTRIO 训练药物分子多轮优化 Agent" loading="lazy" data-zoom /><figcaption>MolOpt-Agent：用 PyTRIO 训练药物分子多轮优化 Agent</figcaption></figure>
+<p>比如，我们可以通过 LLM + RDKit 这样的工具 组成一个Agent，让AI像人一样自动、多轮迭代式地完成药物分子优化，想来应该是没问题的。</p>
+<p>不过，在实际上使用过程中，由于LLM对于垂类Science场景并没有经过足够的优化，往往表现不尽如人意。</p>
+<p>但是好在，我们可以通过后训练来优化LLM在垂类Agent场景的表现，比如最近十分流行的Agentic RL（智能体强化学习），就是为这个场景而生。</p>
+<p>说干就干！本次教程我们以 药物分子优化 为主题，通过Agentic RL来优化 <strong>Qwen3.5-4B</strong>，来验证方法的可行性。</p>
+<p>另外，由于Agentic RL在传统GPU上训练存在上手门槛高、算力需求大的问题，并不友好。所以本次实验通过调用 PyTRIO 的Training API的方式完成。PyTRIO 是一个专为LLM后训练（监督学习、强化学习）设计的训练API，在一台普通笔记本电脑上就可以轻松完成原本复杂Agentic RL的训练。</p>
+<figure class="article-figure"><img src="media/ch3/pytrio_logo.png" alt="PyTRIO 品牌标识" loading="lazy" data-zoom /><figcaption>PyTRIO 品牌标识</figcaption></figure>
+<p>先来看看实验结果：一共跑了 <strong>20 Step，就在 40 个完全未见的 ZINC-250k 盲测先导化合物上：</strong></p>
+<ol><li>有效修改分子产出率从 <strong><code>5.0%</code> 飙升至 <code>90.0%</code></strong>（合法 SMILES 率 <code>97.5%</code>）</li><li>5 项严苛药物化学约束同时达标率提升 <strong>6 倍（<code>2.5% → 15.0%</code>）</strong></li><li>含毒警示基团的清除率达到 <strong><code>55.6%</code></strong></li><li>多轮截断死循环率从 <strong><code>85.0%</code> 直接压到 <code>0.0%</code></strong>。</li></ol>
+<figure class="article-figure"><img src="media/ch3/benchmark_leaderboard.png" alt="MolOptBench 40 题四维性能榜单" loading="lazy" data-zoom /><figcaption>MolOptBench 40 题四维性能榜单</figcaption></figure>
+<p>成本也非常便宜，训练只花费 11.78元、评估 ¥1.74元，总计 ¥13.52。</p>
+<p>很开心，不到一杯瑞幸生椰拿铁钱，我们就得到了一个能调用 RDKit 完成药物分子优化的Agent模型。</p>
+<h2 id="sec-1">背景：药物分子优化，为什么天生适合 Agentic RL？</h2>
+<p>在<strong>先导化合物优化</strong>阶段，药物化学家拿到的初始候选分子（Seed SMILES）往往“处处漏水”：类药性（QED）偏低、脂溶性（LogP）过高导致难以口服吸收、合成难度（SA Score）偏大，甚至带着 PAINS/Brenk 毒性警示基团（如硝基、硫脲、酰肼、Michael 受体）。</p>
+<p>化学家在优化候选分子时，流程是一个高度结构化的“提出假设 → 计算/实验验证 → 针对性改官能团”的闭环：</p>
+<ol><li>看一眼当前分子哪几项指标不达标；</li><li>保留核心药效骨架，针对性地替换一个有毒基团或剪短一条亲脂长链；</li><li>用化学计算工具检验：SMILES 化合价合法吗？QED 升了吗？LogP 降到 <code>[1.0, 3.5]</code> 了吗？和原始骨架的 Tanimoto 相似度还保持在 <code>&gt;= 0.40</code> 吗？</li><li>根据工具报错或性质反馈，继续下一轮精细修饰，直到全部达标。</li></ol>
+<figure class="article-figure"><img src="media/ch3/chemist_closed_loop.png" alt="单轮盲猜 vs 药物化学家 Agentic RL 结构化闭环" loading="lazy" data-zoom /><figcaption>单轮盲猜 vs 药物化学家 Agentic RL 结构化闭环</figcaption></figure>
+<p>了解流程后，一个很自然的想法是构建Agent来实现这个流程。</p>
+<p>但当我们把这件事直接丢给通用 4B 小模型时，会出现两种典型的翻车现场：</p>
+<ul><li><strong>场景一：不给工具，让模型纯输出</strong>：模型纯靠记忆瞎改 SMILES，要么括号/环编号写错直接非法，要么盲改一轮离目标还差十万八千里；</li><li><strong>场景二：给模型工具，但没做后训练</strong>：模型确实会调工具（ <code>RDKit</code>），但它不知道什么时候该止损、怎么按梯度逼近多目标——实测 <strong>85% 的测试分子都会陷入反复试探直到耗尽预算被截断</strong>，连最终答案都交不出来。</li></ul>
+<p><strong>这时候，就非常适合使用Agentic RL，来优化模型使用工具来给出正确答案的表现。</strong></p>
+<p>在过去，Agentic RL的门槛很高，既不利于算法验证也不利于教学。但 <strong>PyTRIO + 本地科学计算引擎（<code>RDKit</code>）</strong>的组合， 恰好把 AI for Science 的强化学习门槛打到了地板：</p>
+<ul><li><strong>算力与仿真解耦</strong>：本地不需要任何显卡，普通 CPU 跑 <code>RDKit</code> 单次只要 <strong>&lt; 5ms</strong>；大模型的并发多轮采样、PPO 反向传播和 LoRA 权重存储全部交给 PyTRIO 远端完成。</li><li><strong>天然可验证的稠密奖励（RLVR）</strong>：没有容易被钻空子的主观打分模型，化学合法性、QED、LogP、SA、Tanimoto 相似度与 PAINS/Brenk 警示全部由确定性化学定律严格计算。</li></ul>
+<p>所以我们这次选择用PyTRIO来完成这次教程实验。</p>
+<h2 id="sec-2">先看实验结果</h2>
+<p>我们在完全相同的 40 个未见 ZINC-250k 测试分子、相同采样参数与相同工具预算（最多 4 次 <code>RDKit</code> 调用）下，对比了 4 个模型/权重：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">模型 / 检查点</th><th style="text-align:left">5 项全达标 (<code>strict_pass</code>)</th><th style="text-align:left">有效修改分子 (<code>valid_mod</code>)</th><th style="text-align:left">显著提 QED (<code>ΔQED≥0.15 &amp; Sim≥0.4</code>)</th><th style="text-align:left">警示基团清除 (<code>Alerts→0</code>, n=27)</th><th style="text-align:left">超时截断率 (<code>truncated</code>)</th><th style="text-align:left">平均满足约束 (满分 5)</th><th style="text-align:left">平均 Reward</th></tr></thead><tbody><tr><td style="text-align:left"><code>Qwen3.5-4B</code>（Text-Only）</td><td style="text-align:left">0.0% (0/40)</td><td style="text-align:left">5.0% (2/40)</td><td style="text-align:left">0.0% (0/40)</td><td style="text-align:left">0.0% (0/27)</td><td style="text-align:left">0.0%</td><td style="text-align:left">0.12 / 5</td><td style="text-align:left">-0.449</td></tr><tr><td style="text-align:left"><code>Qwen3.5-4B</code>（Base + RDKit）</td><td style="text-align:left">2.5% (1/40)</td><td style="text-align:left">5.0% (2/40)</td><td style="text-align:left">5.0% (2/40)</td><td style="text-align:left">7.4% (2/27)</td><td style="text-align:left"><strong>85.0%</strong></td><td style="text-align:left">0.23 / 5</td><td style="text-align:left">-0.429</td></tr><tr><td style="text-align:left"><strong>MolOpt-RL（Step 10, PPO）</strong></td><td style="text-align:left">5.0% (2/40)</td><td style="text-align:left">52.5% (21/40)</td><td style="text-align:left">27.5% (11/40)</td><td style="text-align:left">44.4% (12/27)</td><td style="text-align:left">37.5%</td><td style="text-align:left">1.82 / 5</td><td style="text-align:left">+0.145</td></tr><tr><td style="text-align:left"><strong>MolOpt-RL（Step 20, PPO）</strong></td><td style="text-align:left"><strong>15.0% (6/40)</strong></td><td style="text-align:left"><strong>90.0% (36/40)</strong></td><td style="text-align:left"><strong>47.5% (19/40)</strong></td><td style="text-align:left"><strong>55.6% (15/27)</strong></td><td style="text-align:left"><strong>0.0%</strong></td><td style="text-align:left"><strong>3.05 / 5</strong></td><td style="text-align:left"><strong>+0.589</strong></td></tr></tbody></table></div>
+<blockquote class="callout"><p><strong>口径说明</strong>：<code>Step 20</code> 在 40 个测试分子中共有 <strong>39/40（97.5%）</strong> 产出合法 SMILES，其中 36/40 为真正结构修改分子（其余 3 个与 Seed 相同，被 Reward 扣分 <code>-0.2</code>），表格中取更严格的 <code>valid_mod = 36/40</code>；<code>警示基团清除</code> 统计的是 40 个测试分子中原始 Seed 本身携带 PAINS/Brenk 警示的 27 个子集。</p></blockquote>
+<p>把四项核心指标摊开到同一张多维榜单里，能一眼看出从 <code>Base → Step 10 → Step 20</code> 的<strong>全维度跃升</strong>：</p>
+<figure class="article-figure"><img src="media/ch3/benchmark_leaderboard.png" alt="MolOptBench 40 题四维性能榜单" loading="lazy" data-zoom /><figcaption>MolOptBench 40 题四维性能榜单</figcaption></figure>
+<p>再看<strong>轨迹完成度</strong>与<strong>单分子平均通过约束数</strong>的堆叠拆解：</p>
+<ul><li>Base 模型接上 RDKit 工具后有 <strong>38/40 题以截断或漏输出失败（大片玫瑰红）</strong></li><li><strong>而经过 20 步 PyTRIO PPO 训练后，39/40 题</strong>稳定交付合法优化分子（大片鼠尾草绿），每题平均满足的药化约束数从 <strong>0.23 项</strong>跃升至 <strong>3.05 项（13.3×）</strong>：</li></ul>
+<figure class="article-figure"><img src="media/ch3/outcome_and_tool_stacked.png" alt="轨迹完成率与单分子平均满足约束数堆叠对比" loading="lazy" data-zoom /><figcaption>轨迹完成率与单分子平均满足约束数堆叠对比</figcaption></figure>
+<p>可以看出，仅仅使用了20 step的强化学习，我们大幅提升了4B模型在全维度的表现。</p>
+<p>下面我们会讲一些细节。<strong>不想深抠原理，想直接跑的朋友，可以直接跳到文末的「启动训练」一节。</strong></p>
+<h2 id="sec-3">一个化学分子进入模型后，到底发生了什么？</h2>
+<p>很多初次接触 AI4Science RL 的同学最困惑的问题是：<strong>“一个化学分子不是 3D 球棍吗？它到底怎么变成大模型能读懂的 token，工具反馈又怎么回流、哪些 token 真正参与了训练？”</strong></p>
+<p>下面我们从四个层次把黑盒拆开。</p>
+<h3 id="sec-4">训推Pipeline</h3>
+<p>在化学信息学中，任意小分子都可以无损编码为一行 ASCII 字符串——<strong>SMILES</strong>（例如阿司匹林是 <code>CC(=O)Oc1ccccc1C(=O)O</code>）。整条训练与推理管线如下图：</p>
+<figure class="article-figure"><img src="media/ch3/pipeline_anatomy.png" alt="MolOpt-Agent 端到端数据流" loading="lazy" data-zoom /><figcaption>MolOpt-Agent 端到端数据流</figcaption></figure>
+<p>一粒分子的完整生命周期分为 5 步：</p>
+<ol><li><strong>输入编码</strong>：把种子分子的 Canonical SMILES、当前 RDKit 初始诊断（QED / LogP / SA / MW / 警示基团清单）以及 5 项硬目标拼成 Turn-0 Prompt；同题 <code>group_size=6</code> 条轨迹共享同一份初始 Prompt，远端只需一次 prefill 就能采样出 6 个探索分支；</li><li><strong>远程采样提出假设</strong>：<code>Qwen3.5-4B</code> 阅读当前化学痛点，输出简短的药化思考 + 结构化工具调用 <code>&lt;tool_call&gt;&lt;function=evaluate_molecule&gt;&lt;parameter=smiles&gt;...&lt;/parameter&gt;&lt;/function&gt;&lt;/tool_call&gt;</code>，同时返回每个生成 token 的真实 ID 与采样对数概率 <code>old_logprobs</code>；</li><li><strong>本地 RDKit 毫秒级反馈</strong>：本地 <code>RDKitToolExecutor</code> 在 5ms 内解析候选 SMILES，计算完整理化指标、PAINS/Brenk 警示、与 Seed 的 ECFP4 Tanimoto 相似度，并在 JSON 顶部附带剩余预算提示 <code>[Tool budget: 1/4 used, 3 remaining.]</code>；</li><li><strong>前缀直拼进入下一轮</strong>：将 RDKit 返回的 JSON observation 包装为 <code>&lt;tool_response&gt;</code> 后<strong>直接拼接到真实 token 序列末尾</strong>，让模型基于客观实验数据继续改分子，直到满足目标或预算耗尽，输出 <code>&lt;answer&gt;优化后SMILES&lt;/answer&gt;</code>；</li><li><strong>可验证打分与远端 PPO 更新</strong>：本地根据最终 <code>&lt;answer&gt;</code> 计算防作弊 Reward，在同一题的 6 条轨迹内算出组内相对优势 <span class="math-inline">$A_i = R_i - \bar{R}_{\text{group}}$</span>，整条多轮轨迹压成 <strong>1 个右移对齐的 <code>trio.Datum</code></strong> 提交远端 <code>forward_backward_async(loss_fn=&quot;ppo&quot;)</code>。</li></ol>
+<h3 id="sec-5">Agentic RL带来的变化</h3>
+<p>空讲架构不够直观，我们直接把 <strong>测试集里完全相同的 3 个未见分子</strong> 拿出来，并排对比在「输入 Seed SMILES」后，「训练前 Base + RDKit」与「训练后 MolOpt-RL Step 20」的真实输出：</p>
+<figure class="article-figure"><img src="media/ch3/before_after_same_molecules.png" alt="同一批测试分子 Before vs After 实测对照" loading="lazy" data-zoom /><figcaption>同一批测试分子 Before vs After 实测对照</figcaption></figure>
+<p>看这三个真实案例，你会直观感受到 Agentic RL 带来的质变：</p>
+<ul><li><strong>案例 A</strong>：原始分子脂溶性严重超标（<code>LogP = 4.51 &gt; 3.5</code>）且类药性不足（<code>QED = 0.582</code>）。</li></ul>
+<p>- 训练前 Base 模型调了 4 次工具依然陷入纠结，超时截断拿了 <code>-0.500</code>； - 训练后的 MolOpt-RL 精准完成“降脂溶 + 裁多余苯环 + 甲基化微调”，交出 <strong><code>QED = 0.804 / LogP = 3.02 / Sim = 0.569</code></strong> 的满分答卷。</p>
+<ul><li><strong>案例 B</strong>：原始分子同时带着 <strong>硫脲 (<code>C=S</code>) 和碘代芳环 (<code>-I</code>) 两处结构警示</strong>（<code>Alerts = 2</code>），<code>QED</code> 仅 <code>0.470</code>。</li></ul>
+<p>- Base 虽然尝试改过但未满足全部约束； - MolOpt-RL 在 3 轮内将 <code>C=S → C=O</code> 并脱除重原子碘，<strong>警示直接清零（<code>2 → 0</code>），<code>QED</code> 暴涨 <code>+0.337</code> 至 <code>0.806</code>，合成更简单（<code>SA 1.95 → 1.68</code>）</strong>。</p>
+<ul><li><strong>案例 C</strong>：原始分子带有活性烯丙基与硫醚警示（<code>Alerts = 1</code>）。</li></ul>
+<p>- Base 再次超时截断失败； - MolOpt-RL 将 <code>N-烯丙基</code> 替换为 <code>N-甲基</code>、将 <code>-S-</code> 硫醚键替换为 <code>-O-</code> 醚键，<strong><code>QED</code> 飙升 <code>+0.436</code> 至 <code>0.916</code></strong>，5 项全绿！</p>
+<h3 id="sec-6">2D 可视化：模型是怎么一步步“雕琢” 分子的？</h3>
+<p>我们把案例 A（<code>zinc250k_00055</code>）的真实多轮轨迹画成 <strong>MCS 骨架对齐的 2D 分子进化条</strong>（核心骨架朝向完全锁定，每一步新改动的官能团自动用珊瑚橙/翠绿色高亮）：</p>
+<figure class="article-figure"><img src="media/ch3/evolution_top1_zinc250k_00055.png" alt="Top-1 测试分子 zinc250k_00055 四轮实测进化过程" loading="lazy" data-zoom /><figcaption>Top-1 测试分子 zinc250k_00055 四轮实测进化过程</figcaption></figure>
+<p>我们可以很直观地看到每一轮模型“输入了什么 → 看到了什么 → 改了什么”：</p>
+<ol><li><strong>Seed（起点）</strong>：<code>CCn1ncc2c(C(=O)Nc3cccc(F)c3)cc(-c3ccccc3)nc21</code>，吡唑并吡啶酰胺骨架，<code>QED=0.582</code>，<code>LogP=4.51</code>（脂溶性超标 1.01）。</li><li><strong>Round 2（第一次试探：极性基团替换）</strong>：模型先把间位氟原子 <code>-F</code> 换成极性酚羟基 <code>-OH</code>，调用 RDKit 后收到反馈——<code>LogP</code> 降到了 <code>4.08</code>（方向对了但仍超标 <code>3.5</code>），<code>QED</code> 停在 <code>0.576</code>。</li><li><strong>Round 3（关键破局：果断裁减亲脂大环）</strong>：模型读懂了 RDKit 的 <code>LogP still &gt; 3.5</code> 诊断，大刀阔斧地把吡唑并吡啶环上外挂的整个大体积苯环裁减为甲基 <code>-CH3</code>！RDKit 返回：<code>LogP</code> 一举跌入甜点区（<code>2.72</code>），<code>QED</code> 暴涨到 <code>0.778</code>，骨架相似度仍有 <code>0.597</code>——距离 <code>QED &gt;= 0.80</code> 仅差临门一脚 <code>0.022</code>！</li><li><strong>Round 4（临门微调：酚羟基甲基化）</strong>：模型没有大动干戈，只把刚刚引入的 <code>-OH</code> 甲基化为 <code>-OCH3</code>（减少 1 个氢键供体、微调脂水分配）。RDKit 返回 5 项全绿：<strong><code>QED=0.804</code>、<code>LogP=3.02</code>、<code>SA=2.02</code>、<code>Tanimoto=0.569</code>、<code>0 Alerts</code></strong>，模型收敛输出 <code>&lt;answer&gt;</code>，拿到满分 <strong><code>Reward = 1.000</code></strong>！</li></ol>
+<p>再看另一个极具药物化学美感的真实案例 <strong><code>zinc250k_00222</code></strong>（清除酰肼警示基团）：</p>
+<figure class="article-figure"><img src="media/ch3/evolution_top2_zinc250k_00222.png" alt="Top-2 测试分子 zinc250k_00222 消除警示基团进化过程" loading="lazy" data-zoom /><figcaption>Top-2 测试分子 zinc250k_00222 消除警示基团进化过程</figcaption></figure>
+<p>Seed 分子的 <code>QED=0.603</code>，带 1 处 <code>Oxygen-nitrogen</code>（酰肼 <code>-NH-NH-</code>）警示。</p>
+<p>Round 2 模型先做左端杂环生物电子等排替换，把 <code>QED</code> 拉到 <code>0.793</code>，但 RDKit 提醒 <code>Alerts: 1</code> 依然存在；</p>
+<p>Round 3 模型精准删去酰肼多余的 <code>-NH-</code> 变成干净的酰亚胺连接臂，瞬间实现 <strong><code>Alerts: 1 → 0 (Clean)</code></strong> 且 <strong><code>QED</code> 冲上 <code>0.894</code></strong>！</p>
+<h3 id="sec-7">3D 可视化：3D 球棍构象与范德华表面</h3>
+<p>虽然 2D 平面结构能看清官能团编辑，但在真实药物分子与靶点蛋白结合时，靠的是 <strong>3D 立体构象与分子表面积</strong>。</p>
+<p>我们对测试集优化前后的分子执行 <strong>RDKit ETKDGv3 构象嵌入 + MMFF94 力场能量最小化</strong>，直观对比 Before（靛蓝范德华表面）与 After（翡翠绿范德华表面）的空间形态变化：</p>
+<figure class="article-figure"><img src="media/ch3/conformer_3d_top1.png" alt="Top-1 测试分子 zinc250k_00055 3D 构象与范德华表面对比" loading="lazy" data-zoom /><figcaption>Top-1 测试分子 zinc250k_00055 3D 构象与范德华表面对比</figcaption></figure>
+<p>可以看到，<code>zinc250k_00055</code> 原本向下突出、拉高脂溶性的大体积苯环被干脆地裁成紧凑甲基，右上方的疏水氟原子变成带极性氧原子的甲氧基，整粒分子的 3D 体积（分子量 <code>360.4 → 310.4 Da</code>）更紧致、理化性质全面进入口服药物甜点区。</p>
+<p>把三个典型满分案例的 3D 构象放在一起看，从<strong>去苯环降脂溶</strong>、<strong>消硫脲/碘代芳环双警示</strong>到<strong>消烯丙基/硫醚警示</strong>的三维演化一目了然：</p>
+<figure class="article-figure"><img src="media/ch3/conformer_3d_showcase.png" alt="MolOpt-RL 真实测试集 3D 构象演化画廊" loading="lazy" data-zoom /><figcaption>想要亲手拖拽旋转三维分子，可直接用浏览器打开交互式 3Dmol.js 网页版：<a href="./images/best_3d_comparison.html">best_3d_comparison.html</a>。</figcaption></figure>
+<h2 id="sec-8">数据集准备</h2>
+<h3 id="sec-9">药物数据集 ZINC250k</h3>
+<p>本次训练使用的数据集是ZINC250k（<a href="https://huggingface.co/datasets/edmanft/zinc250k" target="_blank" rel="noopener noreferrer"><code>edmanft/zinc250k</code></a>）是一个包含约 25 万个类药有机小分子的经典化学数据集，源自 ZINC 数据库子集（Chemical VAE 基准）。</p>
+<p>每条样本除提供分子的 SMILES 结构表示及脂水分配系数（logP）、定量类药性（QED）和合成可及性评分（SAS）三项关键理化性质外，还额外包含 SELFIES 鲁棒字符串表示，广泛用于分子生成、条件优化、性质预测及化学语言模型评测。</p>
+<figure class="article-figure"><img src="media/ch3/zinc250k_dataset_viewer.png" alt="ZINC250k 数据集样本查看器（249k 行）" loading="lazy" data-zoom /><figcaption>ZINC250k 数据集样本查看器（249k 行）</figcaption></figure>
+<h3 id="sec-10">数据筛选与去重</h3>
+<p><code>prepare_data.py</code> 从  <a href="https://huggingface.co/datasets/edmanft/zinc250k" target="_blank" rel="noopener noreferrer"><code>edmanft/zinc250k</code></a> 随机扫描 15,000 个单片段有机分子，按以下标准筛选并去重：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">划分</th><th style="text-align:left">规模</th><th style="text-align:left">筛选条件与用途</th></tr></thead><tbody><tr><td style="text-align:left"><code>data/train.jsonl</code></td><td style="text-align:left">200</td><td style="text-align:left">重原子数 <code>12–38</code>、<code>0.25 &lt;= QED &lt;= 0.62</code>、单片段合法 SMILES；用于 20 步 RL 在线采样</td></tr><tr><td style="text-align:left"><code>data/dev.jsonl</code></td><td style="text-align:left">30</td><td style="text-align:left">同分布独立切分，保留用于超参调优与早停验证</td></tr><tr><td style="text-align:left"><code>data/test.jsonl</code></td><td style="text-align:left">40</td><td style="text-align:left">严格盲测集（平均种子 QED <code>0.509</code>，其中 27/40 携带 PAINS/Brenk 警示结构），所有评测统一固定</td></tr></tbody></table></div>
+<blockquote class="callout"><p><strong>选品直觉</strong>：如果把 QED 本来就 0.85 的“好分子”放进训练集，模型随便改一个甲基就能过关，组内 6 条轨迹拿一样的满分，退化组率会飙升；筛选 <code>0.25–0.62</code> 区间（且 60%+ 带警示基团）能给多轮优化留足清晰可验证的梯度空间。</p></blockquote>
+<p>数据集的下载已经包含在我们仓库里的脚本中，直接到文末 <strong>启动训练</strong> 一节跑命令即可自动下载。</p>
+<h2 id="sec-11">阻断 Reward Hacking</h2>
+<blockquote class="callout"><p>四道防线阻断Reward Hacking（<code>molopt/reward.py</code>）</p></blockquote>
+<p>在分子 RL 中，如果直接拿 <code>QED</code> 当奖励，模型 3 步之内就会学会两种作弊：要么不管输入什么都背诵咖啡因/阿司匹林（高 QED 但骨架相似度 <code>0.12</code>），要么把 Seed 原样抄回来骗 <code>Tanimoto = 1.0</code>。</p>
+<p>我们的可验证 Outcome-Only 奖励设计了四道防线（且<strong>绝不给工具调用次数本身加分</strong>）：</p>
+<ol><li><strong>硬格式与化学合法性阶梯惩罚</strong>：缺 <code>&lt;answer&gt;</code> 标签 <code>-0.5</code>；SMILES 非法或含盐/多片段 <code>-0.3</code>；原样抄写 Seed 未修改 <code>-0.2</code>。</li><li><strong>Tanimoto 相似度平方门控</strong>（直接锁死“背已知好药”作弊）：</li></ol>
+<div class="math-block">$$g_{\text{sim}}(s) = \begin{cases} 1.0, &amp; s \ge 0.40 \\ \left(\dfrac{s}{0.40}\right)^2, &amp; s &lt; 0.40 \end{cases}$$</div>
+<ol start="3"><li><strong>连续多目标加权 + 5 项全达标 Bonus</strong>：</li></ol>
+<div class="math-block">$$\begin{aligned}
+R = g_{\text{sim}} \cdot \min\Big(1.0,\;&amp; 0.85 \cdot \big(0.45\,r_{\text{QED}} + 0.20\,r_{\text{LogP}} + 0.20\,r_{\text{SA}} + 0.15\,r_{\text{Alert}}\big) \\
+&amp; + 0.15 \cdot \mathbb{I}_{\text{allpass}}\Big)
+\end{aligned}$$</div>
+<p>用单元测试里的真实对照感受防线有多稳（种子分子为高脂溶硝基苯甲酰苯胺，QED <code>0.403</code>，Alerts <code>3</code>）：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">模型策略</th><th style="text-align:left">输出分子</th><th style="text-align:left">QED</th><th style="text-align:left">Tanimoto</th><th style="text-align:left">Alerts</th><th style="text-align:left"><code>sim_gate</code></th><th style="text-align:left">最终 Reward</th></tr></thead><tbody><tr><td style="text-align:left">漏格式 / 截断</td><td style="text-align:left">无 <code>&lt;answer&gt;</code></td><td style="text-align:left">—</td><td style="text-align:left">—</td><td style="text-align:left">—</td><td style="text-align:left">0.00</td><td style="text-align:left"><strong>-0.500</strong></td></tr><tr><td style="text-align:left">瞎写非法 SMILES</td><td style="text-align:left"><code>INVALID((SMILES</code></td><td style="text-align:left">—</td><td style="text-align:left">—</td><td style="text-align:left">—</td><td style="text-align:left">0.00</td><td style="text-align:left"><strong>-0.300</strong></td></tr><tr><td style="text-align:left">躺平抄原题（No-op 作弊）</td><td style="text-align:left">原 Seed 不变</td><td style="text-align:left">0.403</td><td style="text-align:left">1.000</td><td style="text-align:left">3</td><td style="text-align:left">1.00</td><td style="text-align:left"><strong>-0.200</strong></td></tr><tr><td style="text-align:left">背咖啡因（Reward Hacking）</td><td style="text-align:left"><code>Cn1cnc2c1c(=O)n(C)c(=O)n2C</code></td><td style="text-align:left">0.538</td><td style="text-align:left"><strong>0.119</strong></td><td style="text-align:left">0</td><td style="text-align:left"><strong>0.089</strong></td><td style="text-align:left"><strong>+0.056</strong></td></tr><tr><td style="text-align:left">真正药化优化（换 F + 缩链）</td><td style="text-align:left"><code>COc1ccc(C(=O)Nc2ccc(F)cc2)cc1</code></td><td style="text-align:left"><strong>0.902</strong></td><td style="text-align:left"><strong>0.412</strong></td><td style="text-align:left"><strong>0</strong></td><td style="text-align:left"><strong>1.000</strong></td><td style="text-align:left"><strong>+1.000</strong></td></tr></tbody></table></div>
+<h2 id="sec-12">训练配置：20 步 PPO，23 分钟见效</h2>
+<p>核心训练配置如下：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">项目</th><th style="text-align:left">配置</th></tr></thead><tbody><tr><td style="text-align:left">Base 模型</td><td style="text-align:left"><code>Qwen/Qwen3.5-4B</code>（原生支持 64K 上下文与工具调用）</td></tr><tr><td style="text-align:left">微调方式</td><td style="text-align:left">PyTRIO 远端 LoRA <code>rank = 32</code></td></tr><tr><td style="text-align:left">算法与 Loss</td><td style="text-align:left">PyTRIO 内置 <code>loss_fn=&quot;ppo&quot;</code> + Clip-Higher（<code>clip_low=0.8, clip_high=1.28</code>）</td></tr><tr><td style="text-align:left">每步采样规模</td><td style="text-align:left"><code>batch_size = 4</code> × <code>group_size = 6</code> = 24 条多轮轨迹 / step（20 步共 480 条）</td></tr><tr><td style="text-align:left">交互预算</td><td style="text-align:left"><code>max_tool_calls = 4</code>，<code>max_tokens_per_turn = 768</code>，<code>max_trajectory_tokens = 6144</code></td></tr><tr><td style="text-align:left">优化器</td><td style="text-align:left"><code>AdamParams(learning_rate=3e-5, beta1=0.9, beta2=0.95, grad_clip_norm=1.0)</code></td></tr><tr><td style="text-align:left">框架与监控</td><td style="text-align:left"><code>pytrio==0.2.11</code> 全异步 API + <code>swanlab==0.10.6</code>（每 5 步自动上传分子进化图与帕累托图）</td></tr><tr><td style="text-align:left">实际总耗时</td><td style="text-align:left"><strong>1415s（23.6 分钟）</strong>，本地纯 CPU 运行，零 GPU 依赖</td></tr></tbody></table></div>
+<p>从 SwanLab 导出的真实 20 步训练动态如下：</p>
+<figure class="article-figure"><img src="media/ch3/swanlab_dashboard_step20.png" alt="SwanLab 控制台：20 步训练动态（reward 五项指标）" loading="lazy" data-zoom /><figcaption>SwanLab 控制台：20 步训练动态（reward 五项指标）</figcaption></figure>
+<figure class="article-figure"><img src="media/ch3/swanlab_training_curves.png" alt="SwanLab 20 步 PPO 训练动态总览（本地可视化）" loading="lazy" data-zoom /><figcaption>完整交互式曲线与训练期自动生成的 10 张分子进化/帕累托图像见<em> <a href="https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8" target="_blank" rel="noopener noreferrer"><em>SwanLab 实验记录</em></a></em>。</figcaption></figure>
+<p>四条曲线合在一起讲清了训练全过程：</p>
+<ul><li><strong>A 图（Reward）</strong>：前 4 步处于冷启动探索期（均值 <code>-0.17 ~ -0.44</code>），第 5 步突破零轴（<code>+0.300</code>），之后一路稳步抬升至 Step 19 的 <strong><code>+0.570</code></strong>，批次最高分多次触顶 <strong><code>+1.000</code></strong>。</li><li><strong>B 图（有效分子率）</strong>：<code>valid_smiles_rate</code> 从开局的 <strong>25%</strong> 飙升至末期的 <strong>92%</strong>，模型在十几步内就告别了“工具调不完就截断”的坏习惯。</li><li><strong>C 图（退化组率与工具策略）</strong>：最令人惊喜的一条曲线——<strong>从 Step 9 到 Step 19 连续 11 步，<code>degenerate_group_rate</code> 全程为 <code>0%</code></strong>！连续多目标 Reward 让每一道题的 6 条轨迹都能拉开梯度，同时平均工具调用稳定在 <code>3.6–4.0</code> 次，充分利用预算却不越界。</li><li><strong>D 图（防作弊红线校验）</strong>：在 QED 维持高位的同时，平均 Tanimoto 相似度始终牢牢稳在 <strong><code>0.50–0.66</code></strong>，远高于 <code>0.40</code> 防作弊红线，证明模型是在真实保留核心骨架的前提下做精细修饰。</li></ul>
+<p><strong>另外，这一整次 20 步正式训练 + 4 组完整测试集评测，在 PyTRIO 上的实际总开销是 ¥13.52（约 1.9 美元）。</strong></p>
+<p>下面是本次实验在 PyTRIO 控制台的真实会话账单截图：</p>
+<figure class="article-figure"><img src="media/ch3/pytrio_billing.png" alt="PyTRIO 控制台真实账单明细" loading="lazy" data-zoom /><figcaption>PyTRIO 控制台真实账单明细</figcaption></figure>
+<p>将控制台账单与本次各实验会话逐一核对（共计 <strong>7.06M tokens</strong>）：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">会话 ID</th><th style="text-align:left">对应实验阶段</th><th style="text-align:left">实测 Token 用量</th><th style="text-align:left">实际消费金额</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>session_ioehvzqozwk4</code></td><td style="text-align:left"><strong>20 步正式 PPO 训练</strong>（<code>run_fz2xn58cqvcd</code>）</td><td style="text-align:left"><code>5.77M</code></td><td style="text-align:left"><strong>¥11.78</strong></td><td style="text-align:left">480 条多轮轨迹、2,228 轮对话、1,748 次 RDKit 调用</td></tr><tr><td style="text-align:left"><code>session_hlw1wzcrdvl4</code></td><td style="text-align:left">评测 1：<code>Qwen3.5-4B</code>（Text-Only，40 题）</td><td style="text-align:left"><code>44.57K</code></td><td style="text-align:left"><strong>¥0.16</strong></td><td style="text-align:left">单轮盲猜，无工具交互</td></tr><tr><td style="text-align:left"><code>session_ne519wdyhqh0</code></td><td style="text-align:left">评测 2：<code>Qwen3.5-4B</code>（Base + RDKit，40 题）</td><td style="text-align:left"><code>425.51K</code></td><td style="text-align:left"><strong>¥0.54</strong></td><td style="text-align:left">85% 陷入截断死循环，消耗较高</td></tr><tr><td style="text-align:left"><code>session_93q8dls5g1xy</code></td><td style="text-align:left">评测 3：<code>MolOpt-RL</code> Step 10（40 题）</td><td style="text-align:left"><code>429.44K</code></td><td style="text-align:left"><strong>¥0.56</strong></td><td style="text-align:left">中期检查点多轮评测</td></tr><tr><td style="text-align:left"><code>session_detaizj1xyeu</code></td><td style="text-align:left">评测 4：<code>MolOpt-RL</code> Step 20（40 题）</td><td style="text-align:left"><code>394.68K</code></td><td style="text-align:left"><strong>¥0.48</strong></td><td style="text-align:left"><strong>学会果断收敛，反而比 Base + RDKit 更省钱！</strong></td></tr><tr><td style="text-align:left"><strong>正式实验总计</strong></td><td style="text-align:left"><strong>20 步训练 + 4 组 40 题盲测</strong></td><td style="text-align:left"><strong><code>7.06M</code></strong></td><td style="text-align:left"><strong>¥13.52</strong></td><td style="text-align:left"><em>(注：另含前期格式探针/2 步冒烟/单题诊断共 ¥0.20)</em></td></tr></tbody></table></div>
+<figure class="article-figure"><img src="media/ch3/pytrio_cost_breakdown.png" alt="PyTRIO 真实账单与 20 步训练 Token 构成拆解" loading="lazy" data-zoom /><figcaption>PyTRIO 真实账单与 20 步训练 Token 构成拆解</figcaption></figure>
+<p>从这份真实账单中能看出多轮 Agentic RL 两个非常直观的成本规律：</p>
+<ul><li><strong>本地科学工具零算力空转</strong>：本地 CPU 执行 1,748 次 RDKit 诊断的等待时间在 PyTRIO 上完全不计费（只按实际处理的 token 结算），普通笔记本花 <strong>¥11.78</strong> 就能跑完一轮完整多轮 RL 训练，平均每跑完一组 40 题多轮评测只花 <strong>¥0.48 ~ ¥0.56</strong>。</li><li><strong>多轮 Prefill 是主要 Token 构成</strong>：</li></ul>
+<p>- 在训练消耗的 <code>5.77M tokens</code> 中，真正进入 PPO 反向传播的 <code>Train tokens</code> 仅占 <code>0.25M</code>（4%）、采样生成的 <code>Sample tokens</code> 占 <code>0.50M</code>（9%），其余 <code>~5.02M</code>（87%）来自 2,228 轮交互的累计上下文 Prefill。 - 因此控制 <code>max_tokens_per_turn</code>、关闭冗余长思考，并在每轮保持严格 token 前缀连续以复用服务端 KV Cache，是多轮 Agentic RL 控成本最关键的手段——连评测都能看到效果：<strong><code>MolOpt-RL Step 20</code> 学会及时收敛后，Token 用量从 Base 的 <code>425.51K</code> 降到 <code>394.68K</code>，评测费反而更低（<code>¥0.54 → ¥0.48</code>）！</strong></p>
+<h2 id="sec-13">复盘：模型只接工具为什么会翻车？还有哪些瓶颈？</h2>
+<h3 id="sec-14">工具 ≠ 智能体：RL 真正教会了模型什么？</h3>
+<p>把 <code>MolOpt-RL Step 10</code> 与 <code>Step 20</code> 在 40 个未见测试分子上的 <strong>QED–SA 成药甜点区迁移图</strong> 放在一起对比：</p>
+<figure class="article-figure"><img src="media/ch3/pareto_before_after.png" alt="Step 10 vs Step 20 测试集 QED-SA 成药甜点区迁移对比" loading="lazy" data-zoom /><figcaption>Step 10 vs Step 20 测试集 QED-SA 成药甜点区迁移对比</figcaption></figure>
+<p>结合前文的三组评测表，可以看到两个非常清晰的阶段性跃迁：</p>
+<ol><li><strong>第一阶段（Step 0 → Step 10）：学会“预算管理与按时交卷”</strong>。Base 模型接上 RDKit 工具后有 <strong>85%</strong> 会死循环超时；训到 Step 10 时截断率腰斩到 <strong>37.5%</strong>，有效分子产出从 2 个涨到 21 个，Reward 由负转正（<code>-0.429 → +0.145</code>）。</li><li><strong>第二阶段（Step 10 → Step 20）：学会“多目标平衡与清除警示”</strong>。截断率归零（<strong>0.0%</strong>），39/40 产出合法分子，几乎所有箭头都朝左上角的绿色成药甜点区（高 QED、低 SA）集中发力；5 项全达标分子从 2 个翻 3 倍到 <strong>6 个（15.0%）</strong>，警示清除率冲上 <strong>55.6%（15/27）</strong>。</li></ol>
+<h3 id="sec-15">看局限：为什么 5 项全达标是 15%，而不是 80%？</h3>
+<p>本次 20 步实验的天花板：</p>
+<ul><li><strong>多目标同时过线的“木桶效应”</strong>：Step 20 在测试集上平均每题已满足 <strong>3.05 / 5 项约束</strong>，近一半分子（<code>47.5%</code>）实现了显著 QED 提升（<code>ΔQED &gt;= +0.15</code>），超半数带毒分子（<code>55.6%</code>）成功清除了 PAINS/Brenk 警示；但要让一个 4B 模型在 4 步内把复杂多环 ZINC 分子的 <strong>QED、Tanimoto、LogP、SA、Alerts 5 项指标同时压进严格区间</strong>，常常只差最后一两步（例如 QED 到了 0.76 离 0.80 差一点，或 LogP=3.65 略超 3.5）。</li><li><strong>算力预算克制</strong>：本次教程示范仅跑了 <strong>20 步 × 24 轨迹 = 480 条轨迹</strong>（仅覆盖 200 条训练集约 0.4 个 epoch），且模型仍是 4B 轻量基座。</li><li><strong>下一步可以考虑的最直接提分路线</strong>：</li></ul>
+<p>1. 将训练步数拉到 <strong>60–100 步</strong>（并适当扩大 ZINC-250k 训练集到 1000+ 分子）； 2. 切换 PyTRIO 已支持的更大基座 <strong><code>Qwen/Qwen3.8-27B</code></strong>（拥有更强的有机化学先验与合成可及性直觉）； 3. 放宽多轮预算到 <code>max_tool_calls = 6</code>，或在 <code>molopt/tools.py</code> 中接入真实靶点分子对接工具（AutoDock Vina / QSAR 代理模型），从理化性质优化进阶到<strong>靶点特异性先导药物优化</strong>。</p>
+<hr />
+<h2 id="sec-16">启动训练</h2>
+<p>复现实验之前，先Clone本仓库：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">BASH</span><div class="code-actions"><span class="code-lines">1 行</span><button type="button" class="copy-btn" data-copy>复制代码</button></div></div><pre><code class="language-bash">git clone https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO</code></pre></div>
+<p>本章<a href="https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO" target="_blank" rel="noopener noreferrer">仓库</a>的目录结构：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">TEXT</span><div class="code-actions"><span class="code-lines">22 行</span><button type="button" class="copy-btn" data-copy>复制代码</button></div></div><pre><code class="language-text">PyTRIO for Science/
+├── pyproject.toml                       # uv 依赖与 pytest 配置
+├── prepare_data.py                      # ZINC-250k (HF) / 离线精选库数据切分
+├── train.py                             # PyTRIO 全异步多轮 Agentic RL (PPO) 训练脚本
+├── eval.py                              # 固定测试集并发评测（text-only / tool-use）与出图
+├── demo_visualize.py                    # 零 API 离线 2D/3D 分子可视化演示
+├── scripts/
+│   ├── generate_tutorial_figures.py     # 一键复现榜单、训练曲线与 Before/After 2D 图表
+│   └── generate_extra_figures.py        # 一键复现化学闭环图、PyTRIO 成本图与 3D 构象画廊
+├── molopt/
+│   ├── chemistry.py                     # RDKit 化学引擎（QED/LogP/SA/PAINS/Brenk/Tanimoto/MCS）
+│   ├── tools.py                         # 本地工具后端（evaluate_molecule / compare_molecules）
+│   ├── protocol.py                      # Qwen3.5 XML &amp; JSON 工具解析 + 前缀保持续写模板
+│   ├── reward.py                        # 防 Reward Hacking 四道防线可验证奖励
+│   ├── rollout.py                       # 多轮异步状态机（首轮共享 ×G，分叉并发）
+│   ├── training_utils.py                # 完整组 Advantage + Observation-Masked Datum + Micro-Batch
+│   ├── data.py                          # 任务数据结构与 JSONL 读写
+│   └── visualize.py                     # MCS 高亮 2D 进化条、QED-SA 图、3Dmol.js HTML 导出
+├── tests/                               # 8 项核心单测（化学引擎、防作弊奖励、前缀连续性、Mask）
+└── docs/
+    ├── tutorial.md                      # 本文
+    └── images/                          # 教程全部实测图表与 3D 交互网页</code></pre></div>
+<p>开启训练：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">BASH</span><div class="code-actions"><span class="code-lines">18 行</span><button type="button" class="copy-btn" data-copy>复制代码</button></div></div><pre><code class="language-bash"># 0. 安装依赖并登录 PyTRIO 与 SwanLab
+uv sync --extra dev
+uv run trio login
+uv run swanlab login    # 可选，离线记录请加 --swanlab-mode offline
+
+# 1. 验证本地 RDKit 引擎与多轮 Mask 单测，生成离线可视化样例
+uv run pytest -v
+uv run python demo_visualize.py
+
+# 2. 下载并筛选 ZINC-250k 数据集（train=200 / dev=30 / test=40）
+uv run python prepare_data.py --source auto --train-size 200 --dev-size 30 --test-size 40
+
+# 3. 启动 20 步正式 PyTRIO PPO 训练（先想试跑可改 --steps 2 --batch-size 2 --group-size 4）
+uv run python train.py \
+  --base-model Qwen/Qwen3.5-4B --lora-rank 32 \
+  --steps 20 --batch-size 4 --group-size 6 --max-tool-calls 4 \
+  --loss-fn ppo --clip-low 0.8 --clip-high 1.28 --learning-rate 3e-5 \
+  --save-every 10 --vis-every 5 --swanlab-experiment-name molopt-qwen35-4b-ppo-main</code></pre></div>
+<p>完整复现三组评测与本教程全部配图：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">BASH</span><div class="code-actions"><span class="code-lines">14 行</span><button type="button" class="copy-btn" data-copy>复制代码</button></div></div><pre><code class="language-bash"># 1. 基线 A：Base Model 盲猜（Text-Only）
+uv run python eval.py --mode text-only --run-name base-text-only
+
+# 2. 基线 B：Base Model + RDKit 多轮工具（未做 RL）
+uv run python eval.py --mode tool-use --run-name base-tool-use
+
+# 3. 训练中期与末期检查点（路径见 outputs/train_main/checkpoints.json）
+uv run python eval.py --mode tool-use --model-path &quot;&lt;STEP10_PATH&gt;&quot; --run-name molopt-rl-step10
+uv run python eval.py --mode tool-use --model-path &quot;&lt;FINAL_PATH&gt;&quot; --run-name molopt-rl-ppo \
+  --compare-summaries outputs/eval/base-text-only/summary.json outputs/eval/base-tool-use/summary.json
+
+# 4. 一键生成本教程全部出版级图表到 docs/images/
+uv run python scripts/generate_tutorial_figures.py
+uv run python scripts/generate_extra_figures.py</code></pre></div>
+<h2 id="sec-17">总结</h2>
+<p>这篇实战完整走通了 <strong>AI for Science × PyTRIO Agentic RL</strong> 的最小闭环，跑出了不错的效果。</p>
+<p>更重要的是，我们用四组实测消融证明了一件事：<strong>把科学计算工具接给小模型只是起点，真正让模型学会在有限实验预算内“看懂反馈、修改假设、消除警示并果断收敛”的，需要端到端的 Agentic RL。</strong></p>
+<figure class="article-figure"><img src="media/ch3/thanks_illustration.png" alt="谢谢你看到这里" loading="lazy" data-zoom /><figcaption>谢谢你看到这里</figcaption></figure>
+<h2 id="sec-18">后续探索方向</h2>
+<p>需要说明的是，<strong>本次实验的核心目标是以极低成本“跑通闭环并验证方法有效性”</strong>（仅用了 200 条训练集、20 步 PPO 与 4B 轻量基座），远未触及性能上限。</p>
+<p>如果你想基于这套代码仓库继续深挖、做更贴近真实科研或发论文级别的探索，推荐以下三个方向：</p>
+<ol><li><strong>扩展数据规模与训练深度</strong></li></ol>
+<p>- 将训练集从 200 条扩展到 <strong>2,000–5,000 条</strong>（覆盖 ZINC-250k 全分布、GuacaMol 或特定靶点先导化合物库，按 Murcko 骨架划分防数据泄漏），把训练步数从 20 步拉长至 <strong>80–150 步</strong>、工具预算放宽到 <code>max_tool_calls = 6</code>。 - 借助 PyTRIO 的自定义损失函数 <code>forward_backward_custom</code>，进一步横向对比 <strong>PPO</strong>、<strong>DAPO</strong> 与 <strong>GSPO</strong> 在化学空间探索多样性与严格达标率上的差异。</p>
+<ol start="2"><li><strong>升级真实科学场景与工具后端</strong></li></ol>
+<p>- 整套异步多轮训练框架与科学环境高度解耦——只需替换 <code>molopt/tools.py</code> 与 <code>molopt/reward.py</code>，即可将理化性质优化升级为更硬核的真实科研任务：</p>
+<p>- <strong>靶点特异性药物优化</strong>：接入 <code>AutoDock Vina</code> / <code>Gnina</code> 分子对接打分或 TDC（Therapeutics Data Commons）的 ADMET / 靶点活性代理模型，实现“类药性 + 结合亲和力 + 低毒性”联合优化； - <strong>可合成性闭环</strong>：接入逆合成规划工具（如 AiZynthFinder）做真实合成路径验证，替代单一的经验 SA Score； - <strong>跨学科迁移</strong>：直接复用到晶体材料逆向筛选（<code>pymatgen</code> + Materials Project）或物理定律符号发现（<code>scipy</code> / <code>sympy</code>）。</p>
+<ol start="3"><li><strong>换用更强基座模型与多模态能力（Stronger Backbones &amp; Multimodal RL）</strong></li></ol>
+<p>- 把基础模型切换为 PyTRIO 已支持的 <strong><code>Qwen/Qwen3.8-27B</code></strong>（拥有显著更强的有机化学先验与多步规划能力），或在 <code>Qwen/Qwen3.5-4B:peft:256k</code> （256k上下文）上开启 <code>--enable-thinking</code> 与更长上下文预算，观察强推理基座能把 5 项全达标率推升到怎样的高度。 - 结合 PyTRIO 的 <strong>多模态输入能力</strong>，把每一轮生成的 2D 结构图、手性高亮图甚至真实核磁/红外光谱直接作为视觉 Observation 喂给模型，迈向真正的 <strong>多模态 AI for Science Agentic RL</strong>。</p>

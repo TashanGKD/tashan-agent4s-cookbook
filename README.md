@@ -1,80 +1,132 @@
----
-title: 他山科学智能实战手册
-emoji: 🏔️
-colorFrom: teal
-colorTo: indigo
-sdk: static
-pinned: true
-license: mit
----
+<p align="right"><a href="README_EN.md">English</a> · 简体中文</p>
 
-<p align="center">
+<div align="center">
   <img src="assets/brand/cookbook-banner-16x9.png" alt="他山科学智能实战手册 · Tashan Agent4S Cookbook" width="100%" />
-</p>
-
-<h1 align="center">他山科学智能实战手册 · Tashan Agent4S Cookbook</h1>
-
-<p align="center">
-  由他山科学智能社区编写，整合不同科研领域的实操源码、实验记录和魔搭 Notebook。
-</p>
-
-<p align="center">
-  <a href="https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full"><strong>在线阅读（魔搭创空间）</strong></a> ·
-  <a href="https://modelscope.cn/organization/Tashanworld"><strong>他山魔搭组织</strong></a> ·
-  <a href=".agents/skills/tashan-cookbook-contribute/SKILL.md"><strong>投稿 Skill</strong></a> ·
-  <a href="CONTRIBUTING.md"><strong>投稿说明</strong></a> ·
-  <a href="https://tashan.ac.cn/homepage/"><strong>他山官网</strong></a>
-</p>
+  <h1>他山科学智能实战手册 · Tashan Agent4S Cookbook</h1>
+  <p>由他山科学智能社区编写，整合不同科研领域的实操源码、实验记录和魔搭 Notebook。</p>
+  <p>
+    <a href="https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full"><img src="https://img.shields.io/badge/在线阅读-ModelScope-0D696D?style=flat-square" alt="在线阅读"></a>
+    <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/stargazers"><img src="https://img.shields.io/github/stars/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub stars"></a>
+    <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/network/members"><img src="https://img.shields.io/github/forks/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub forks"></a>
+    <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/actions/workflows/ci-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/TashanGKD/tashan-agent4s-cookbook/ci-deploy.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI Status"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0D696D?style=flat-square" alt="MIT License"></a>
+  </p>
+  <p>
+    <a href="#start">在线阅读</a> ·
+    <a href="#contents">章节目录</a> ·
+    <a href="#contribute">参与投稿</a> ·
+    <a href="#authors">作者与贡献者</a> ·
+    <a href="#license">开源协议</a> ·
+    <a href="https://tashan.ac.cn/homepage/">他山官网</a>
+  </p>
+</div>
 
 ---
+
+<a id="start"></a>
+
+## 在线阅读与本地预览
+
+### 在线阅读
+
+**[开始阅读《他山科学智能实战手册》 →](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)** · [魔搭创空间主页](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook) · [他山魔搭组织](https://modelscope.cn/organization/Tashanworld)
+
+打开网页即可阅读，支持全文检索、大章目录切换、LaTeX 公式渲染和代码复制。每一章都配套可运行的魔搭灵感流 Notebook，可在云端直接跑通代码。
+
+### 本地预览
+
+如果需要在本地阅读，或准备提交新章节和勘误，可以先克隆仓库并起一个本地静态服务（仅需 Python 3.10+）：
+
+```bash
+git clone https://github.com/TashanGKD/tashan-agent4s-cookbook.git
+cd tashan-agent4s-cookbook
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+在浏览器打开 [http://127.0.0.1:8000](http://127.0.0.1:8000)，按 `Ctrl+C` 停止服务。若需运行各章实验，按章节说明准备环境、数据或模型文件即可。
+
+<a id="contents"></a>
 
 ## 章节目录
 
-| 章节 | 标题 | 作者 | 原文 | 魔搭与源码 |
-| :--- | :--- | :--- | :--- | :--- |
-| **第 01 章** | 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操 | **李瑀旸**（他山科学智能社区） | [content.md](chapters/01-sci-nanogpt/content.md) | [魔搭灵感流](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [开源模型库](https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT) |
-| **第 02 章** | 创建自己的科学评测任务：从第一性原理验证到实验闭环 | **欧仕刚**（他山科学智能社区） | [content.md](chapters/02-harbor-eval/content.md) | [魔搭灵感流](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
-| **第 03 章** | MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent | **林泽毅**（SwanLab） | [content.md](chapters/03-molopt-rl/content.md) | [魔搭灵感流](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [原仓库](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
+全书按 **模型、评测、训练** 三个大章组织。点击章节标题可在 GitHub 直接看原文，也可以打开对应的魔搭灵感流 Notebook 在线运行。
 
-> 第 03 章《MolOpt-RL》由 **林泽毅（SwanLab）** 原创撰写并开源发布，由他山科学智能社区整理收入本手册，内容与成果归原作者及 SwanLab 团队所有。
+| 章节 | 关键内容 | 作者 | 魔搭与源码 |
+| :--- | :--- | :--- | :--- |
+| **第一篇　模型** | | | |
+| [01 · 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操](chapters/01-sci-nanogpt/content.md) | 2 层 nanoGPT 跑通 10 个科学领域，接入 NASA TESS 实测光变、AutoResearch 自动调参与物理反演 | 李瑀旸（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [开源模型库](https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT) |
+| **第二篇　评测** | | | |
+| [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | 拆解物理彩虹模拟、化学读图与生物单细胞去噪三道真题，结合 2 万余次轨迹审计与本地 Harbor 实操 | 欧仕刚（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
+| **第三篇　训练** | | | |
+| [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | 不用本地显卡，20 步 PPO、总花费 ¥13.52，结合 PyTRIO 与本地 RDKit 训出多轮药物分子优化智能体 | 林泽毅（SwanLab） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [原仓库](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
 
----
+<a id="contribute"></a>
 
-## 投稿与使用投稿 Skill
+## 参与投稿
 
-本仓库内置跨平台 Agent Skill：[`.agents/skills/tashan-cookbook-contribute/SKILL.md`](.agents/skills/tashan-cookbook-contribute/SKILL.md)。克隆仓库后，Antigravity、Codex、Claude Code、Cursor 等助手会自动识别；也可以直接安装或把 Raw 链接交给任意 AI 助手：
+如果你有一篇跑通了代码和实验的科学智能笔记（Markdown 或 Jupyter `.ipynb`），或者在阅读中发现了代码、公式、链接问题，都可以通过 PR 或 Issue 参与维护。
+
+| 贡献方式 | 建议提供的内容 |
+| :--- | :--- |
+| **新增实战章节** | 跑通实验的 Markdown / `.ipynb` 正文、配图、复现条件与魔搭灵感流 Notebook 链接 |
+| **内容勘误与补充** | 所在章节、具体问题、报错信息或新的复现记录（[提交勘误](https://github.com/TashanGKD/tashan-agent4s-cookbook/issues/new?template=errata-feedback.yml)） |
+| **选题建议** | 希望补充的科研领域、工具或评测基准（[提选题](https://github.com/TashanGKD/tashan-agent4s-cookbook/issues/new?template=new-chapter.yml)） |
+
+### 用 Agent Skill 投稿（推荐）
+
+本仓库内置跨平台投稿 Skill：[`.agents/skills/tashan-cookbook-contribute/SKILL.md`](.agents/skills/tashan-cookbook-contribute/SKILL.md)。克隆仓库后，Antigravity、Codex、Claude Code、Cursor 等助手会自动识别；也可以直接安装或把 Raw 链接交给任意 AI 助手：
 
 ```bash
 npx skills add TashanGKD/tashan-agent4s-cookbook
 ```
 
-详细步骤和手动提 PR 说明见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。模型权重和大型科学数据集统一托管在魔搭社区，正文里留 `modelscope download` 命令即可，不要传大文件到 GitHub。
+### 手动提 PR 与大文件约定
 
----
+- 复制 [`chapters/_template/`](chapters/_template/) 为下一个章节目录，在 [`contributors/authors.json`](contributors/authors.json) 补充署名与头像，跑完本地校验后向 `main` 提 PR；完整步骤见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+- 模型权重和大型科学数据集统一托管在魔搭社区，正文里留 `modelscope download` 命令即可，不要把大文件提交到 GitHub。
 
-## 仓库结构与本地预览
+<a id="authors"></a>
+
+## 作者与贡献者
+
+- **李瑀旸**（他山科学智能社区）— 第 01 章《Sci-nanoGPT》作者，天文学与科学智能研究者 · [GitHub](https://github.com/Yu-Yang-Li) · [魔搭](https://modelscope.cn/profile/AstroYuYang)
+- **欧仕刚**（他山科学智能社区）— 第 02 章《Harbor 科学评测》作者，关注科学评测、独立物理验证器与轨迹审计 · [魔搭](https://modelscope.cn/profile/Oscope)
+- **林泽毅**（SwanLab）— 第 03 章《MolOpt-RL》作者，SwanLab 团队成员 · [GitHub](https://github.com/Zeyi-Lin) · [SwanLab](https://swanlab.cn/@ZeyiLin)
+
+[查看全部贡献记录 →](https://github.com/TashanGKD/tashan-agent4s-cookbook/graphs/contributors)
+
+<details>
+<summary><strong>维护者说明：目录结构、构建校验与创空间同步</strong></summary>
 
 ```text
 tashan-agent4s-cookbook/
 ├── .agents/skills/tashan-cookbook-contribute/  # AI 助手投稿 Skill
 ├── chapters/
 │   ├── _template/             # 新章节模板
-│   ├── 01-sci-nanogpt/
-│   ├── 02-harbor-eval/
-│   └── 03-molopt-rl/
+│   ├── 01-sci-nanogpt/        # 第一篇 · 模型
+│   ├── 02-harbor-eval/        # 第二篇 · 评测
+│   └── 03-molopt-rl/          # 第三篇 · 训练
 ├── contributors/              # authors.json、github.json、avatars/
+├── media/                     # 封面图与各章配图（注意：media/ch3/ 被线上灵感流引用，勿删改路径）
 ├── scripts/                   # build_site.py、check_site.py、deploy_modelscope.py
-├── assets/                    # 静态书站前端与本地字体、KaTeX
+├── assets/                    # 静态书站前端、本地字体与 KaTeX
 ├── content/                   # 构建产物（manifest.json、search-index.json、rendered/）
 └── index.html
 ```
 
-本地构建与预览（仅需 Python 3.10+）：
+修改章节正文、元数据或作者信息后，先运行构建与门禁校验（仅需 Python 3.10+）：
 
 ```bash
 python scripts/build_site.py
 python scripts/check_site.py
-python -m http.server 8000 --bind 127.0.0.1
 ```
 
-在仓库 Settings → Secrets 中配置 `MODELSCOPE_API_KEY` 后，合入 `main` 的 PR 会自动通过 GitHub Actions 校验并同步至 [魔搭创空间](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)。
+`main` 分支合入后，[GitHub Actions 工作流](.github/workflows/ci-deploy.yml)会自动运行构建与校验；仓库配置 `MODELSCOPE_API_KEY` Secret 后，[`scripts/deploy_modelscope.py`](scripts/deploy_modelscope.py) 会自动为魔搭创空间补上静态站点所需的 `README.md` YAML 头信息，并同步部署至 [Tashanworld/tashan-ai4s-cookbook](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)。
+
+</details>
+
+<a id="license"></a>
+
+## 开源协议
+
+本仓库采用 [MIT License](LICENSE)。书中引用的外部模型、数据集与工具适用各自的开源协议；静态阅读站内置的第三方组件保留各自许可证（KaTeX · MIT，Noto Serif SC / Newsreader · SIL OFL 1.1）。

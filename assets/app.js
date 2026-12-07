@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "e5f2cabcfa";
+  const BUILD_VER = "cfeca48e7a";
 
   const state = {
     manifest: null,

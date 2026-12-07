@@ -25,7 +25,7 @@ description: >-
 - **作者署名**（优先使用真实中文名）与**所属社区/机构**（社区成员填 `他山科学智能社区`；外部或特邀原作者填原团队名，例如 `SwanLab`）
 - **头像与主页链接**（GitHub / 魔搭主页 / 个人站）
 - **魔搭灵感流链接**（`galleryUrl`）以及托管在魔搭模型库/数据集的大文件链接（如有）
-- **原创或转载边界**：若整理他人开源作品，必须设置 `externalContributor: true` 并在 `meta.json` 中写明 `attributionBannerHtml` 归属说明
+- **原创或外部作者署名**：在 `author`、`affiliation`、`contributors/authors.json` 及 `links` 中如实写明作者署名、机构与原始仓库链接，无需在正文顶部添加额外版权声明框
 
 ### 2. 确定章节编号并创建目录
 

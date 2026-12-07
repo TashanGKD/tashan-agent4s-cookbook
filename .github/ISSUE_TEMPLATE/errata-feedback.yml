@@ -1,0 +1,30 @@
+name: 内容勘误 / 问题反馈
+description: 反馈现有章节的代码报错、公式错误、失效链接或阅读页显示问题
+title: "[勘误] "
+labels: ["cookbook", "bug"]
+body:
+  - type: input
+    id: chapter
+    attributes:
+      label: 涉及章节或页面
+      placeholder: 例如：第 02 章 · Harbor 科学评测 / 或 首页目录
+    validations:
+      required: true
+  - type: dropdown
+    id: issue_type
+    attributes:
+      label: 问题类型
+      options:
+        - 代码无法复现 / 环境依赖报错
+        - 公式 / 数值 / 技术表述勘误
+        - 魔搭灵感流或外部链接失效
+        - 网页排版 / 图片加载异常
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 问题描述与复现信息
+      placeholder: 请说明出错位置、复现步骤、环境版本或建议修改内容。
+    validations:
+      required: true

@@ -36,7 +36,7 @@ git checkout -b feat/ch04-your-topic
 
 ```text
 chapters/04-protein-agent/
-├── meta.json        # 标题、作者、魔搭灵感流链接、标签
+├── meta.json        # 所属大章（模型 / 评测 / 训练）、标题、作者、魔搭灵感流链接、标签
 └── content.md       # 正文（支持 Markdown / LaTeX / 代码块 / 表格）
 ```
 

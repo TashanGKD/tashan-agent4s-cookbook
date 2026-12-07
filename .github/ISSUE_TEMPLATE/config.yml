@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 在线阅读《他山科学智能实战手册》
+    url: https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full
+    about: 打开魔搭创空间阅读全部章节与交互公式
+  - name: 他山魔搭组织（灵感流 Notebook）
+    url: https://modelscope.cn/organization/Tashanworld
+    about: 查看与各章配套的魔搭可运行 Notebook

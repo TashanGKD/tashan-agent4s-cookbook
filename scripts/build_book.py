@@ -590,11 +590,12 @@ def build_chapter_3() -> tuple[str, list[dict], str]:
         "`docs/images/best_3d_comparison.html`",
         "[打开 3Dmol.js 交互式三维构象对比页（支持鼠标拖拽旋转）](media/ch3/best_3d_comparison.html)",
     )
-    # Wrap long single-line Reward display formula into clean 2-line aligned equation (no horizontal overflow)
+    # Wrap long Reward display formula into clean 3-line aligned equation (fits <= 560px with zero overflow)
     md_text = md_text.replace(
         r"$$R = g_{\text{sim}} \cdot \min\Big(1.0,\; 0.85 \cdot \big(0.45\,r_{\text{QED}} + 0.20\,r_{\text{LogP}} + 0.20\,r_{\text{SA}} + 0.15\,r_{\text{Alert}}\big) + 0.15 \cdot \mathbb{I}_{\text{allpass}}\Big)$$",
         "$$\n\\begin{aligned}\n"
-        r"R = g_{\text{sim}} \cdot \min\Big(1.0,\;& 0.85 \cdot \big(0.45\,r_{\text{QED}} + 0.20\,r_{\text{LogP}} + 0.20\,r_{\text{SA}} + 0.15\,r_{\text{Alert}}\big) \\" + "\n"
+        r"R = g_{\text{sim}} \cdot \min\Big(1.0,\;& 0.85 \cdot \big(0.45\,r_{\text{QED}} + 0.20\,r_{\text{LogP}} \\" + "\n"
+        r"& \quad + 0.20\,r_{\text{SA}} + 0.15\,r_{\text{Alert}}\big) \\" + "\n"
         r"& + 0.15 \cdot \mathbb{I}_{\text{allpass}}\Big)" + "\n"
         "\\end{aligned}\n$$",
     )

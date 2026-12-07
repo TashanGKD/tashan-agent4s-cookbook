@@ -93,7 +93,8 @@
 <div class="math-block">$$g_{\text{sim}}(s) = \begin{cases} 1.0, &amp; s \ge 0.40 \\ \left(\dfrac{s}{0.40}\right)^2, &amp; s &lt; 0.40 \end{cases}$$</div>
 <ol start="3"><li><strong>连续多目标加权 + 5 项全达标 Bonus</strong>：</li></ol>
 <div class="math-block">$$\begin{aligned}
-R = g_{\text{sim}} \cdot \min\Big(1.0,\;&amp; 0.85 \cdot \big(0.45\,r_{\text{QED}} + 0.20\,r_{\text{LogP}} + 0.20\,r_{\text{SA}} + 0.15\,r_{\text{Alert}}\big) \\
+R = g_{\text{sim}} \cdot \min\Big(1.0,\;&amp; 0.85 \cdot \big(0.45\,r_{\text{QED}} + 0.20\,r_{\text{LogP}} \\
+&amp; \quad + 0.20\,r_{\text{SA}} + 0.15\,r_{\text{Alert}}\big) \\
 &amp; + 0.15 \cdot \mathbb{I}_{\text{allpass}}\Big)
 \end{aligned}$$</div>
 <p>用单元测试里的真实对照感受防线有多稳（种子分子为高脂溶硝基苯甲酰苯胺，QED <code>0.403</code>，Alerts <code>3</code>）：</p>

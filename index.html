@@ -6,9 +6,9 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>他山科学智能实战手册 · Tashan Agent4S Cookbook</title>
   <meta name="description" content="他山科学智能社区编写的开源科研实操手册，收录科学基座模型、物理评测与药物分子优化等可复现章节，配套魔搭灵感流在线运行。" />
-  <link rel="icon" type="image/png" href="assets/brand/tashan-mark.png?v=04c0b901c1" />
+  <link rel="icon" type="image/png" href="assets/brand/tashan-mark.png?v=5c7aa32c92" />
   <link rel="stylesheet" href="assets/katex/katex.min.css" />
-  <link rel="stylesheet" href="assets/style.css?v=04c0b901c1" />
+  <link rel="stylesheet" href="assets/style.css?v=5c7aa32c92" />
 </head>
 <body data-page="home" data-font="md">
   <!-- Reading Progress Hairline (Reader View) -->
@@ -22,7 +22,7 @@
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
         <a href="#home" class="brand">
-          <img src="assets/brand/tashan-logo.png?v=04c0b901c1" alt="他山" class="brand-logo" width="38" height="22" />
+          <img src="assets/brand/tashan-logo.png?v=5c7aa32c92" alt="他山" class="brand-logo" width="38" height="22" />
           <span class="brand-divider" aria-hidden="true"></span>
           <span class="brand-title">他山科学智能实战手册</span>
         </a>
@@ -51,7 +51,7 @@
   <main id="homeView" class="home-view">
     <!-- Full-Bleed Deep Alpine Sci-Art Flagship Hero Band -->
     <section class="hero-band">
-      <img src="assets/brand/hero-alpine-sciart.webp?v=04c0b901c1" alt="" class="hero-art-bg" aria-hidden="true" decoding="async" />
+      <img src="assets/brand/hero-alpine-sciart.webp?v=5c7aa32c92" alt="" class="hero-art-bg" aria-hidden="true" decoding="async" />
       <div class="hero-scrim" aria-hidden="true"></div>
       <div class="hero-band-inner">
         <!-- Top Running Folio Bar -->
@@ -80,43 +80,57 @@
               <a href="#contribute" class="link-hero-quiet">参与投稿</a>
             </div>
 
-            <!-- Signature Interactive Scientific Signal Instrument (Morphs with hovered chapter!) -->
-            <div class="signal-box anim-fade" aria-label="当前聚焦章节的真实物理与实验曲线">
+            <!-- Signature Interactive Scientific Signal Instrument (Auto-cycles + Interactive Scrubbing!) -->
+            <div class="signal-box anim-fade" id="signalBox" aria-label="当前聚焦章节的真实物理与实验曲线">
               <div class="signal-head">
                 <span class="signal-num" id="signalNum">01</span>
                 <span class="signal-title" id="signalTitle">NASA TESS 凌星光变曲线 · 实测凌星深陷</span>
+                <span class="signal-readout" id="signalReadout">Phase 0.00 · Flux 0.990</span>
               </div>
               <div class="signal-svg-wrap">
-                <svg id="signalSvg" viewBox="0 0 460 92" width="460" height="92" preserveAspectRatio="none" aria-hidden="true">
+                <svg id="signalSvg" viewBox="0 0 460 112" width="460" height="112" preserveAspectRatio="none" aria-hidden="true">
                   <defs>
                     <linearGradient id="sigAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#38d3c9" stop-opacity="0.28" />
+                      <stop offset="0%" stop-color="#38d3c9" stop-opacity="0.30" />
                       <stop offset="100%" stop-color="#38d3c9" stop-opacity="0.01" />
                     </linearGradient>
                   </defs>
                   <line x1="0" y1="22" x2="460" y2="22" class="sig-grid" />
-                  <line x1="0" y1="54" x2="460" y2="54" class="sig-grid" />
-                  <line x1="0" y1="84" x2="460" y2="84" class="sig-axis" />
+                  <line x1="0" y1="56" x2="460" y2="56" class="sig-grid" />
+                  <line x1="0" y1="88" x2="460" y2="88" class="sig-axis" />
                   <path id="signalArea" class="sig-area" d="" />
                   <path id="signalPath" class="sig-line" d="" />
-                  <line id="signalDrop" class="sig-drop" x1="230" y1="22" x2="230" y2="84" />
-                  <circle id="signalPin" class="sig-pin" cx="230" cy="68" r="3.5" />
+                  <line id="signalDrop" class="sig-drop" x1="230" y1="22" x2="230" y2="88" />
+                  <circle id="signalPing" class="sig-ping" cx="230" cy="70" r="3.5" />
+                  <circle id="signalPin" class="sig-pin" cx="230" cy="70" r="3.5" />
                 </svg>
+                <div class="sig-ticks" aria-hidden="true">
+                  <span id="sigTickL">Phase −0.15</span>
+                  <span id="sigTickM">0.00</span>
+                  <span id="sigTickR">+0.15</span>
+                </div>
               </div>
               <div class="signal-foot">
                 <span id="signalMetric">10 个科学领域 · 2 层 nanoGPT</span>
-                <span class="signal-hint">悬停右侧目录或点击曲线切换</span>
+                <div class="signal-controls">
+                  <span class="signal-hint">划过曲线读数</span>
+                  <span class="signal-dot-sep" aria-hidden="true">·</span>
+                  <button type="button" class="cycle-toggle" id="cycleToggleBtn" aria-label="暂停或继续自动轮播">暂停轮播</button>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="masthead-right">
+          <div class="masthead-right" id="mastheadRight">
             <!-- Live Cross-Fading Chapter Plate -->
             <a href="#chapter-1" class="stage-plate-link" id="stagePlateLink">
               <div class="stage-plate" id="stagePlate"></div>
               <div class="stage-caption">
                 <span class="stage-cap-left" id="stageCapLeft">科学基座 · 李瑀旸</span>
                 <span class="stage-cap-right" id="stageCapRight">约 11 分钟 →</span>
+                <span class="stage-progress-track" aria-hidden="true">
+                  <span class="stage-progress-bar" id="stageProgressBar"></span>
+                </span>
               </div>
             </a>
 
@@ -163,7 +177,7 @@
       <!-- Minimal Colophon Footer -->
       <footer class="site-footer">
         <div class="footer-brand">
-          <img src="assets/brand/tashan-logo.png?v=04c0b901c1" alt="他山" width="32" height="19" />
+          <img src="assets/brand/tashan-logo.png?v=5c7aa32c92" alt="他山" width="32" height="19" />
           <span>他山科学智能社区（Tashanworld）</span>
         </div>
         <div class="footer-links">
@@ -333,6 +347,6 @@
 
   <script defer src="assets/katex/katex.min.js"></script>
   <script defer src="assets/katex/auto-render.min.js"></script>
-  <script defer src="assets/app.js?v=04c0b901c1"></script>
+  <script defer src="assets/app.js?v=5c7aa32c92"></script>
 </body>
 </html>

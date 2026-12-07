@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "04c0b901c1";
+  const BUILD_VER = "5c7aa32c92";
 
   const state = {
     manifest: null,
@@ -15,7 +15,20 @@
     revealObserver: null,
     signalAnimId: null,
     currentSignalPts: null,
+    currentPin: 25,
+    scrubbing: false,
+    cycleProgress: 0,
+    cycleLastTs: 0,
+    cyclePausedByUser: false,
+    cycleHoverPaused: false,
+    cycleRafId: null,
   };
+
+  const CYCLE_MS = 5200;
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -30,15 +43,25 @@
     stagePlateLink: $("#stagePlateLink"),
     stageCapLeft: $("#stageCapLeft"),
     stageCapRight: $("#stageCapRight"),
+    stageProgressBar: $("#stageProgressBar"),
+    mastheadRight: $("#mastheadRight"),
     heroLedger: $("#heroLedger"),
     ledgerRail: $("#ledgerRail"),
+    signalBox: $("#signalBox"),
+    signalSvg: $("#signalSvg"),
     signalNum: $("#signalNum"),
     signalTitle: $("#signalTitle"),
+    signalReadout: $("#signalReadout"),
     signalMetric: $("#signalMetric"),
     signalPath: $("#signalPath"),
     signalArea: $("#signalArea"),
     signalDrop: $("#signalDrop"),
     signalPin: $("#signalPin"),
+    signalPing: $("#signalPing"),
+    sigTickL: $("#sigTickL"),
+    sigTickM: $("#sigTickM"),
+    sigTickR: $("#sigTickR"),
+    cycleToggleBtn: $("#cycleToggleBtn"),
     homeChapterGrid: $("#homeChapterGrid"),
     homeAuthorsList: $("#homeAuthorsList"),
     catalogList: $("#catalogList"),
@@ -102,30 +125,66 @@
     const ch3 = [];
     for (let i = 0; i < N_PTS; i++) {
       const u = i / (N_PTS - 1); // 0..1
-      // 01: TESS flux baseline near y=22, crisp U-shaped exoplanet transit dip around u=0.52 -> y=70
+      // 01: TESS flux baseline near y=22, crisp U-shaped exoplanet transit dip around u=0.52 -> y=74
       const dip = Math.exp(-Math.pow((u - 0.52) / 0.085, 4));
       const microNoise = Math.sin(u * 38) * 1.4 + Math.cos(u * 61) * 0.9;
-      ch1.push(24 + dip * 48 + microNoise);
+      ch1.push(24 + dip * 50 + microNoise);
 
       // 02: Rainbow angular intensity (30°..60°): bright inner band, sharp 42° peak (u=0.41), Alexander dark band (0.55), secondary 51° peak (u=0.71)
       const innerBright = u < 0.39 ? 14 * Math.exp(-Math.pow((0.39 - u) / 0.25, 1.4)) : 0;
-      const primaryPeak = 54 * Math.exp(-Math.pow((u - 0.41) / 0.045, 2));
-      const secondaryPeak = 24 * Math.exp(-Math.pow((u - 0.71) / 0.055, 2));
+      const primaryPeak = 56 * Math.exp(-Math.pow((u - 0.41) / 0.045, 2));
+      const secondaryPeak = 25 * Math.exp(-Math.pow((u - 0.71) / 0.055, 2));
       const outerTail = u > 0.74 ? 8 * Math.exp(-Math.pow((u - 0.74) / 0.2, 1.3)) : 0;
-      ch2.push(78 - Math.min(64, innerBright + primaryPeak + secondaryPeak + outerTail));
+      ch2.push(82 - Math.min(66, innerBright + primaryPeak + secondaryPeak + outerTail));
 
       // 03: PPO 20-step reward trajectory: steep climb then steady saturation with natural policy variance
       const climb = 1 - Math.exp(-u * 4.2);
       const ripple = Math.sin(u * 23) * 2.2 * (1 - u * 0.55);
-      ch3.push(76 - climb * 56 + ripple);
+      ch3.push(80 - climb * 58 + ripple);
     }
     return [
-      { pts: ch1, pinIdx: 25 },
-      { pts: ch2, pinIdx: 19 },
-      { pts: ch3, pinIdx: 42 },
+      {
+        pts: ch1,
+        pinIdx: 25,
+        ticks: ["Phase −0.15", "0.00", "+0.15"],
+        formatReadout(u, y) {
+          const phase = ((u - 0.52) * 0.30).toFixed(2);
+          const sign = Number(phase) > 0 ? "+" : "";
+          const flux = (1.0 - Math.max(0, (y - 24) / 50) * 0.011).toFixed(4);
+          return `Phase ${sign}${phase} · Flux ${flux}`;
+        },
+      },
+      {
+        pts: ch2,
+        pinIdx: 19,
+        ticks: ["30°", "42° 主虹 · 51° 副虹", "60°"],
+        formatReadout(u, y) {
+          const deg = (30 + u * 30).toFixed(1);
+          const inten = Math.max(0.02, (82 - y) / 66).toFixed(2);
+          return `θ = ${deg}° · I = ${inten}`;
+        },
+      },
+      {
+        pts: ch3,
+        pinIdx: 43,
+        ticks: ["Step 0", "Step 10", "Step 20"],
+        formatReadout(u, y) {
+          const step = Math.round(u * 20);
+          const reward = Math.max(0.0, Math.min(1.0, (80 - y) / 60)).toFixed(2);
+          return `Step ${step} · R = ${reward}`;
+        },
+      },
     ];
   }
   const SIGNALS = buildSignalCurves();
+
+  function sampleCurveY(ys, floatIdx) {
+    const clamped = Math.max(0, Math.min(ys.length - 1, floatIdx));
+    const lo = Math.floor(clamped);
+    const hi = Math.min(ys.length - 1, lo + 1);
+    const frac = clamped - lo;
+    return ys[lo] + (ys[hi] - ys[lo]) * frac;
+  }
 
   function pointsToPath(ys) {
     const W = 460;
@@ -144,18 +203,44 @@
     const step = W / (ys.length - 1);
     const lineD = pointsToPath(ys);
     els.signalPath.setAttribute("d", lineD);
-    els.signalArea.setAttribute("d", `${lineD} L 460 84 L 0 84 Z`);
+    els.signalArea.setAttribute("d", `${lineD} L 460 88 L 0 88 Z`);
     const px = (pinIdx * step).toFixed(1);
-    const py = ys[Math.round(pinIdx)].toFixed(1);
+    const py = sampleCurveY(ys, pinIdx).toFixed(1);
     els.signalPin.setAttribute("cx", px);
     els.signalPin.setAttribute("cy", py);
+    if (els.signalPing) {
+      els.signalPing.setAttribute("cx", px);
+      els.signalPing.setAttribute("cy", py);
+    }
     els.signalDrop.setAttribute("x1", px);
     els.signalDrop.setAttribute("x2", px);
     els.signalDrop.setAttribute("y1", py);
   }
 
+  function updateSignalReadout(idx, floatPinIdx, ys) {
+    const sig = SIGNALS[idx % SIGNALS.length];
+    if (!sig || !els.signalReadout) return;
+    const u = Math.max(0, Math.min(1, floatPinIdx / (N_PTS - 1)));
+    const y = sampleCurveY(ys || sig.pts, floatPinIdx);
+    els.signalReadout.textContent = sig.formatReadout(u, y);
+  }
+
+  function pulseTextSwap(el) {
+    if (!el) return;
+    el.classList.remove("is-swapping");
+    void el.offsetWidth;
+    el.classList.add("is-swapping");
+  }
+
   function morphSignalTo(idx) {
     const target = SIGNALS[idx % SIGNALS.length];
+    if (els.sigTickL && target.ticks) {
+      els.sigTickL.textContent = target.ticks[0];
+      els.sigTickM.textContent = target.ticks[1];
+      els.sigTickR.textContent = target.ticks[2];
+    }
+    updateSignalReadout(idx, target.pinIdx, target.pts);
+
     if (!state.currentSignalPts) {
       state.currentSignalPts = target.pts.slice();
       state.currentPin = target.pinIdx;
@@ -166,20 +251,22 @@
     const startPts = state.currentSignalPts.slice();
     const startPin = state.currentPin;
     const t0 = performance.now();
-    const dur = 420;
+    const dur = 460;
 
     function tick(now) {
       const rawT = Math.min(1, (now - t0) / dur);
-      // Cubic ease-out
       const ease = 1 - Math.pow(1 - rawT, 3);
       const cur = new Array(N_PTS);
       for (let i = 0; i < N_PTS; i++) {
         cur[i] = startPts[i] + (target.pts[i] - startPts[i]) * ease;
       }
-      const pin = startPin + (target.pinIdx - startPin) * ease;
+      const pin = state.scrubbing ? state.currentPin : startPin + (target.pinIdx - startPin) * ease;
       state.currentSignalPts = cur;
       state.currentPin = pin;
       renderSignalFrame(cur, pin);
+      if (state.scrubbing) {
+        updateSignalReadout(idx, pin, cur);
+      }
       if (rawT < 1) {
         state.signalAnimId = requestAnimationFrame(tick);
       } else {
@@ -187,6 +274,49 @@
       }
     }
     state.signalAnimId = requestAnimationFrame(tick);
+  }
+
+  function setCycleProgress(p) {
+    state.cycleProgress = Math.max(0, Math.min(1, p));
+    if (els.stageProgressBar) {
+      els.stageProgressBar.style.transform = `scaleX(${state.cycleProgress.toFixed(4)})`;
+    }
+  }
+
+  function updateCycleToggleUi() {
+    if (!els.cycleToggleBtn) return;
+    els.cycleToggleBtn.textContent = state.cyclePausedByUser ? "继续轮播" : "暂停轮播";
+    els.cycleToggleBtn.classList.toggle("is-paused", state.cyclePausedByUser);
+  }
+
+  function startAutoCycle() {
+    if (prefersReducedMotion || state.cycleRafId) return;
+    state.cycleLastTs = performance.now();
+    function step(now) {
+      const dt = Math.min(120, Math.max(0, now - state.cycleLastTs));
+      state.cycleLastTs = now;
+
+      const active =
+        document.body.dataset.page === "home" &&
+        !document.hidden &&
+        !state.cyclePausedByUser &&
+        !state.cycleHoverPaused &&
+        window.scrollY < 480 &&
+        state.manifest?.chapters?.length > 1;
+
+      if (active) {
+        const nextP = state.cycleProgress + dt / CYCLE_MS;
+        if (nextP >= 1) {
+          setCycleProgress(0);
+          const nextIdx = (state.activeStageIdx + 1) % state.manifest.chapters.length;
+          activateStage(nextIdx, true);
+        } else {
+          setCycleProgress(nextP);
+        }
+      }
+      state.cycleRafId = requestAnimationFrame(step);
+    }
+    state.cycleRafId = requestAnimationFrame(step);
   }
 
   async function init() {
@@ -307,7 +437,10 @@
       }
     });
 
-    window.addEventListener("scroll", updateReadingProgress, { passive: true });
+    window.addEventListener("scroll", () => {
+      document.body.classList.toggle("is-scrolled", window.scrollY > 12);
+      updateReadingProgress();
+    }, { passive: true });
     window.addEventListener("resize", () => syncLedgerRail(state.activeStageIdx));
   }
 
@@ -344,10 +477,11 @@
     els.ledgerRail.style.height = `${activeRow.offsetHeight}px`;
   }
 
-  function activateStage(idx) {
+  function activateStage(idx, animateText = false) {
     const chs = state.manifest.chapters;
     const ch = chs[idx];
     if (!ch) return;
+    const changed = state.activeStageIdx !== idx;
     state.activeStageIdx = idx;
 
     // Cross-fade plate images
@@ -368,6 +502,11 @@
     els.signalNum.textContent = ch.num;
     els.signalTitle.textContent = ch.signalLabel || ch.shortTitle;
     els.signalMetric.textContent = ch.signalMetric || ch.part;
+    if (animateText && changed) {
+      pulseTextSwap(els.stageCapLeft);
+      pulseTextSwap(els.signalTitle);
+      pulseTextSwap(els.signalMetric);
+    }
     morphSignalTo(idx);
   }
 
@@ -414,24 +553,78 @@
       return esc(s).replace(/([A-Za-z]+-[A-Za-z]+)/g, '<span class="nowrap">$1</span>');
     }
 
-    // Bind click on live physics curve to cycle chapters interactively
-    const sigBox = $(".signal-box");
+    // Bind interactive waveform scrubbing, click-to-advance, pause/play toggle & smart hover pause
+    const sigBox = els.signalBox;
     if (sigBox && !sigBox.dataset.bound) {
       sigBox.dataset.bound = "1";
-      sigBox.addEventListener("click", () => {
-        const next = (state.activeStageIdx + 1) % state.manifest.chapters.length;
-        activateStage(next);
+
+      const pauseZones = [els.mastheadRight, sigBox].filter(Boolean);
+      pauseZones.forEach((zone) => {
+        zone.addEventListener("mouseenter", () => { state.cycleHoverPaused = true; });
+        zone.addEventListener("mouseleave", () => { state.cycleHoverPaused = false; });
+        zone.addEventListener("focusin", () => { state.cycleHoverPaused = true; });
+        zone.addEventListener("focusout", () => { state.cycleHoverPaused = false; });
       });
+
+      if (els.cycleToggleBtn) {
+        els.cycleToggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.cyclePausedByUser = !state.cyclePausedByUser;
+          updateCycleToggleUi();
+        });
+      }
+
+      const svgWrap = $(".signal-svg-wrap", sigBox);
+      if (svgWrap) {
+        svgWrap.addEventListener("mousemove", (e) => {
+          if (!state.currentSignalPts) return;
+          const rect = els.signalSvg.getBoundingClientRect();
+          if (!rect.width) return;
+          const u = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const floatPin = u * (N_PTS - 1);
+          state.scrubbing = true;
+          sigBox.classList.add("is-scrubbing");
+          state.currentPin = floatPin;
+          renderSignalFrame(state.currentSignalPts, floatPin);
+          updateSignalReadout(state.activeStageIdx, floatPin, state.currentSignalPts);
+        });
+
+        svgWrap.addEventListener("mouseleave", () => {
+          if (!state.scrubbing) return;
+          state.scrubbing = false;
+          sigBox.classList.remove("is-scrubbing");
+          const target = SIGNALS[state.activeStageIdx % SIGNALS.length];
+          if (target) {
+            state.currentPin = target.pinIdx;
+            renderSignalFrame(state.currentSignalPts || target.pts, target.pinIdx);
+            updateSignalReadout(state.activeStageIdx, target.pinIdx, state.currentSignalPts || target.pts);
+          }
+        });
+
+        svgWrap.addEventListener("click", () => {
+          setCycleProgress(0);
+          const next = (state.activeStageIdx + 1) % state.manifest.chapters.length;
+          activateStage(next, true);
+        });
+      }
     }
 
     $$(".ledger-row[data-stage-idx]", els.heroLedger).forEach((row) => {
       const idx = Number(row.dataset.stageIdx);
-      row.addEventListener("mouseenter", () => activateStage(idx));
-      row.addEventListener("focus", () => activateStage(idx));
+      const selectRow = () => {
+        if (state.activeStageIdx !== idx) {
+          setCycleProgress(0);
+          activateStage(idx, true);
+        }
+      };
+      row.addEventListener("mouseenter", selectRow);
+      row.addEventListener("focus", selectRow);
     });
     state.noBreakHyphenHtml = noBreakHyphenHtml;
 
-    activateStage(0);
+    activateStage(0, false);
+    updateCycleToggleUi();
+    startAutoCycle();
     requestAnimationFrame(() => syncLedgerRail(0));
 
     // Section 2: Hairline Monograph Spread

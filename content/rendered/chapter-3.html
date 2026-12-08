@@ -1,6 +1,6 @@
 <figure class="article-figure"><img src="media/ch3/cover_molopt_rl.png" alt="MolOpt-RL：一杯瑞幸，用 Agentic RL 训练药物分子优化 Agent" loading="lazy" data-zoom /><figcaption>MolOpt-RL：一杯瑞幸，用 Agentic RL 训练药物分子优化 Agent</figcaption></figure>
 <blockquote class="callout"><p><strong>代码与复现资源</strong></p>
-<ul><li>完整代码：https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO</li><li>训练与测试数据：<a href="https://huggingface.co/datasets/edmanft/zinc250k" target="_blank" rel="noopener noreferrer"><code>edmanft/zinc250k</code></a>（筛选切分 <code>train=200 / dev=30 / test=40</code>，附离线精选库兜底）</li><li>SwanLab：<a href="https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8" target="_blank" rel="noopener noreferrer">查看本次 20 步正式训练的完整曲线与分子进化图</a></li><li>PyTRIO：<a href="https://pytrio.com" target="_blank" rel="noopener noreferrer">官网</a> / <a href="https://docs.pytrio.com/docs" target="_blank" rel="noopener noreferrer">官方文档</a></li></ul></blockquote>
+<ul><li>完整代码：https://github.com/TashanGKD/MolOpt-Agentic-RL</li><li>训练与测试数据：<a href="https://huggingface.co/datasets/edmanft/zinc250k" target="_blank" rel="noopener noreferrer"><code>edmanft/zinc250k</code></a>（筛选切分 <code>train=200 / dev=30 / test=40</code>，附离线精选库兜底）</li><li>SwanLab：<a href="https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8" target="_blank" rel="noopener noreferrer">查看本次 20 步正式训练的完整曲线与分子进化图</a></li><li>PyTRIO：<a href="https://pytrio.com" target="_blank" rel="noopener noreferrer">官网</a> / <a href="https://docs.pytrio.com/docs" target="_blank" rel="noopener noreferrer">官方文档</a></li></ul></blockquote>
 <p>药物分子优化是AI4S领域的经典问题。</p>
 <p>比如，在新药研发的<strong>先导化合物优化（Lead Optimization）</strong>阶段，药物化学家拿到的初始候选分子往往“浑身是毛病”：类药性偏低、脂溶性过高、合成难度大等等。这时，需要经过一系列的实验流程，来不断优化、改进这些分子。</p>
 <p>于是我想，这个流程能不能用AI来做呢？</p>
@@ -124,8 +124,8 @@
 <hr />
 <h2 id="sec-16">启动训练</h2>
 <p>复现实验之前，先Clone本仓库：</p>
-<div class="code-card"><div class="code-head"><span class="code-lang">BASH</span><div class="code-actions"><span class="code-lines">1 行</span><button type="button" class="copy-btn" data-copy>复制代码</button></div></div><pre><code class="language-bash">git clone https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO</code></pre></div>
-<p>本章<a href="https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO" target="_blank" rel="noopener noreferrer">仓库</a>的目录结构：</p>
+<div class="code-card"><div class="code-head"><span class="code-lang">BASH</span><div class="code-actions"><span class="code-lines">1 行</span><button type="button" class="copy-btn" data-copy>复制代码</button></div></div><pre><code class="language-bash">git clone https://github.com/TashanGKD/MolOpt-Agentic-RL</code></pre></div>
+<p>本章<a href="https://github.com/TashanGKD/MolOpt-Agentic-RL" target="_blank" rel="noopener noreferrer">仓库</a>的目录结构：</p>
 <div class="code-card"><div class="code-head"><span class="code-lang">TEXT</span><div class="code-actions"><span class="code-lines">22 行</span><button type="button" class="copy-btn" data-copy>复制代码</button></div></div><pre><code class="language-text">PyTRIO for Science/
 ├── pyproject.toml                       # uv 依赖与 pytest 配置
 ├── prepare_data.py                      # ZINC-250k (HF) / 离线精选库数据切分

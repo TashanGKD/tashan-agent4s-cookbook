@@ -64,7 +64,7 @@ Chapters are organized into three parts: **Models**, **Evaluation**, and **Train
 | **Part 2 · Evaluation (评测)** | | | |
 | [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | Three scientific tasks (rainbow ray tracing, chemistry figure reading, single-cell denoising), 20k+ trajectory audits, and local Harbor runs | osgood (Tashan AI4S) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
 | **Part 3 · Training (训练)** | | | |
-| [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | Zero local GPU, 20 PPO steps (¥13.52 total cost), combining PyTRIO and local RDKit to train a multi-turn lead-optimization agent | Lin Zeyi (情感机器) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [Source Repo](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
+| [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | Zero local GPU, 20 PPO steps (¥13.52 total cost), combining PyTRIO and local RDKit to train a multi-turn lead-optimization agent | Lin Zeyi (情感机器) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [Companion Repo](https://github.com/TashanGKD/MolOpt-Agentic-RL) |
 
 <a id="contribute"></a>
 

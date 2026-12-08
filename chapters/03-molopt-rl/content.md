@@ -5,7 +5,7 @@
 
 > **代码与复现资源**
 > 
-> - 完整代码：https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO
+> - 完整代码：https://github.com/TashanGKD/MolOpt-Agentic-RL
 > - 训练与测试数据：[`edmanft/zinc250k`](https://huggingface.co/datasets/edmanft/zinc250k)（筛选切分 `train=200 / dev=30 / test=40`，附离线精选库兜底）
 > - SwanLab：[查看本次 20 步正式训练的完整曲线与分子进化图](https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8)
 > - PyTRIO：[官网](https://pytrio.com) / [官方文档](https://docs.pytrio.com/docs)
@@ -333,10 +333,10 @@ Round 3 模型精准删去酰肼多余的 `-NH-` 变成干净的酰亚胺连接�
 复现实验之前，先Clone本仓库：
 
 ```bash
-git clone https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO
+git clone https://github.com/TashanGKD/MolOpt-Agentic-RL
 ```
 
-本章[仓库](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO)的目录结构：
+本章[仓库](https://github.com/TashanGKD/MolOpt-Agentic-RL)的目录结构：
 
 ```text
 PyTRIO for Science/

@@ -67,7 +67,7 @@ uvicorn app:app --host 127.0.0.1 --port 7860 --no-access-log
 | **第二篇　评测** | | | |
 | [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | 拆解物理彩虹模拟、化学读图与生物单细胞去噪三道真题，结合 2 万余次轨迹审计与本地 Harbor 实操 | osgood（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
 | **第三篇　训练** | | | |
-| [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | 不用本地显卡，20 步 PPO、总花费 ¥13.52，结合 PyTRIO 与本地 RDKit 训出多轮药物分子优化智能体 | 林泽毅（情感机器） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [原仓库](https://github.com/Zeyi-Lin/Agentic-RL-RDKit-PyTRIO) |
+| [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | 不用本地显卡，20 步 PPO、总花费 ¥13.52，结合 PyTRIO 与本地 RDKit 训出多轮药物分子优化智能体 | 林泽毅（情感机器） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [配套仓库](https://github.com/TashanGKD/MolOpt-Agentic-RL) |
 
 <a id="contribute"></a>
 

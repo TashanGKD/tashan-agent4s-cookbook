@@ -63,7 +63,7 @@ uvicorn app:app --host 127.0.0.1 --port 7860 --no-access-log
 | 章节 | 关键内容 | 作者 | 魔搭与源码 |
 | :--- | :--- | :--- | :--- |
 | **第一篇　模型** | | | |
-| [01 · 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操](chapters/01-sci-nanogpt/content.md) | 2 层 nanoGPT 跑通 10 个科学领域，接入 NASA TESS 实测光变、AutoResearch 自动调参与物理反演 | 李瑀旸（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [代码与数据下载](https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/01-sci-nanogpt/content.md#下载与运行) |
+| [01 · 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操](chapters/01-sci-nanogpt/content.md) | 2 层 nanoGPT 跑通 10 个科学领域，接入 NASA TESS 实测光变、AutoResearch 自动调参与物理反演 | 李瑀旸（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [魔搭开源仓库](https://www.modelscope.cn/models/Tashanworld/Sci-nanoGPT-Cookbook) |
 | **第二篇　评测** | | | |
 | [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | 拆解物理彩虹模拟、化学读图与生物单细胞去噪三道真题，结合 2 万余次轨迹审计与本地 Harbor 实操 | osgood（他山科学智能社区） | [魔搭灵感流 Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
 | **第三篇　训练** | | | |

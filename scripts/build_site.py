@@ -35,7 +35,7 @@ GITHUB_REPO = "TashanGKD/tashan-agent4s-cookbook"
 GITHUB_BRANCH = "main"
 GITHUB_URL = f"https://github.com/{GITHUB_REPO}"
 MODELSCOPE_ORG_URL = "https://modelscope.cn/organization/Tashanworld"
-STUDIO_URL = "https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook"
+STUDIO_URL = "https://www.modelscope.cn/studios/Tashanworld/tashan-agent4s-cookbook"
 
 
 def escape_attr(text: str) -> str:
@@ -786,7 +786,7 @@ def main() -> None:
         "book": {
             "title": "他山绿皮书",
             "tagline": "科学智能实战手册",
-            "englishTitle": "TASHAN AGENT4S COOKBOOK",
+            "englishTitle": "Tashan Agent4S Cookbook",
             "subtitle": "由他山科学智能社区编写，整合不同科研领域的实操源码、实验记录和魔搭 Notebook。",
             "orgName": "他山科学智能社区",
             "orgUrl": MODELSCOPE_ORG_URL,

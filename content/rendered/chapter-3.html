@@ -1,7 +1,7 @@
 <figure class="article-figure"><img src="media/ch3/cover_molopt_rl.png" alt="MolOpt-RL：一杯瑞幸，用 Agentic RL 训练药物分子优化 Agent" loading="lazy" data-zoom /><figcaption>MolOpt-RL：一杯瑞幸，用 Agentic RL 训练药物分子优化 Agent</figcaption></figure>
 <blockquote class="callout"><p><strong>代码与复现资源</strong></p>
 <ul><li>完整代码：https://github.com/TashanGKD/MolOpt-Agentic-RL</li><li>训练与测试数据：<a href="https://huggingface.co/datasets/edmanft/zinc250k" target="_blank" rel="noopener noreferrer"><code>edmanft/zinc250k</code></a>（筛选切分 <code>train=200 / dev=30 / test=40</code>，附离线精选库兜底）</li><li>SwanLab：<a href="https://swanlab.cn/@ZeyiLin/pytrio-molopt-agent/runs/7sdd2nl8" target="_blank" rel="noopener noreferrer">查看本次 20 步正式训练的完整曲线与分子进化图</a></li><li>PyTRIO：<a href="https://pytrio.com" target="_blank" rel="noopener noreferrer">官网</a> / <a href="https://docs.pytrio.com/docs" target="_blank" rel="noopener noreferrer">官方文档</a></li></ul></blockquote>
-<p>药物分子优化是AI4S领域的经典问题。</p>
+<p>本章 Agent4S 实战以药物分子优化为例。</p>
 <p>比如，在新药研发的<strong>先导化合物优化（Lead Optimization）</strong>阶段，药物化学家拿到的初始候选分子往往“浑身是毛病”：类药性偏低、脂溶性过高、合成难度大等等。这时，需要经过一系列的实验流程，来不断优化、改进这些分子。</p>
 <p>于是我想，这个流程能不能用AI来做呢？</p>
 <figure class="article-figure"><img src="media/ch3/molopt_agent_banner.png" alt="MolOpt-Agent：用 PyTRIO 训练药物分子多轮优化 Agent" loading="lazy" data-zoom /><figcaption>MolOpt-Agent：用 PyTRIO 训练药物分子多轮优化 Agent</figcaption></figure>

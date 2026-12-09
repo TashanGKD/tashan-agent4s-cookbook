@@ -32,8 +32,8 @@
       "primary": true
     },
     {
-      "label": "魔搭开源仓库",
-      "url": "https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT",
+      "label": "代码与数据下载",
+      "url": "https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/01-sci-nanogpt/content.md#下载与运行",
       "primary": false
     }
   ],

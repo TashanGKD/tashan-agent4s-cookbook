@@ -61,7 +61,7 @@ Chapters are organized into three parts: **Models**, **Evaluation**, and **Train
 | Chapter | Focus | Author | Notebook & Code |
 | :--- | :--- | :--- | :--- |
 | **Part 1 · Models (模型)** | | | |
-| [01 · 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操](chapters/01-sci-nanogpt/content.md) | A 2-layer nanoGPT across 10 scientific domains, NASA TESS light curves, AutoResearch, and physics inversion | Li Yuyang (Tashan AI for Science) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [Model Repo](https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT) |
+| [01 · 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操](chapters/01-sci-nanogpt/content.md) | A 2-layer nanoGPT across 10 scientific domains, NASA TESS light curves, AutoResearch, and physics inversion | Li Yuyang (Tashan AI for Science) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [Download code and data](https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/01-sci-nanogpt/content.md#下载与运行) |
 | **Part 2 · Evaluation (评测)** | | | |
 | [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | Three scientific tasks (rainbow ray tracing, chemistry figure reading, single-cell denoising), 20k+ trajectory audits, and local Harbor runs | osgood (Tashan AI for Science) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
 | **Part 3 · Training (训练)** | | | |

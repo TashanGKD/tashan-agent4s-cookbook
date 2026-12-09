@@ -35,7 +35,7 @@
       "githubSourceUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/01-sci-nanogpt/content.md",
       "githubEditUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook/edit/main/chapters/01-sci-nanogpt/content.md",
       "file": "content/rendered/chapter-1.html",
-      "words": 4810,
+      "words": 4826,
       "readMinutes": 11,
       "tags": [
         "科学基座模型",
@@ -51,8 +51,8 @@
           "primary": true
         },
         {
-          "label": "魔搭开源仓库",
-          "url": "https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT",
+          "label": "代码与数据下载",
+          "url": "https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/01-sci-nanogpt/content.md#下载与运行",
           "primary": false
         }
       ],
@@ -81,6 +81,11 @@
           "id": "sec-5",
           "level": 2,
           "title": "05 模拟环境中的 AI Scientist：从物理反演到经验的自我改进"
+        },
+        {
+          "id": "sec-6",
+          "level": 2,
+          "title": "下载与运行"
         }
       ]
     },

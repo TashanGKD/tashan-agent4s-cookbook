@@ -88,7 +88,7 @@ Copy [`chapters/_template/`](chapters/_template/) to the next numbered directory
 
 ## Authors & Contributors
 
-- **Li Yuyang (李瑀旸)**, Tashan AI for Science — PhD Candidate in Astrophysics, UCAS \| Co-founder, Tashan AI for Science \| CAS President's Scholarship · [GitHub](https://github.com/Yu-Yang-Li) · [ModelScope](https://modelscope.cn/profile/AstroYuYang)
+- **Li Yuyang (李瑀旸)**, Tashan AI for Science — PhD Candidate in Astrophysics, UCAS \| President, UCAS Tashan Association \| Co-founder, Tashan AI for Science \| CAS President's Scholarship · [GitHub](https://github.com/Yu-Yang-Li) · [ModelScope](https://modelscope.cn/profile/AstroYuYang)
 - **osgood**, Tashan AI for Science — PhD Candidate in Theoretical Physics, IOP CAS \| IOP Director's Award \| DP Technology "Zhuiguang" Fellow \| Co-founder, Anneal Tech · [GitHub](https://github.com/osgood001) · [ModelScope](https://modelscope.cn/profile/Oscope)
 - **Lin Zeyi (林泽毅)**, 情感机器 — PhD Candidate in AI, Xidian University \| Recipient of the Xidian University President’s Award \| Product Lead, PyTRIO & SwanLab \| Co-founder, Emotion Machine · [GitHub](https://github.com/Zeyi-Lin) · [ModelScope](https://modelscope.cn/profile/testUser)
 

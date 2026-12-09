@@ -99,7 +99,7 @@ npx skills add TashanGKD/tashan-agent4s-cookbook
 ## 作者与贡献者
 
 - **李瑀旸**（他山科学智能社区）— 中国科学院大学天体物理学博士生 \| 国科大他山协会会长 \| 他山科学智能社区联合创始人 \| 中科院院长奖获得者 · [GitHub](https://github.com/Yu-Yang-Li) · [魔搭](https://modelscope.cn/profile/AstroYuYang)
-- **osgood**（他山科学智能社区）— 中国科学院物理研究所理论物理博士生 \| 物理所所长奖获得者 \| 深势科技“追光计划”成员 \| 退火科技联合创始人 · [GitHub](https://github.com/osgood001) · [魔搭](https://modelscope.cn/profile/Oscope)
+- **osgood**（他山科学智能社区）— 中国科学院物理研究所理论物理博士生 \| 物理所所长奖获得者 \| 深势科技“追光计划”成员 \| 退火科技联合创始人 · [GitHub](https://github.com/Osgood001) · [魔搭](https://modelscope.cn/profile/Oscope)
 - **林泽毅**（情感机器）— 西安电子科技大学人工智能博士生 \| 西电校长奖获得者 \| PyTRIO、SwanLab 产品负责人 \| 情感机器联合创始人 · [GitHub](https://github.com/Zeyi-Lin) · [魔搭](https://modelscope.cn/profile/testUser)
 
 [查看全部贡献记录 →](https://github.com/TashanGKD/tashan-agent4s-cookbook/graphs/contributors)

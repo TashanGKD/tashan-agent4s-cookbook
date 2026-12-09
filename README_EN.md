@@ -52,6 +52,8 @@ pip install -r requirements.txt
 uvicorn app:app --host 127.0.0.1 --port 7860 --no-access-log
 ```
 
+Open [http://127.0.0.1:7860](http://127.0.0.1:7860) in your browser (`http://127.0.0.1:8000` for static preview), and press `Ctrl+C` to stop the server.
+
 <a id="contents"></a>
 
 ## Contents
@@ -90,7 +92,7 @@ Copy [`chapters/_template/`](chapters/_template/) to the next numbered directory
 ## Authors & Contributors
 
 - **Li Yuyang (李瑀旸)**, Tashan AI for Science — PhD Candidate in Astrophysics, UCAS \| President, UCAS Tashan Association \| Co-founder, Tashan AI for Science \| CAS President's Scholarship · [GitHub](https://github.com/Yu-Yang-Li) · [ModelScope](https://modelscope.cn/profile/AstroYuYang)
-- **osgood**, Tashan AI for Science — PhD Candidate in Theoretical Physics, Institute of Physics, Chinese Academy of Sciences \| IOP Director's Award \| DP Technology "Zhuiguang" Fellow \| Co-founder, Anneal Tech · [GitHub](https://github.com/osgood001) · [ModelScope](https://modelscope.cn/profile/Oscope)
+- **osgood**, Tashan AI for Science — PhD Candidate in Theoretical Physics, Institute of Physics, Chinese Academy of Sciences \| IOP Director's Award \| DP Technology "Zhuiguang" Fellow \| Co-founder, Annealing Tech · [GitHub](https://github.com/Osgood001) · [ModelScope](https://modelscope.cn/profile/Oscope)
 - **Lin Zeyi (林泽毅)**, 情感机器 — PhD Candidate in AI, Xidian University \| Recipient of the Xidian University President’s Award \| Product Lead, PyTRIO & SwanLab \| Co-founder, Emotion Machine · [GitHub](https://github.com/Zeyi-Lin) · [ModelScope](https://modelscope.cn/profile/testUser)
 
 [View all contributors →](https://github.com/TashanGKD/tashan-agent4s-cookbook/graphs/contributors)

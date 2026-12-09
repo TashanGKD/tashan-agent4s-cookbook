@@ -6,7 +6,7 @@
   <p><strong>他山绿皮书 · 科学智能实战手册 · 与科学探索者同行</strong></p>
   <p>Written by the Tashan AI for Science community — hands-on code, experiment logs, and runnable ModelScope Notebooks across scientific domains.</p>
   <p>
-    <a href="https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full"><img src="https://img.shields.io/badge/Read_Online-ModelScope-0D696D?style=flat-square" alt="Read online on ModelScope"></a>
+    <a href="https://modelscope.cn/gallery/Tashanworld/Tashan-AI4S-Greenbook"><img src="https://img.shields.io/badge/Read_Online-ModelScope-0D696D?style=flat-square" alt="Read online on ModelScope"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/stargazers"><img src="https://img.shields.io/github/stars/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub stars"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/network/members"><img src="https://img.shields.io/github/forks/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub forks"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/actions/workflows/ci-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/TashanGKD/tashan-agent4s-cookbook/ci-deploy.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI Status"></a>
@@ -30,9 +30,9 @@
 
 ### Read Online
 
-**[Open Tashan Agent4S Cookbook →](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)** · [ModelScope Studio](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook) · [Tashanworld on ModelScope](https://modelscope.cn/organization/Tashanworld)
+**[Read the cookbook on ModelScope Gallery →](https://modelscope.cn/gallery/Tashanworld/Tashan-AI4S-Greenbook)** · [Full course on Developer Practice](https://modelscope.cn/posts/440084) · [Studio reader](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full) · [Tashanworld on ModelScope](https://modelscope.cn/organization/Tashanworld)
 
-No installation is needed for online reading. The reader includes full-text search, grouped chapter navigation, KaTeX math rendering, one-click code copy, chapter view counts, and ModelScope OAuth comments. Every chapter pairs with a runnable ModelScope Gallery Notebook.
+The Gallery edition includes the illustrated chapters and links to their runnable Notebooks. The Studio reader includes full-text search, grouped chapter navigation, KaTeX math rendering, one-click code copy, chapter view counts, and ModelScope OAuth comments. Every chapter pairs with a runnable ModelScope Gallery Notebook.
 
 ### Local Preview
 

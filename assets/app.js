@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "08df72a451";
+  const BUILD_VER = "1a759eeb89";
 
   const state = {
     manifest: null,
@@ -398,7 +398,7 @@
   }
 
   function restorePrefs() {
-    const savedFont = localStorage.getItem("tashan_book_font");
+    const savedFont = readPreference("tashan_book_font");
     if (savedFont && ["sm", "md", "lg"].includes(savedFont)) {
       setFontSize(savedFont, false);
     }
@@ -409,7 +409,23 @@
     $$("[data-font-btn]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.fontBtn === size);
     });
-    if (persist) localStorage.setItem("tashan_book_font", size);
+    if (persist) savePreference("tashan_book_font", size);
+  }
+
+  function readPreference(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function savePreference(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Embedded readers can still use their in-page settings when storage is unavailable.
+    }
   }
 
   function bindGlobalEvents() {
@@ -1272,12 +1288,8 @@
 
   let memVisitorId = "";
   function getVisitorId() {
-    try {
-      const saved = localStorage.getItem("tashan_greenbook_vid");
-      if (saved && /^[A-Za-z0-9_-]{16,128}$/.test(saved)) return saved;
-    } catch {
-      /* storage unavailable */
-    }
+    const saved = readPreference("tashan_greenbook_vid");
+    if (saved && /^[A-Za-z0-9_-]{16,128}$/.test(saved)) return saved;
     if (!memVisitorId) {
       const bytes = new Uint8Array(16);
       if (window.crypto && window.crypto.getRandomValues) {
@@ -1286,11 +1298,7 @@
         for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
       }
       memVisitorId = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-      try {
-        localStorage.setItem("tashan_greenbook_vid", memVisitorId);
-      } catch {
-        /* ignore */
-      }
+      savePreference("tashan_greenbook_vid", memVisitorId);
     }
     return memVisitorId;
   }

@@ -32,7 +32,7 @@
 
 **[Read the cookbook on ModelScope Gallery →](https://modelscope.cn/gallery/Tashanworld/Tashan-Agent4S-Greenbook)** · [Full course on Developer Practice](https://modelscope.cn/posts/440084) · [Studio reader](https://www.modelscope.cn/studios/Tashanworld/tashan-agent4s-cookbook?mode=full) · [Tashanworld on ModelScope](https://modelscope.cn/organization/Tashanworld)
 
-The Gallery edition includes the illustrated chapters and links to their runnable Notebooks. The Studio reader includes full-text search, grouped chapter navigation, KaTeX math rendering, one-click code copy, chapter view counts, and ModelScope OAuth comments. Every chapter pairs with a runnable ModelScope Gallery Notebook.
+Gallery and Studio share one reader. Deploying a new Studio version updates the homepage, contents, and chapter text at both entry points. Readers can search the book, adjust the font size, copy code, and open each chapter's runnable ModelScope Notebook. [Gallery entry file](gallery/index.html)
 
 ### Local Preview
 

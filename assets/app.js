@@ -1,6 +1,6 @@
 /* Tashan Agent4S Cookbook — Editorial Router, Live Scientific Signal Stage, Syntax Highlight & KaTeX */
 (() => {
-  const BUILD_VER = "20b244e3ac";
+  const BUILD_VER = "08df72a451";
 
   const state = {
     manifest: null,
@@ -988,7 +988,7 @@
     updateNavActive(view);
 
     const titles = {
-      home: "他山绿皮书 · 科学智能实战手册",
+      home: "他山绿皮书 · Agent4S 科学智能实战手册",
       contents: "目录 · 他山绿皮书",
       contribute: "作者与投稿 · 他山绿皮书",
     };

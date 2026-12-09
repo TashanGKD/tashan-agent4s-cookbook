@@ -1,12 +1,12 @@
 <p align="right">English · <a href="README.md">简体中文</a></p>
 
 <div align="center">
-  <img src="assets/brand/cookbook-banner-16x9.png" alt="Tashan Agent4S Cookbook — 他山绿皮书 · 科学智能实战手册" width="100%" />
+  <img src="assets/brand/cookbook-banner-16x9.png" alt="Tashan Agent4S Cookbook — 他山绿皮书 · Agent4S 科学智能实战手册" width="100%" />
   <h1>Tashan Agent4S Cookbook</h1>
-  <p><strong>他山绿皮书 · 科学智能实战手册 · 与科学探索者同行</strong></p>
+  <p><strong>他山绿皮书 · Agent4S 科学智能实战手册 · 与科学探索者同行</strong></p>
   <p>Written by the Tashan AI for Science community — hands-on code, experiment logs, and runnable ModelScope Notebooks across scientific domains.</p>
   <p>
-    <a href="https://modelscope.cn/gallery/Tashanworld/Tashan-AI4S-Greenbook"><img src="https://img.shields.io/badge/Read_Online-ModelScope-0D696D?style=flat-square" alt="Read online on ModelScope"></a>
+    <a href="https://modelscope.cn/gallery/Tashanworld/Tashan-Agent4S-Greenbook"><img src="https://img.shields.io/badge/Read_Online-ModelScope-0D696D?style=flat-square" alt="Read online on ModelScope"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/stargazers"><img src="https://img.shields.io/github/stars/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub stars"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/network/members"><img src="https://img.shields.io/github/forks/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub forks"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/actions/workflows/ci-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/TashanGKD/tashan-agent4s-cookbook/ci-deploy.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI Status"></a>
@@ -30,7 +30,7 @@
 
 ### Read Online
 
-**[Read the cookbook on ModelScope Gallery →](https://modelscope.cn/gallery/Tashanworld/Tashan-AI4S-Greenbook)** · [Full course on Developer Practice](https://modelscope.cn/posts/440084) · [Studio reader](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full) · [Tashanworld on ModelScope](https://modelscope.cn/organization/Tashanworld)
+**[Read the cookbook on ModelScope Gallery →](https://modelscope.cn/gallery/Tashanworld/Tashan-Agent4S-Greenbook)** · [Full course on Developer Practice](https://modelscope.cn/posts/440084) · [Studio reader](https://www.modelscope.cn/studios/Tashanworld/tashan-agent4s-cookbook?mode=full) · [Tashanworld on ModelScope](https://modelscope.cn/organization/Tashanworld)
 
 The Gallery edition includes the illustrated chapters and links to their runnable Notebooks. The Studio reader includes full-text search, grouped chapter navigation, KaTeX math rendering, one-click code copy, chapter view counts, and ModelScope OAuth comments. Every chapter pairs with a runnable ModelScope Gallery Notebook.
 
@@ -60,9 +60,9 @@ Chapters are organized into three parts: **Models**, **Evaluation**, and **Train
 | Chapter | Focus | Author | Notebook & Code |
 | :--- | :--- | :--- | :--- |
 | **Part 1 · Models (模型)** | | | |
-| [01 · 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操](chapters/01-sci-nanogpt/content.md) | A 2-layer nanoGPT across 10 scientific domains, NASA TESS light curves, AutoResearch, and physics inversion | Li Yuyang (Tashan AI4S) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [Model Repo](https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT) |
+| [01 · 科学数据也是一种语言：从 Sci-nanoGPT 到 AI Scientist 的开源实操](chapters/01-sci-nanogpt/content.md) | A 2-layer nanoGPT across 10 scientific domains, NASA TESS light curves, AutoResearch, and physics inversion | Li Yuyang (Tashan AI for Science) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT) · [Model Repo](https://www.modelscope.cn/models/AstroYuYang/Sci-nanoGPT) |
 | **Part 2 · Evaluation (评测)** | | | |
-| [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | Three scientific tasks (rainbow ray tracing, chemistry figure reading, single-cell denoising), 20k+ trajectory audits, and local Harbor runs | osgood (Tashan AI4S) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
+| [02 · 创建自己的科学评测任务：从第一性原理验证到实验闭环](chapters/02-harbor-eval/content.md) | Three scientific tasks (rainbow ray tracing, chemistry figure reading, single-cell denoising), 20k+ trajectory audits, and local Harbor runs | osgood (Tashan AI for Science) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/Harbor-Eval) |
 | **Part 3 · Training (训练)** | | | |
 | [03 · MolOpt-RL：一杯瑞幸，用 Agentic RL 训练一个药物分子优化 Agent](chapters/03-molopt-rl/content.md) | Zero local GPU, 20 PPO steps (¥13.52 total cost), combining PyTRIO and local RDKit to train a multi-turn lead-optimization agent | Lin Zeyi (情感机器) | [ModelScope Notebook](https://modelscope.cn/gallery/Tashanworld/MolOpt-RL) · [Companion Repo](https://github.com/TashanGKD/MolOpt-Agentic-RL) |
 
@@ -105,7 +105,7 @@ python scripts/check_site.py
 pytest tests -q
 ```
 
-Pushes to `main` trigger [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml), which verifies the build and backend API tests, then deploys to [ModelScope Docker Studio](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full) via [`scripts/deploy_modelscope.py`](scripts/deploy_modelscope.py) (prepending Docker Studio YAML metadata during deployment so the GitHub `README.md` stays clean). SQLite snapshots persist under `/mnt/workspace/greenbook`.
+Pushes to `main` trigger [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml), which verifies the build and backend API tests, then deploys to [ModelScope Docker Studio](https://www.modelscope.cn/studios/Tashanworld/tashan-agent4s-cookbook?mode=full) via [`scripts/deploy_modelscope.py`](scripts/deploy_modelscope.py) (prepending Docker Studio YAML metadata during deployment so the GitHub `README.md` stays clean). SQLite snapshots persist under `/mnt/workspace/greenbook`.
 
 </details>
 

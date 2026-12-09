@@ -4,7 +4,7 @@ Keeps GitHub's README.md free of ModelScope Studio YAML frontmatter by
 prepending Studio YAML frontmatter only on the Studio deployment branch.
 
 Usage (GitHub Actions or local):
-  MODELSCOPE_API_KEY=... MODELSCOPE_STUDIO=Tashanworld/tashan-ai4s-cookbook python scripts/deploy_modelscope.py
+  MODELSCOPE_API_KEY=... MODELSCOPE_STUDIO=Tashanworld/tashan-agent4s-cookbook python scripts/deploy_modelscope.py
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 STUDIO_FRONTMATTER = """---
-title: 他山绿皮书 · 科学智能实战手册
+title: 他山绿皮书 · Agent4S 科学智能实战手册
 emoji: 🏔️
 colorFrom: teal
 colorTo: indigo
@@ -37,7 +37,7 @@ language:
 - zh
 tags:
 - modelscope
-- ai4s
+- Agent4S
 - cookbook
 ---
 
@@ -151,7 +151,7 @@ def _verify_live(host: str, expected_commit: str) -> bool:
 
 def main() -> int:
     token = os.environ.get("MODELSCOPE_API_KEY", "").strip()
-    studio = os.environ.get("MODELSCOPE_STUDIO", "Tashanworld/tashan-ai4s-cookbook").strip()
+    studio = os.environ.get("MODELSCOPE_STUDIO", "Tashanworld/tashan-agent4s-cookbook").strip()
     if not token:
         print("MODELSCOPE_API_KEY is not set; skipping Studio deployment.")
         return 0

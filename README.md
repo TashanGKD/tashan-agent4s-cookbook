@@ -1,13 +1,13 @@
 <p align="right"><a href="README_EN.md">English</a> · 简体中文</p>
 
 <div align="center">
-  <img src="assets/brand/cookbook-banner-16x9.png" alt="他山绿皮书 · 科学智能实战手册（Tashan Agent4S Cookbook）" width="100%" />
+  <img src="assets/brand/cookbook-banner-16x9.png" alt="他山绿皮书 · Agent4S 科学智能实战手册（Tashan Agent4S Cookbook）" width="100%" />
   <h1>Tashan Agent4S Cookbook · 他山绿皮书</h1>
   <h3>科学智能实战手册</h3>
   <p><strong>与科学探索者同行</strong></p>
   <p>由他山科学智能社区编写，整合不同科研领域的实操源码、实验记录和魔搭 Notebook。</p>
   <p>
-    <a href="https://modelscope.cn/gallery/Tashanworld/Tashan-AI4S-Greenbook"><img src="https://img.shields.io/badge/在线阅读-ModelScope-0D696D?style=flat-square" alt="在线阅读"></a>
+    <a href="https://modelscope.cn/gallery/Tashanworld/Tashan-Agent4S-Greenbook"><img src="https://img.shields.io/badge/在线阅读-ModelScope-0D696D?style=flat-square" alt="在线阅读"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/stargazers"><img src="https://img.shields.io/github/stars/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub stars"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/network/members"><img src="https://img.shields.io/github/forks/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub forks"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/actions/workflows/ci-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/TashanGKD/tashan-agent4s-cookbook/ci-deploy.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI Status"></a>
@@ -31,7 +31,7 @@
 
 ### 在线阅读
 
-**[在魔搭灵感流阅读《他山绿皮书》 →](https://modelscope.cn/gallery/Tashanworld/Tashan-AI4S-Greenbook)** · [开发者实践课程全文](https://modelscope.cn/posts/440084) · [创空间阅读版](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full) · [他山魔搭组织](https://modelscope.cn/organization/Tashanworld)
+**[在魔搭灵感流阅读《他山绿皮书》 →](https://modelscope.cn/gallery/Tashanworld/Tashan-Agent4S-Greenbook)** · [开发者实践课程全文](https://modelscope.cn/posts/440084) · [创空间阅读版](https://www.modelscope.cn/studios/Tashanworld/tashan-agent4s-cookbook?mode=full) · [他山魔搭组织](https://modelscope.cn/organization/Tashanworld)
 
 灵感流整书按章收录讲义、配图与 Notebook 入口。创空间阅读版支持全文检索、大章目录切换、LaTeX 公式渲染、代码复制、章节浏览量统计以及魔搭账号登录评论。每一章都配套可运行的魔搭灵感流 Notebook，可在云端直接跑通代码。
 
@@ -131,7 +131,7 @@ python scripts/check_site.py
 pytest tests -q
 ```
 
-`main` 分支合入后，[GitHub Actions 工作流](.github/workflows/ci-deploy.yml)会自动运行构建、静态校验与后端 API 测试；仓库配置 `MODELSCOPE_API_KEY` Secret 后，[`scripts/deploy_modelscope.py`](scripts/deploy_modelscope.py) 会校验目标创空间已开启 Docker 与 OAuth（`openid profile`），自动补上 Docker 创空间 `README.md` YAML 头信息并同步部署至 [Tashanworld/tashan-ai4s-cookbook](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)。持久化 SQLite 快照默认保存在容器 `/mnt/workspace/greenbook` 目录。
+`main` 分支合入后，[GitHub Actions 工作流](.github/workflows/ci-deploy.yml)会自动运行构建、静态校验与后端 API 测试；仓库配置 `MODELSCOPE_API_KEY` Secret 后，[`scripts/deploy_modelscope.py`](scripts/deploy_modelscope.py) 会校验目标创空间已开启 Docker 与 OAuth（`openid profile`），自动补上 Docker 创空间 `README.md` YAML 头信息并同步部署至 [Tashanworld/tashan-agent4s-cookbook](https://www.modelscope.cn/studios/Tashanworld/tashan-agent4s-cookbook?mode=full)。持久化 SQLite 快照默认保存在容器 `/mnt/workspace/greenbook` 目录。
 
 </details>
 

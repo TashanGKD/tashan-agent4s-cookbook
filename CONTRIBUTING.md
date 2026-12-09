@@ -49,6 +49,7 @@ chapters/04-protein-agent/
 ### 4. 大文件与魔搭灵感流
 
 - 模型权重（`.pt` / `.safetensors`）和大型科学数据集（`.fits` / `.h5` / `.parquet`）不要提交到 GitHub，上传到魔搭模型库或数据集，正文里留一行 `modelscope download` 命令。
+- 课程优先发布到魔搭灵感流的[开发者实践](https://modelscope.cn/spotlight)，以课程页作为主要分享入口。已有创空间可继续提供完整阅读体验。
 - 可交互 `.ipynb` 发布到魔搭灵感流后，把链接填进 `meta.json` 的 `galleryUrl`。
 
 ### 5. 本地构建、校验与预览

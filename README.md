@@ -33,7 +33,7 @@
 
 **[在魔搭灵感流阅读《他山绿皮书》 →](https://modelscope.cn/gallery/Tashanworld/Tashan-Agent4S-Greenbook)** · [开发者实践课程全文](https://modelscope.cn/posts/440084) · [创空间阅读版](https://www.modelscope.cn/studios/Tashanworld/tashan-agent4s-cookbook?mode=full) · [他山魔搭组织](https://modelscope.cn/organization/Tashanworld)
 
-灵感流整书按章收录讲义、配图与 Notebook 入口。创空间阅读版支持全文检索、大章目录切换、LaTeX 公式渲染、代码复制、章节浏览量统计以及魔搭账号登录评论。每一章都配套可运行的魔搭灵感流 Notebook，可在云端直接跑通代码。
+灵感流和创空间共用同一个阅读器。创空间部署新版本后，灵感流会直接显示更新后的首页、目录和正文。读者可以搜索全书、调整字号、复制代码，也可以从各章打开配套的魔搭 Notebook。[灵感流入口文件](gallery/index.html)
 
 ### 本地预览
 

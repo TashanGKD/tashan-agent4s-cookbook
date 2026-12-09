@@ -1,9 +1,9 @@
 <p align="right"><a href="README_EN.md">English</a> · 简体中文</p>
 
 <div align="center">
-  <img src="assets/brand/cookbook-banner-16x9.png" alt="他山绿皮书 · Agent4S 科学智能实战手册（Tashan Agent4S Cookbook）" width="100%" />
-  <h1>Tashan Agent4S Cookbook · 他山绿皮书</h1>
-  <h3>科学智能实战手册</h3>
+  <img src="assets/brand/cookbook-banner-16x9.png" alt="他山绿皮书 · 科学智能实战手册（Tashan Agent4S Cookbook）" width="100%" />
+  <h1>他山绿皮书 · 科学智能实战手册</h1>
+  <h3>Tashan Agent4S Cookbook</h3>
   <p><strong>与科学探索者同行</strong></p>
   <p>由他山科学智能社区编写，整合不同科研领域的实操源码、实验记录和魔搭 Notebook。</p>
   <p>
@@ -99,7 +99,7 @@ npx skills add TashanGKD/tashan-agent4s-cookbook
 ## 作者与贡献者
 
 - **李瑀旸**（他山科学智能社区）— 中国科学院大学天体物理学博士生 \| 国科大他山协会会长 \| 他山科学智能社区联合创始人 \| 中科院院长奖获得者 · [GitHub](https://github.com/Yu-Yang-Li) · [魔搭](https://modelscope.cn/profile/AstroYuYang)
-- **osgood**（他山科学智能社区）— 中科院物理研究所理论物理博士生 \| 物理所所长奖获得者 \| 深势科技“追光计划”成员 \| 退火科技联合创始人 · [GitHub](https://github.com/osgood001) · [魔搭](https://modelscope.cn/profile/Oscope)
+- **osgood**（他山科学智能社区）— 中国科学院物理研究所理论物理博士生 \| 物理所所长奖获得者 \| 深势科技“追光计划”成员 \| 退火科技联合创始人 · [GitHub](https://github.com/osgood001) · [魔搭](https://modelscope.cn/profile/Oscope)
 - **林泽毅**（情感机器）— 西安电子科技大学人工智能博士生 \| 西电校长奖获得者 \| PyTRIO、SwanLab 产品负责人 \| 情感机器联合创始人 · [GitHub](https://github.com/Zeyi-Lin) · [魔搭](https://modelscope.cn/profile/testUser)
 
 [查看全部贡献记录 →](https://github.com/TashanGKD/tashan-agent4s-cookbook/graphs/contributors)

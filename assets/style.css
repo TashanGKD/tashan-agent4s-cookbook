@@ -540,7 +540,7 @@ body.has-entered .anim-fade {
   font-feature-settings: "halt" 1;
 }
 .masthead-subtitle {
-  margin-top: 8px;
+  display: inline-block;
   font-size: clamp(22px, 2.2vw, 30px);
   font-weight: 400;
   line-height: 1.32;

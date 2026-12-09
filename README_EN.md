@@ -6,7 +6,7 @@
   <p><strong>他山绿皮书 · Agent4S 科学智能实战手册 · 与科学探索者同行</strong></p>
   <p>Written by the Tashan AI for Science community — hands-on code, experiment logs, and runnable ModelScope Notebooks across scientific domains.</p>
   <p>
-    <a href="https://modelscope.cn/gallery/Tashanworld/Tashan-Agent4S-Greenbook"><img src="https://img.shields.io/badge/Read_Online-ModelScope-0D696D?style=flat-square" alt="Read online on ModelScope"></a>
+    <a href="https://modelscope.cn/gallery/Tashanworld/tashan-agent4s-cookbook"><img src="https://img.shields.io/badge/Read_Online-ModelScope-0D696D?style=flat-square" alt="Read online on ModelScope"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/stargazers"><img src="https://img.shields.io/github/stars/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub stars"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/network/members"><img src="https://img.shields.io/github/forks/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub forks"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/actions/workflows/ci-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/TashanGKD/tashan-agent4s-cookbook/ci-deploy.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI Status"></a>
@@ -30,7 +30,7 @@
 
 ### Read Online
 
-**[Read the cookbook on ModelScope Gallery →](https://modelscope.cn/gallery/Tashanworld/Tashan-Agent4S-Greenbook)** · [Full course on Developer Practice](https://modelscope.cn/posts/440084) · [Studio reader](https://www.modelscope.cn/studios/Tashanworld/tashan-agent4s-cookbook?mode=full) · [Tashanworld on ModelScope](https://modelscope.cn/organization/Tashanworld)
+**[Read the cookbook on ModelScope Gallery →](https://modelscope.cn/gallery/Tashanworld/tashan-agent4s-cookbook)** · [Full course on Developer Practice](https://modelscope.cn/posts/440084) · [Studio reader](https://www.modelscope.cn/studios/Tashanworld/tashan-agent4s-cookbook?mode=full) · [Tashanworld on ModelScope](https://modelscope.cn/organization/Tashanworld)
 
 Gallery and Studio share one reader. Deploying a new Studio version updates the homepage, contents, and chapter text at both entry points. Readers can search the book, adjust the font size, copy code, and open each chapter's runnable ModelScope Notebook. [Gallery entry file](gallery/index.html)
 

@@ -7,7 +7,7 @@
   <p><strong>与科学探索者同行</strong></p>
   <p>由他山科学智能社区编写，整合不同科研领域的实操源码、实验记录和魔搭 Notebook。</p>
   <p>
-    <a href="https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full"><img src="https://img.shields.io/badge/在线阅读-ModelScope-0D696D?style=flat-square" alt="在线阅读"></a>
+    <a href="https://modelscope.cn/gallery/Tashanworld/Tashan-AI4S-Greenbook"><img src="https://img.shields.io/badge/在线阅读-ModelScope-0D696D?style=flat-square" alt="在线阅读"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/stargazers"><img src="https://img.shields.io/github/stars/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub stars"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/network/members"><img src="https://img.shields.io/github/forks/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub forks"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/actions/workflows/ci-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/TashanGKD/tashan-agent4s-cookbook/ci-deploy.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI Status"></a>
@@ -31,9 +31,9 @@
 
 ### 在线阅读
 
-**[开始阅读《他山绿皮书》 →](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full)** · [魔搭创空间主页](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook) · [他山魔搭组织](https://modelscope.cn/organization/Tashanworld)
+**[在魔搭灵感流阅读《他山绿皮书》 →](https://modelscope.cn/gallery/Tashanworld/Tashan-AI4S-Greenbook)** · [开发者实践课程全文](https://modelscope.cn/posts/440084) · [创空间阅读版](https://www.modelscope.cn/studios/Tashanworld/tashan-ai4s-cookbook?mode=full) · [他山魔搭组织](https://modelscope.cn/organization/Tashanworld)
 
-打开网页即可阅读，支持全文检索、大章目录切换、LaTeX 公式渲染、代码复制、章节浏览量统计以及魔搭账号登录评论。每一章都配套可运行的魔搭灵感流 Notebook，可在云端直接跑通代码。
+灵感流整书按章收录讲义、配图与 Notebook 入口。创空间阅读版支持全文检索、大章目录切换、LaTeX 公式渲染、代码复制、章节浏览量统计以及魔搭账号登录评论。每一章都配套可运行的魔搭灵感流 Notebook，可在云端直接跑通代码。
 
 ### 本地预览
 

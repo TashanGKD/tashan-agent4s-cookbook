@@ -35,8 +35,8 @@
       "githubSourceUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/01-sci-nanogpt/content.md",
       "githubEditUrl": "https://github.com/TashanGKD/tashan-agent4s-cookbook/edit/main/chapters/01-sci-nanogpt/content.md",
       "file": "content/rendered/chapter-1.html",
-      "words": 4826,
-      "readMinutes": 11,
+      "words": 4832,
+      "readMinutes": 12,
       "tags": [
         "科学基座模型",
         "NASA TESS",
@@ -51,8 +51,8 @@
           "primary": true
         },
         {
-          "label": "代码与数据下载",
-          "url": "https://github.com/TashanGKD/tashan-agent4s-cookbook/blob/main/chapters/01-sci-nanogpt/content.md#下载与运行",
+          "label": "魔搭开源仓库",
+          "url": "https://www.modelscope.cn/models/Tashanworld/Sci-nanoGPT-Cookbook",
           "primary": false
         }
       ],

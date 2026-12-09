@@ -4,7 +4,7 @@
 >
 > **适用读者**　想亲手搭建科学基座模型或亲自跑通 AI Scientist 流程的同学以及研究者
 > **运行方式**　通过魔搭 Notebook 免费 CPU 直接跑，或使用本地电脑 CPU 跑（无需 GPU 和密钥）
-> **配套交互式 Notebook**　[他山科学智能社区 · Sci-nanoGPT](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT)，源码路径为 `notebooks/eleven_fields.ipynb`。完整代码和数据见文末的下载命令。
+> **开源仓库**　[他山科学智能社区 · Sci-nanoGPT-Cookbook](https://www.modelscope.cn/models/Tashanworld/Sci-nanoGPT-Cookbook)。配套 Notebook 可在[魔搭灵感流](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT)运行，也可查看[notebooks/eleven_fields.ipynb 源文件](https://www.modelscope.cn/models/Tashanworld/Sci-nanoGPT-Cookbook/file/view/master/notebooks/eleven_fields.ipynb)。
 > **难度与耗时**　难度较低。核心数据已离线打包入仓，跑通整本 Notebook 耗时较短
 
 ---
@@ -195,10 +195,10 @@ Karpathy 在 2026 年 3 月放出的 autoresearch 把这个循环交给了智能
 
 ## 下载与运行
 
-配套交互式 Notebook 可在[他山科学智能社区 · Sci-nanoGPT](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT)打开。用 Git 克隆魔搭仓库即可获取完整代码和离线 TESS 数据。在魔搭免费 CPU（或免费 GPU）Notebook 里，三行命令就能将案例快速跑起来：
+配套交互式 Notebook 可在[他山科学智能社区 · Sci-nanoGPT](https://modelscope.cn/gallery/Tashanworld/Sci-nanoGPT)打开。用 Git 克隆[他山组织的模型仓库](https://www.modelscope.cn/models/Tashanworld/Sci-nanoGPT-Cookbook)即可获取完整代码和离线 TESS 数据。在魔搭免费 CPU（或免费 GPU）Notebook 里，三行命令就能将案例快速跑起来：
 
 ```bash
-git clone https://www.modelscope.cn/AstroYuYang/Sci-nanoGPT.git Sci-nanoGPT
+git clone https://www.modelscope.cn/Tashanworld/Sci-nanoGPT-Cookbook.git Sci-nanoGPT
 cd Sci-nanoGPT && python -m pip install -e ".[notebook]"
 python -m nanoscigpt.quickstart
 ```

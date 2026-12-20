@@ -11,7 +11,7 @@
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/stargazers"><img src="https://img.shields.io/github/stars/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub stars"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/network/members"><img src="https://img.shields.io/github/forks/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub forks"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/actions/workflows/ci-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/TashanGKD/tashan-agent4s-cookbook/ci-deploy.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI Status"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0D696D?style=flat-square" alt="MIT License"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-0D696D?style=flat-square" alt="MITNC-1.0"></a>
   </p>
   <p>
     <a href="#start">Read Online</a> ·
@@ -116,4 +116,4 @@ Pushes to `main` trigger [`.github/workflows/ci-deploy.yml`](.github/workflows/c
 
 ## License
 
-Released under the [MIT License](LICENSE). External models, datasets, and tools referenced in the chapters remain under their respective licenses. Bundled static components keep their original licenses (KaTeX · MIT; Noto Serif SC and Newsreader · SIL OFL 1.1).
+Released under the [MITNC-1.0](LICENSE). External models, datasets, and tools referenced in the chapters remain under their respective licenses. Bundled static components keep their original licenses (KaTeX · MIT; Noto Serif SC and Newsreader · SIL OFL 1.1).

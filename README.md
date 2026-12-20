@@ -11,7 +11,7 @@
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/stargazers"><img src="https://img.shields.io/github/stars/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub stars"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/network/members"><img src="https://img.shields.io/github/forks/TashanGKD/tashan-agent4s-cookbook?style=flat-square&amp;color=0D696D" alt="GitHub forks"></a>
     <a href="https://github.com/TashanGKD/tashan-agent4s-cookbook/actions/workflows/ci-deploy.yml"><img src="https://img.shields.io/github/actions/workflow/status/TashanGKD/tashan-agent4s-cookbook/ci-deploy.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI Status"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0D696D?style=flat-square" alt="MIT License"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-0D696D?style=flat-square" alt="MITNC-1.0"></a>
   </p>
   <p>
     <a href="#start">在线阅读</a> ·
@@ -139,4 +139,4 @@ pytest tests -q
 
 ## 开源协议
 
-本仓库采用 [MIT License](LICENSE)。书中引用的外部模型、数据集与工具适用各自的开源协议；静态阅读站内置的第三方组件保留各自许可证（KaTeX · MIT，Noto Serif SC / Newsreader · SIL OFL 1.1）。
+本仓库采用 [MITNC-1.0](LICENSE)。书中引用的外部模型、数据集与工具适用各自的开源协议；静态阅读站内置的第三方组件保留各自许可证（KaTeX · MIT，Noto Serif SC / Newsreader · SIL OFL 1.1）。
